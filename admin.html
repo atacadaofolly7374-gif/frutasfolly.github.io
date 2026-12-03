@@ -292,7 +292,7 @@ $("#t-pub").onclick=async()=>{
 
 /* ---------- avisos (OneSignal) ---------- */
 async function enviar(txt,tit,ids){
-  const body={app_id:OS_APP,target_channel:"push",headings:{en:tit,pt:tit},contents:{en:txt,pt:txt},url:SITE};
+  const body={app_id:OS_APP,target_channel:"push",headings:{en:tit,pt:tit},contents:{en:txt,pt:txt},url:SITE+"#tabela"};
   if(ids)body.include_subscription_ids=ids;else body.included_segments=["Total Subscriptions"];
   const r=await fetch("https://api.onesignal.com/notifications?c=push",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Key "+KEYS.os},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
