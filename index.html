@@ -90,6 +90,13 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px soli
 .out{opacity:.55}.out .pr{text-decoration:line-through}
 .tag{display:inline-block;background:var(--tom);color:#fff;font:700 13px Archivo,sans-serif;padding:6px 10px;border-radius:8px}
 .empty{color:var(--mute);text-align:center;padding:30px 0}
+.ult{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 0 4px;overflow:hidden}
+.ult summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.ult summary::-webkit-details-marker{display:none}.ult summary small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.ult summary .seta{color:var(--leaf);font-size:14px;white-space:nowrap}.ult summary .seta i{display:inline-block;font-style:normal}.ult[open] summary .seta i{transform:rotate(180deg)}
+.ult .ub{padding:0 14px 14px}.ult ul{list-style:none;margin:0;padding:0;font-size:14px}.ult li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.ult li span{color:var(--mute)}.ult .ut{font-weight:700}.ult .uo{color:var(--mute);font-size:13px;margin:8px 0 0}.ult .btn{margin-top:12px;min-height:46px;font-size:16px}
+
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--ink);color:var(--bg);padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between;transform:translateY(110%);transition:transform .25s}
 .bar.show{transform:none}
 .bar .big{font-size:22px;white-space:nowrap}.bar .n{font-size:14px;opacity:.8}
@@ -187,6 +194,7 @@ if(/github\.io$|frutasfolly\.com\.br$/.test(location.hostname)){
       <input id="busca" type="search" placeholder="Buscar produto…" aria-label="Buscar produto">
       <div class="chips" id="chips" role="toolbar" aria-label="Categorias"></div>
     </div>
+    <details class="ult" id="ult" hidden></details>
     <div id="lista"></div>
     <p class="sample" id="aviso" hidden>Produtos e preços de exemplo. A tabela real entra aqui todo dia.</p>
   </section>
@@ -224,6 +232,7 @@ if(/github\.io$|frutasfolly\.com\.br$/.test(location.hostname)){
   <div class="panel" id="revisao">
     <h2 id="rt">Seu pedido</h2>
     <div class="n" id="rcli" style="color:var(--mute);font-size:14px"></div>
+    <p class="note" id="rfora" style="color:var(--tom);margin:6px 0 0" hidden></p>
     <table><tbody id="rbody"></tbody><tfoot><tr><td>Total estimado</td><td class="r" id="rtot"></td></tr></tfoot></table>
     <div class="duo"><div><label for="local">Local de entrega</label><input id="local" autocomplete="off" placeholder="Ex.: Box 12, loja centro"></div><div><label for="placa">Placa</label><input id="placa" autocomplete="off" placeholder="ABC1D23" maxlength="10" style="text-transform:uppercase"></div></div>
     <label for="obs">Observação (opcional)</label>
@@ -325,9 +334,34 @@ function abrir(){
   $("#local").value="";$("#placa").value="";
   const ln=nomeLoja(loja);
   $("#mecel").textContent=ln?ln:"Celular: "+fmtCel(cli.cel);
-  $("#trocaloja").hidden=lojas.length<2;$("#outra").hidden=lojas.length<2;
+  $("#trocaloja").hidden=lojas.length<2;$("#outra").hidden=lojas.length<2;ultimo();
   $("#pick").hidden=true;$("#gate").hidden=true;$("#loja").hidden=false;chips();lista();barra();
 }
+function uk(){return "ult_"+cli.cel+"_"+(loja?lk(loja):"x")}
+function salvaUlt(){
+  const it=itens();if(!it.length)return;
+  store.set(uk(),{d:CONFIG.data,em:Date.now(),it:it.map(x=>({id:x.id,nome:x.nome,un:x.un,q:x.q,preco:x.preco})),tot:it.reduce((s,x)=>s+x.t,0),l:$("#local").value.trim(),p:$("#placa").value.trim().toUpperCase(),o:$("#obs").value.trim()});
+  ultimo();
+}
+function ultimo(){
+  const u=store.get(uk()),el=$("#ult");
+  if(!u||!u.it||!u.it.length){el.hidden=true;el.innerHTML="";return}
+  const quando=new Date(u.em).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+new Date(u.em).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  el.innerHTML=`<summary><div>Seu último pedido<small>${esc(quando)} · ${u.it.length} ${u.it.length===1?"item":"itens"} · ${brl(u.tot)}</small></div><span class="seta">ver <i>▾</i></span></summary>
+  <div class="ub"><ul>${u.it.map(x=>`<li><div>${esc(qtyFmt(x.q))} × ${esc(x.nome)}<br><span>${esc(x.un)} · ${brl(x.preco)}</span></div><b>${brl(x.q*x.preco)}</b></li>`).join("")}
+  <li class="ut"><div>Total</div><div>${brl(u.tot)}</div></li></ul>
+  ${u.l||u.p?`<p class="uo">${u.l?"Local: "+esc(u.l):""}${u.l&&u.p?" · ":""}${u.p?"Placa: "+esc(u.p):""}</p>`:""}${u.o?`<p class="uo">Obs: ${esc(u.o)}</p>`:""}
+  <button class="btn" type="button" id="repetir">Repetir este pedido com o preço de hoje</button></div>`;
+  el.hidden=false;
+}
+$("#ult").addEventListener("click",e=>{
+  if(!e.target.closest("#repetir"))return;
+  const u=store.get(uk());if(!u)return;const fora=[];
+  u.it.forEach(x=>{const p=PRODUTOS.find(y=>y.id===x.id);if(p&&p.est){cart[p.id]=x.q}else fora.push(x.nome)});
+  store.set(ck(),cart);lista();barra();$("#ult").open=false;
+  if(itens().length){revisar();const rf=$("#rfora");rf.textContent=fora.length?"Fora da tabela de hoje: "+fora.join(", ")+".":"";rf.hidden=!fora.length;}
+  else{const rf=$("#rfora");rf.hidden=true;}
+});
 $("#trocaloja").addEventListener("click",escolher);
 $("#troca2").addEventListener("click",()=>$("#troca").click());
 $("#outra").addEventListener("click",escolher);
@@ -392,9 +426,9 @@ function revisar(){
 }
 function link(){$("#send").href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg());}
 $("#obs").addEventListener("input",link);$("#placa").addEventListener("input",link);$("#local").addEventListener("input",link);
-$("#send").addEventListener("click",()=>{setTimeout(obrigado,400);store.set("ent_"+(loja?lk(loja):"x"),{l:$("#local").value.trim(),p:$("#placa").value.trim().toUpperCase()});if(loja){feitos.add(lk(loja));store.set("feitos_"+CONFIG.data,[...feitos]);}});
+$("#send").addEventListener("click",()=>{setTimeout(obrigado,400);store.set("ent_"+(loja?lk(loja):"x"),{l:$("#local").value.trim(),p:$("#placa").value.trim().toUpperCase()});if(loja){feitos.add(lk(loja));store.set("feitos_"+CONFIG.data,[...feitos]);}salvaUlt();});
 $("#brev").addEventListener("click",revisar);
-function fechar(){$("#sheet").classList.remove("open");$("#obrigado").hidden=true;$("#revisao").hidden=false;}
+function fechar(){$("#rfora").hidden=true;$("#sheet").classList.remove("open");$("#obrigado").hidden=true;$("#revisao").hidden=false;}
 function obrigado(){
   $("#okcli").textContent=(loja&&loja.n?nomeLoja(loja):fmtCel(cli.cel))+" · Total estimado "+$("#rtot").textContent;
   $("#reenviar").href=$("#send").href;$("#outra2").hidden=lojas.length<2;
