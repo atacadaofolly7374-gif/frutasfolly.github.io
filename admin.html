@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Frutas Folly</title>
+<style>
+:root{color-scheme:light dark;--leaf:#1f9a3a;--ink:light-dark(#1d1f1b,#eef0ea);--mute:light-dark(#6b7066,#a6ab9f);--bg:light-dark(#f4f5f1,#151713);--card:light-dark(#fff,#1f221c);--line:light-dark(#e2e4dd,#33372f);--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#1d1f1b;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header b{font-size:18px}header small{color:#9fd8a9;display:block;font-size:12px}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:19px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--leaf);color:#fff;font-weight:700;font-size:16px;cursor:pointer;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--leaf);border:1.5px solid var(--leaf)}
+.btn.sm{width:auto;min-height:38px;padding:0 14px;margin:0;font-size:14px}
+.btn:disabled{opacity:.55;cursor:default}
+.lnk{background:none;border:0;color:#9fd8a9;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.prod{display:grid;grid-template-columns:1fr 110px 56px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.prod:first-child{border-top:0}
+.prod .nm{font-weight:600}.prod .un{font-size:12px;color:var(--mute)}
+.prod input.pr{text-align:right;font-weight:700}
+.sw{position:relative;width:52px;height:30px}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;border-radius:30px;background:#b9bdb4;transition:.2s;cursor:pointer}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--leaf)}.sw input:checked+span:before{transform:translateX(22px)}
+.prod.off .nm,.prod.off .pr{opacity:.45}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.msg{padding:10px 12px;border-radius:10px;margin-top:12px;font-size:14px}
+.msg.ok{background:light-dark(#dff3e3,#173a20);color:light-dark(#145a26,#a9e2b4)}
+.msg.err{background:light-dark(#fbe2df,#3d1b17);color:light-dark(#8a2016,#f3b3aa)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);padding-bottom:4px}
+details{margin-top:12px}summary{cursor:pointer;color:var(--leaf);font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div><b>Frutas Folly · Admin</b><small id="who">Tabela e avisos</small></div><button class="lnk" id="sair" hidden>Sair</button></header>
+<div class="wrap">
+
+<!-- CONFIGURAÇÃO INICIAL (só uma vez) -->
+<section class="card" id="setup" hidden>
+  <h2>Configuração inicial</h2>
+  <p class="hint">Só na primeira vez. As chaves ficam guardadas no site <b>trancadas com a sua senha</b>.</p>
+  <label for="s-gh">Chave do GitHub (token)</label>
+  <input id="s-gh" type="password" autocomplete="off" placeholder="github_pat_…">
+  <label for="s-os">Chave do OneSignal (REST API Key)</label>
+  <input id="s-os" type="password" autocomplete="off" placeholder="os_v2_app_…">
+  <label for="s-p1">Crie sua senha do admin</label>
+  <input id="s-p1" type="password" autocomplete="new-password">
+  <label for="s-p2">Repita a senha</label>
+  <input id="s-p2" type="password" autocomplete="new-password">
+  <button class="btn" id="s-go">Salvar e entrar</button>
+  <div id="s-msg"></div>
+</section>
+
+<!-- LOGIN -->
+<section class="card" id="login" hidden>
+  <h2>Entrar</h2>
+  <label for="l-p">Senha do admin</label>
+  <input id="l-p" type="password" autocomplete="current-password">
+  <button class="btn" id="l-go">Entrar</button>
+  <div id="l-msg"></div>
+</section>
+
+<!-- PAINEL -->
+<section id="painel" hidden>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="tab-tabela">📋 Tabela</button>
+    <button role="tab" aria-selected="false" data-t="tab-aviso">🔔 Aviso</button>
+  </div>
+
+  <div id="tab-tabela">
+    <div class="card">
+      <div class="row">
+        <div><label for="t-data">Data da tabela</label><input id="t-data" type="date"></div>
+        <div><label>&nbsp;</label><button class="btn ghost sm" id="t-hoje" style="width:100%;min-height:46px">Hoje</button></div>
+      </div>
+      <p class="hint" id="t-val"></p>
+    </div>
+    <div class="card">
+      <div class="hd"><span>Produto</span><span style="margin-left:auto;width:110px;text-align:right">Preço R$</span><span style="width:64px;text-align:right">Tem?</span></div>
+      <div id="t-lista">Carregando…</div>
+      <details>
+        <summary>+ Adicionar produto</summary>
+        <div class="row"><div><label>Código iCeasa</label><input id="n-cod" inputmode="numeric"></div><div><label>Categoria</label><select id="n-cat"><option>Mamão Formosa</option><option>Mamão Papaya</option><option>Uvas</option><option>Outros</option></select></div></div>
+        <label>Nome</label><input id="n-nome" placeholder="Ex.: Papaya Mônica T15">
+        <div class="row"><div><label>Unidade</label><input id="n-un" placeholder="Caixa / kg / Caixa 10 kg"></div><div><label>Preço R$</label><input id="n-pr" inputmode="decimal"></div></div>
+        <button class="btn ghost" id="n-add">Adicionar à lista</button>
+      </details>
+    </div>
+    <div class="card">
+      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin:0"><input type="checkbox" id="t-avisar" style="width:auto"> Avisar os clientes (🔔) quando publicar</label>
+      <input id="t-avtxt" style="margin-top:8px" value="Tabela de hoje no ar! Faça seu pedido 🍈">
+      <button class="btn" id="t-pub">Publicar tabela</button>
+      <div id="t-msg"></div>
+    </div>
+  </div>
+
+  <div id="tab-aviso" hidden>
+    <div class="card">
+      <h2>Enviar aviso</h2>
+      <p class="hint" id="a-cnt">Chega no celular de quem ativou o 🔔 no site.</p>
+      <label for="a-tit">Título</label><input id="a-tit" value="Frutas Folly">
+      <label for="a-txt">Mensagem</label><textarea id="a-txt" placeholder="Ex.: Chegou Papaya T12 fresquinho! Peça já."></textarea>
+      <button class="btn ghost" id="a-teste">Enviar teste só para este aparelho</button>
+      <button class="btn" id="a-env">Enviar para todos os clientes</button>
+      <div id="a-msg"></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+const REPO="atacadaofolly7374-gif/frutasfolly.github.io", BRANCH="main", OS_APP="23871e0f-ddb6-417c-97c9-5133364944ce";
+const SITE="https://atacadaofolly7374-gif.github.io/frutasfolly.github.io/";
+const $=s=>document.querySelector(s);
+const show=(el,t,ok)=>{$(el).innerHTML=t?`<div class="msg ${ok?"ok":"err"}">${t}</div>`:""};
+const te=new TextEncoder(), td=new TextDecoder();
+const b64e=u8=>{let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0));
+const num=v=>{v=String(v).trim().replace(/\./g,"").replace(",",".");return v===""?NaN:Number(v)};
+const fmt=n=>Number(n).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+let KEYS=null, PRODS=[], DATA="";
+
+/* ---------- cripto (senha -> chave) ---------- */
+async function kdf(pass,salt){const k=await crypto.subtle.importKey("raw",te.encode(pass),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function tranca(obj,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await kdf(pass,salt),te.encode(JSON.stringify(obj))));
+  return {v:1,salt:b64e(salt),iv:b64e(iv),ct:b64e(ct)}}
+async function abre(cfg,pass){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(cfg.iv)},await kdf(pass,b64d(cfg.salt)),b64d(cfg.ct));return JSON.parse(td.decode(pt))}
+
+/* ---------- GitHub ---------- */
+async function gh(path,opt={}){const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+path+(opt.method?"":"?ref="+BRANCH+"&t="+Date.now()),
+  {...opt,headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+KEYS.gh,...(opt.body?{"Content-Type":"application/json"}:{})}});
+  if(!r.ok&&!(r.status===404&&!opt.method))throw new Error("GitHub "+r.status+(r.status===401?" (chave do GitHub inválida ou vencida)":""));
+  return r.status===404?null:r.json()}
+async function ghLer(path){const j=await gh(path);return j?{sha:j.sha,txt:td.decode(b64d(j.content))}:null}
+async function ghGravar(path,txt,sha,msg){return gh(path,{method:"PUT",body:JSON.stringify({message:msg,content:b64e(te.encode(txt)),branch:BRANCH,...(sha?{sha}:{})})})}
+
+/* ---------- entrada ---------- */
+let CFG=null;
+async function inicio(){
+  try{const r=await fetch("admin-cfg.json?t="+Date.now(),{cache:"no-store"});CFG=r.ok?await r.json():null}catch(e){CFG=null}
+  const s=sessionStorage.getItem("folly_adm");
+  if(CFG&&s){try{KEYS=JSON.parse(s);return painel()}catch(e){}}
+  $(CFG?"#login":"#setup").hidden=false; $(CFG?"#l-p":"#s-gh").focus();
+}
+$("#s-go").onclick=async()=>{
+  const gk=$("#s-gh").value.trim(),ok=$("#s-os").value.trim(),p1=$("#s-p1").value,p2=$("#s-p2").value;
+  if(!gk||!ok)return show("#s-msg","Cole as duas chaves.");
+  if(p1.length<6)return show("#s-msg","A senha precisa ter pelo menos 6 caracteres.");
+  if(p1!==p2)return show("#s-msg","As senhas não são iguais.");
+  $("#s-go").disabled=true;show("#s-msg","Salvando…",true);
+  try{KEYS={gh:gk,os:ok};const cfg=await tranca(KEYS,p1);const atual=await ghLer("admin-cfg.json");
+    await ghGravar("admin-cfg.json",JSON.stringify(cfg),atual&&atual.sha,"Admin: configuração trancada com senha");
+    ["#s-gh","#s-os","#s-p1","#s-p2"].forEach(i=>$(i).value="");sessionStorage.setItem("folly_adm",JSON.stringify(KEYS));
+    $("#setup").hidden=true;painel();
+  }catch(e){KEYS=null;show("#s-msg","Não deu certo: "+e.message)}finally{$("#s-go").disabled=false}
+};
+async function entrar(){const p=$("#l-p").value;if(!p)return;$("#l-go").disabled=true;
+  try{KEYS=await abre(CFG,p);sessionStorage.setItem("folly_adm",JSON.stringify(KEYS));$("#l-p").value="";$("#login").hidden=true;painel()}
+  catch(e){show("#l-msg","Senha errada.")}finally{$("#l-go").disabled=false}}
+$("#l-go").onclick=entrar;$("#l-p").onkeydown=e=>{if(e.key==="Enter")entrar()};
+$("#sair").onclick=()=>{sessionStorage.removeItem("folly_adm");location.reload()};
+
+/* ---------- painel ---------- */
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>{x.setAttribute("aria-selected",x===b);$("#"+x.dataset.t).hidden=x!==b})});
+const hojeISO=()=>{const h=new Date();return h.getFullYear()+"-"+String(h.getMonth()+1).padStart(2,"0")+"-"+String(h.getDate()).padStart(2,"0")};
+function validade(){const d=$("#t-data").value;if(!d)return;const dw=new Date(d+"T12:00:00-03:00").getUTCDay();const hs=dw===6?48:(dw===2||dw===4)?30:24;
+  const fim=new Date(new Date(d+"T00:00:00-03:00").getTime()+hs*3600e3);
+  $("#t-val").textContent="Vale "+hs+" h – até "+fim.toLocaleString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"America/Sao_Paulo"})}
+$("#t-data").onchange=validade;$("#t-hoje").onclick=()=>{$("#t-data").value=hojeISO();validade()};
+
+async function painel(){
+  $("#painel").hidden=false;$("#sair").hidden=false;
+  try{const f=await ghLer("index.html");const m=f.txt.match(/const PRODUTOS = (\[[\s\S]*?\n\]);/),d=f.txt.match(/data: "(\d{4}-\d{2}-\d{2})"/);
+    PRODS=new Function("return "+m[1])();DATA=d[1];$("#t-data").value=DATA;validade();desenha();
+    $("#who").textContent="Tabela no ar: "+DATA.split("-").reverse().join("/");
+  }catch(e){$("#t-lista").innerHTML=`<div class="msg err">Não consegui ler a tabela: ${e.message}</div>`}
+  contar();
+}
+function desenha(){
+  $("#t-lista").innerHTML=PRODS.map((p,i)=>`<div class="prod${p.est?"":" off"}" data-i="${i}">
+    <div><div class="nm">${p.nome.replace(/</g,"&lt;")}</div><div class="un">${p.un} · cód. ${p.cod}</div></div>
+    <input class="pr" inputmode="decimal" value="${fmt(p.preco)}" aria-label="Preço ${p.nome}">
+    <label class="sw" title="Tem em estoque"><input type="checkbox" ${p.est?"checked":""}><span></span></label></div>`).join("");
+  document.querySelectorAll(".prod").forEach(el=>{const i=+el.dataset.i;
+    el.querySelector(".pr").onchange=e=>{const v=num(e.target.value);if(!isNaN(v)){PRODS[i].preco=v;e.target.value=fmt(v)}};
+    el.querySelector(".sw input").onchange=e=>{PRODS[i].est=e.target.checked;el.classList.toggle("off",!e.target.checked)}});
+}
+$("#n-add").onclick=()=>{const nome=$("#n-nome").value.trim(),un=$("#n-un").value.trim()||"Caixa",cod=parseInt($("#n-cod").value,10),pr=num($("#n-pr").value);
+  if(!nome||isNaN(pr)||!cod)return alertMsg("#t-msg","Preencha código, nome e preço do produto novo.");
+  let id=nome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");while(PRODS.some(p=>p.id===id))id+="-2";
+  PRODS.push({id,cod,cat:$("#n-cat").value,nome,un,preco:pr,est:true});["#n-nome","#n-un","#n-cod","#n-pr"].forEach(s=>$(s).value="");desenha();show("#t-msg","Produto adicionado. Não esqueça de publicar.",true)};
+function alertMsg(el,t){show(el,t)}
+
+const js=v=>JSON.stringify(v);
+function blocoProdutos(){return "const PRODUTOS = [\n"+PRODS.map(p=>`  {id:${js(p.id)},cod:${Number(p.cod)},cat:${js(p.cat)},nome:${js(p.nome)},un:${js(p.un)},preco:${Number(p.preco)},est:${!!p.est}}`).join(",\n")+"\n];"}
+$("#t-pub").onclick=async()=>{
+  const d=$("#t-data").value;if(!d)return show("#t-msg","Escolha a data.");
+  if(!PRODS.some(p=>p.est))return show("#t-msg","Marque pelo menos um produto com estoque.");
+  const resumo=PRODS.filter(p=>p.est).map(p=>p.nome+" R$ "+fmt(p.preco)).join("\n");
+  if(!confirm("Publicar a tabela de "+d.split("-").reverse().join("/")+"?\n\n"+resumo))return;
+  $("#t-pub").disabled=true;show("#t-msg","Publicando…",true);
+  try{const f=await ghLer("index.html");
+    let novo=f.txt.replace(/const PRODUTOS = \[[\s\S]*?\n\];/,blocoProdutos()).replace(/data: "\d{4}-\d{2}-\d{2}"/,'data: "'+d+'"');
+    await ghGravar("index.html",novo,f.sha,"Tabela "+d.split("-").reverse().join("/")+" (admin)");
+    DATA=d;$("#who").textContent="Tabela no ar: "+d.split("-").reverse().join("/");
+    let t="✅ Tabela publicada! Em cerca de 1 minuto já aparece no site.";
+    if($("#t-avisar").checked){try{const n=await enviar($("#t-avtxt").value.trim()||"Tabela nova no ar!","Frutas Folly",null);t+="<br>🔔 Aviso enviado"+(n?" para "+n+" aparelho(s).":".")}catch(e){t+="<br>⚠️ O aviso não foi: "+e.message}}
+    show("#t-msg",t,true);
+  }catch(e){show("#t-msg","Não publicou: "+e.message)}finally{$("#t-pub").disabled=false}
+};
+
+/* ---------- avisos (OneSignal) ---------- */
+async function enviar(txt,tit,ids){
+  const body={app_id:OS_APP,target_channel:"push",headings:{en:tit,pt:tit},contents:{en:txt,pt:txt},url:SITE};
+  if(ids)body.include_subscription_ids=ids;else body.included_segments=["Total Subscriptions"];
+  const r=await fetch("https://api.onesignal.com/notifications?c=push",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Key "+KEYS.os},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.errors)throw new Error((j.errors&&JSON.stringify(j.errors))||("OneSignal "+r.status));
+  if(!j.id)throw new Error("ninguém inscrito ainda");
+  return j.recipients||0}
+async function contar(){try{const r=await fetch("https://api.onesignal.com/apps/"+OS_APP,{headers:{"Authorization":"Key "+KEYS.os}});const j=await r.json();
+  if(j.messageable_players!=null)$("#a-cnt").textContent="Clientes com 🔔 ligado: "+j.messageable_players}catch(e){}}
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async OS=>{const base=location.pathname.replace(/[^/]*$/,"");
+  await OS.init({appId:OS_APP,serviceWorkerPath:base.slice(1)+"OneSignalSDKWorker.js",serviceWorkerParam:{scope:base},promptOptions:{slidedown:{prompts:[]}}});window.__os=OS});
+$("#a-teste").onclick=async()=>{const txt=$("#a-txt").value.trim()||"Teste de aviso da Frutas Folly";
+  try{const OS=window.__os;if(!OS)throw new Error("aguarde a página carregar");
+    if(!OS.User.PushSubscription.optedIn){await OS.Notifications.requestPermission();await new Promise(r=>setTimeout(r,2500))}
+    const id=OS.User.PushSubscription.id;if(!id)throw new Error("este aparelho ainda não aceitou os avisos");
+    await enviar(txt,$("#a-tit").value.trim()||"Frutas Folly",[id]);show("#a-msg","Teste enviado para este aparelho. Deve chegar em segundos.",true)}
+  catch(e){show("#a-msg","Não foi: "+e.message)}};
+$("#a-env").onclick=async()=>{const txt=$("#a-txt").value.trim(),tit=$("#a-tit").value.trim()||"Frutas Folly";
+  if(!txt)return show("#a-msg","Escreva a mensagem.");
+  if(!confirm("Enviar para TODOS os clientes com 🔔 ligado?\n\n"+tit+"\n"+txt))return;
+  $("#a-env").disabled=true;try{const n=await enviar(txt,tit,null);show("#a-msg","✅ Aviso enviado"+(n?" para "+n+" aparelho(s).":"."),true);$("#a-txt").value=""}
+  catch(e){show("#a-msg","Não foi: "+e.message)}finally{$("#a-env").disabled=false}};
+
+inicio();
+</script>
+</body>
+</html>
