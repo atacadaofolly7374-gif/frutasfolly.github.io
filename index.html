@@ -104,6 +104,23 @@ tfoot td{font-weight:700;font-size:17px;border:0}
 @media(prefers-reduced-motion:reduce){.bar,.slide{transition:none}.slide img.kb{animation:none}}
 @media(max-width:600px){.pr{font-size:23px}}
 </style>
+<script>
+if(/github\.io$|frutasfolly\.com\.br$/.test(location.hostname)){
+  var sc=document.createElement('script');sc.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';sc.defer=true;document.head.appendChild(sc);
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  OneSignalDeferred.push(async function(OneSignal){
+    var base=location.pathname.replace(/[^/]*$/,'');
+    await OneSignal.init({appId:"23871e0f-ddb6-417c-97c9-5133364944ce",serviceWorkerPath:base.slice(1)+"OneSignalSDKWorker.js",serviceWorkerParam:{scope:base}});
+    window.__os=OneSignal;
+    function upd(){var b=document.getElementById('sino');if(!b)return;
+      if(!OneSignal.Notifications.isPushSupported()){b.hidden=true;return}
+      var on=OneSignal.User.PushSubscription.optedIn;b.hidden=false;
+      b.textContent=on?'🔔 Avisos ligados – você recebe quando a tabela mudar':'🔔 Receber aviso quando a tabela mudar';b.disabled=!!on;}
+    upd();OneSignal.User.PushSubscription.addEventListener('change',upd);
+  });
+}
+</script>
+<style>.sino{display:block;width:100%;margin:14px 0 0;padding:12px;border:1.5px solid var(--leaf);border-radius:12px;background:transparent;color:var(--leaf);font:600 15px Archivo,sans-serif;cursor:pointer}.sino:disabled{opacity:.75;cursor:default}</style>
 </head>
 <body>
 <header>
@@ -131,6 +148,7 @@ tfoot td{font-weight:700;font-size:17px;border:0}
 <div class="trust"><span><i></i>Mamão Formosa, Papaya e Uvas</span><span><i></i>Direto da lavoura</span><span><i></i>Qualidade selecionada</span><span><i></i>Box 73-74 · Av. Brasília 10.000</span></div>
 
 <main class="wrap">
+  <button type="button" class="sino" id="sino" hidden onclick="window.__os&&__os.Notifications.requestPermission()">🔔 Receber aviso quando a tabela mudar</button>
   <section class="gate" id="gate">
     <h2>Identifique-se</h2>
     <p style="margin:0;color:var(--mute);font-size:15px">Digite seu celular com DDD para ver a tabela.</p>
