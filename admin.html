@@ -46,6 +46,11 @@ textarea{min-height:80px;resize:vertical}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
 .hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);padding-bottom:4px}
 details{margin-top:12px}summary{cursor:pointer;color:var(--leaf);font-weight:600}
+.ped{background:var(--bg);border-radius:10px;padding:12px;font-size:15px}.ped b{font-size:17px;display:block}.ped span{display:block;color:var(--mute);font-size:14px}
+.lj{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.lj small{color:var(--mute)}
+.lj button{background:none;border:1px solid var(--red);color:var(--red);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
+a.btn{text-decoration:none}
+.tabs button.pend{box-shadow:0 0 0 3px #e67e22}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -82,6 +87,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--leaf);font-weight:600
 <section id="painel" hidden>
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-t="tab-tabela">📋 Tabela</button>
+    <button role="tab" aria-selected="false" data-t="tab-cli">👥 Clientes</button>
     <button role="tab" aria-selected="false" data-t="tab-aviso">🔔 Aviso</button>
   </div>
 
@@ -112,6 +118,29 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--leaf);font-weight:600
     </div>
   </div>
 
+  <div id="tab-cli" hidden>
+    <div class="card" id="c-ped" hidden>
+      <h2>Pedido de cadastro</h2>
+      <div class="ped" id="c-info"></div>
+      <label for="c-nome">Nome que aparece para o cliente</label><input id="c-nome">
+      <label for="c-cod">Código do cliente no iCeasa (se já tiver)</label><input id="c-cod" inputmode="numeric" placeholder="Pode deixar vazio">
+      <p class="hint">Sem código, o pedido chega só com o nome. Dá para pôr o código depois, aqui embaixo.</p>
+      <button class="btn" id="c-aut">Autorizar acesso</button>
+      <button class="btn ghost" id="c-rec">Descartar este pedido</button>
+      <div id="c-msg"></div>
+    </div>
+    <div class="card">
+      <h2>Liberar ou consultar celular</h2>
+      <p class="hint">Liberar um cliente sem pedido, pôr outra loja no mesmo celular ou ver quais lojas um celular acessa.</p>
+      <label for="m-cel">Celular com DDD</label><input id="m-cel" inputmode="tel" placeholder="(43) 99999-9999">
+      <button class="btn ghost" id="m-ver">Consultar</button>
+      <div id="m-lojas"></div>
+      <div class="row"><div><label for="m-nome">Nome da loja</label><input id="m-nome"></div><div style="flex:.55"><label for="m-cod">Código iCeasa</label><input id="m-cod" inputmode="numeric"></div></div>
+      <button class="btn" id="m-add">Liberar acesso</button>
+      <div id="m-msg"></div>
+    </div>
+  </div>
+
   <div id="tab-aviso" hidden>
     <div class="card">
       <h2>Enviar aviso</h2>
@@ -138,6 +167,12 @@ const b64d=s=>Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0));
 const num=v=>{v=String(v).trim().replace(/\./g,"").replace(",",".");return v===""?NaN:Number(v)};
 const fmt=n=>Number(n).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 let KEYS=null, PRODS=[], DATA="";
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* pedido de cadastro vindo do link do WhatsApp (#cad=...) */
+let CAD=(()=>{const m=location.hash.match(/cad=([\w-]+)/);
+  if(m){try{let b=m[1].replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";const j=JSON.parse(decodeURIComponent(escape(atob(b))));
+    sessionStorage.setItem("folly_cad",JSON.stringify(j));history.replaceState(null,"",location.pathname);return j}catch(e){}}
+  try{return JSON.parse(sessionStorage.getItem("folly_cad"))}catch(e){return null}})();
 
 /* ---------- cripto (senha -> chave) ---------- */
 async function kdf(pass,salt){const k=await crypto.subtle.importKey("raw",te.encode(pass),"PBKDF2",false,["deriveKey"]);
@@ -196,6 +231,7 @@ async function painel(){
     $("#who").textContent="Tabela no ar: "+DATA.split("-").reverse().join("/");
   }catch(e){$("#t-lista").innerHTML=`<div class="msg err">Não consegui ler a tabela: ${e.message}</div>`}
   contar();
+  if(CAD){mostraCad();document.querySelector('[data-t="tab-cli"]').click()}
 }
 function desenha(){
   $("#t-lista").innerHTML=PRODS.map((p,i)=>{const pend=FOTOS[p.id],src=pend?pend.url:(p.foto||"");return `<div class="prod${p.est?"":" off"}" data-i="${i}">
@@ -280,6 +316,59 @@ $("#a-env").onclick=async()=>{const txt=$("#a-txt").value.trim(),tit=$("#a-tit")
   $("#a-env").disabled=true;try{const n=await enviar(txt,tit,null);show("#a-msg","✅ Aviso enviado"+(n?" para "+n+" aparelho(s).":"."),true);$("#a-txt").value=""}
   catch(e){show("#a-msg","Não foi: "+e.message)}finally{$("#a-env").disabled=false}};
 
+/* ---------- clientes (acesso à tabela) ---------- */
+const dig=s=>(s||"").replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,"");
+const fCel=d=>d.length>=10?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d;
+const k8=d=>d.slice(0,2)+d.slice(-8);
+const cnpjF=d=>String(d||"").replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,"$1.$2.$3/$4-$5");
+async function hex(t){const b=await crypto.subtle.digest("SHA-256",te.encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function chaveLoja(k){const raw=await crypto.subtle.digest("SHA-256",te.encode("folly-loja:"+k));return crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"])}
+async function encLojas(k,ls){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await chaveLoja(k),te.encode(JSON.stringify(ls))));
+  const u=new Uint8Array(12+ct.length);u.set(iv);u.set(ct,12);return b64e(u)}
+async function decLojas(k,enc){const b=b64d(enc);return JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},await chaveLoja(k),b.slice(12))))}
+async function lojasDe(d){const f=await ghLer("index.html");const m=f.txt.match(/clientes: (\{[^}]*\})/);if(!m)throw new Error("lista de clientes não encontrada");
+  const obj=JSON.parse(m[1]),k=k8(d),h=await hex(k);let ls=null;if(obj[h]){try{ls=await decLojas(k,obj[h])}catch(e){ls=[]}}return {f,obj,k,h,ls}}
+async function gravaLojas(x,msg){const novo=x.f.txt.replace(/clientes: \{[^}]*\}/,()=>"clientes: "+JSON.stringify(x.obj));await ghGravar("index.html",novo,x.f.sha,msg)}
+async function liberar(d,nome,cod){const x=await lojasDe(d);const ls=x.ls||[];
+  if(ls.some(l=>(l.c||"")===cod&&l.n===nome))return {ja:true,ls};
+  ls.push({c:cod,n:nome});x.obj[x.h]=await encLojas(x.k,ls);await gravaLojas(x,"Acesso liberado: "+nome+" (admin)");return {ls}}
+const avisoCli=(d,nome)=>"https://wa.me/55"+d+"?text="+encodeURIComponent(`Olá${nome?", "+nome:""}! Seu cadastro na Frutas Folly foi aprovado ✅\nEntre em ${SITE} com o celular ${fCel(d)} para ver a tabela de preços e fazer seus pedidos.`);
+const tabCli=()=>document.querySelector('[data-t="tab-cli"]');
+function mostraCad(){if(!CAD){$("#c-ped").hidden=true;tabCli().classList.remove("pend");return}
+  const c=CAD;$("#c-ped").hidden=false;tabCli().classList.add("pend");
+  $("#c-info").innerHTML=`<b>${esc(c.fa||c.rs)}</b>${c.fa?`<span>${esc(c.rs)}</span>`:""}<span>CNPJ ${esc(cnpjF(c.cnpj))}</span>${c.cid?`<span>${esc(c.cid)}/${esc(c.uf)}${c.end?" · "+esc(c.end):""}${c.bai?" – "+esc(c.bai):""}</span>`:""}<span>Celular ${esc(fCel(dig(c.cel)))}${c.resp?" · "+esc(c.resp):""}</span>${c.em?`<span>Pedido em ${esc(new Date(c.em).toLocaleString("pt-BR"))}</span>`:""}`;
+  $("#c-nome").value=c.fa||c.rs||"";$("#c-cod").value="";show("#c-msg","")}
+$("#c-aut").onclick=async()=>{const d=dig(CAD&&CAD.cel),nome=$("#c-nome").value.trim(),cod=$("#c-cod").value.replace(/\D/g,"");
+  if(d.length<10)return show("#c-msg","Celular do pedido inválido.");if(!nome)return show("#c-msg","Coloque o nome.");
+  if(!confirm("Liberar a tabela para "+nome+" – "+fCel(d)+"?"))return;
+  $("#c-aut").disabled=true;show("#c-msg","Liberando…",true);
+  try{const r=await liberar(d,nome,cod);const resp=CAD.resp||"";CAD=null;sessionStorage.removeItem("folly_cad");tabCli().classList.remove("pend");
+    $("#c-info").innerHTML="";["#c-nome","#c-cod"].forEach(i=>$(i).value="");
+    show("#c-msg",(r.ja?"Esse celular já tinha acesso a essa loja.":"✅ Acesso liberado! Em cerca de 1 minuto o cliente já entra.")+(r.ls.length>1?"<br>Lojas nesse celular: "+r.ls.map(l=>esc(l.n)).join(", "):"")+
+      `<a class="btn" style="background:#1fa855" href="${esc(avisoCli(d,resp))}" target="_blank" rel="noopener">Avisar o cliente no WhatsApp</a>`,true);
+    $("#c-aut").hidden=true;$("#c-rec").hidden=true;$("#c-nome").closest(".card").querySelectorAll("label,input,.hint").forEach(el=>el.hidden=true);
+  }catch(e){show("#c-msg","Não liberou: "+esc(e.message))}finally{$("#c-aut").disabled=false}};
+$("#c-rec").onclick=()=>{if(!confirm("Descartar este pedido de cadastro? (não libera o acesso)"))return;CAD=null;sessionStorage.removeItem("folly_cad");mostraCad();show("#c-msg","")};
+$("#m-cel").oninput=e=>{const d=dig(e.target.value).slice(0,11);e.target.value=d.length>=10?fCel(d):d;$("#m-lojas").innerHTML=""};
+let MV=null;
+function listaLojas(){const x=MV;if(!x)return;
+  $("#m-lojas").innerHTML=x.ls&&x.ls.length?`<p class="hint">Lojas liberadas para ${esc(fCel(x.d))}:</p>`+x.ls.map((l,i)=>`<div class="lj"><div>${esc(l.n)} <small>${l.c?"cód. "+esc(l.c):"sem código"}</small></div><button type="button" data-i="${i}">Tirar</button></div>`).join(""):`<div class="msg err">${esc(fCel(x.d))} não tem acesso.</div>`}
+$("#m-ver").onclick=async()=>{const d=dig($("#m-cel").value);if(d.length<10)return show("#m-msg","Confira o celular.");show("#m-msg","");
+  $("#m-ver").disabled=true;try{const x=await lojasDe(d);MV={d,ls:x.ls};listaLojas()}catch(e){show("#m-msg","Não consegui: "+esc(e.message))}finally{$("#m-ver").disabled=false}};
+$("#m-lojas").onclick=async e=>{const b=e.target.closest("button[data-i]");if(!b||!MV)return;const l=MV.ls[+b.dataset.i];
+  if(!confirm("Tirar o acesso de "+fCel(MV.d)+" à loja "+l.n+"?"))return;
+  try{const x=await lojasDe(MV.d);const ls=(x.ls||[]).filter(y=>!((y.c||"")===(l.c||"")&&y.n===l.n));
+    if(ls.length)x.obj[x.h]=await encLojas(x.k,ls);else delete x.obj[x.h];await gravaLojas(x,"Acesso retirado (admin)");MV={d:MV.d,ls};listaLojas();show("#m-msg","Acesso retirado. Vale em cerca de 1 minuto.",true)}
+  catch(e){show("#m-msg","Não consegui: "+esc(e.message))}};
+$("#m-add").onclick=async()=>{const d=dig($("#m-cel").value),nome=$("#m-nome").value.trim(),cod=$("#m-cod").value.replace(/\D/g,"");
+  if(d.length<10)return show("#m-msg","Confira o celular.");if(!nome)return show("#m-msg","Coloque o nome da loja.");
+  if(!confirm("Liberar a tabela para "+nome+(cod?" (cód. "+cod+")":"")+" no celular "+fCel(d)+"?"))return;
+  $("#m-add").disabled=true;show("#m-msg","Liberando…",true);
+  try{const r=await liberar(d,nome,cod);MV={d,ls:r.ls};listaLojas();$("#m-nome").value="";$("#m-cod").value="";
+    show("#m-msg",(r.ja?"Já estava liberado.":"✅ Liberado! Em cerca de 1 minuto já entra.")+`<a class="btn" style="background:#1fa855" href="${esc(avisoCli(d,""))}" target="_blank" rel="noopener">Avisar o cliente no WhatsApp</a>`,true)}
+  catch(e){show("#m-msg","Não liberou: "+esc(e.message))}finally{$("#m-add").disabled=false}};
+
+addEventListener("hashchange",()=>{if(/cad=/.test(location.hash))location.reload()});
 inicio();
 </script>
 </body>

@@ -12,7 +12,7 @@
    PICTURE: vitrine no topo com vídeos curtos (lavoura, caixas, embalagem) passando sozinhos; depois a tabela.
    COLOUR and TYPE: verde Folly dominante, laranja da caixa como apoio, verde-limão de destaque; Archivo Black nos preços.
    LAYOUT: coluna única de celular; vitrine de ponta a ponta, busca e categorias fixas, placas em grade, barra do pedido embaixo. */
-:root{color-scheme:light dark;
+:root{color-scheme:light dark;--navh:50px;scroll-padding-top:var(--navh);
 --bg:light-dark(#f6f1e7,#0f1a13);--card:light-dark(#fffdf8,#17251b);--ink:light-dark(#1b2a1f,#eef3ea);--mute:light-dark(#5f6b60,#9fb0a2);
 --leaf:light-dark(#1d5a3c,#2a7a52);--leafd:light-dark(#174a31,#1d5a3c);--kraft:#f28c28;--lime:#8dc63f;--tom:#e2531f;--line:light-dark(#e4dccb,#26382b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -55,7 +55,7 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px soli
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--leaf);color:#fff;font:700 17px Archivo,sans-serif;cursor:pointer;text-decoration:none;margin-top:16px}
 .btn.wa{background:#1fa855}.btn.or{background:var(--kraft)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .err{color:var(--tom);font-size:14px;margin:8px 0 0;min-height:1em}
-.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 8px;border-bottom:1px solid var(--line)}
+.tools{position:sticky;top:var(--navh);z-index:5;background:var(--bg);padding:12px 0 8px;border-bottom:1px solid var(--line)}
 .me{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute);margin-bottom:8px}
 .me button{background:none;border:0;color:var(--leaf);font:700 14px Archivo,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 4px}
 .lojas{display:grid;gap:10px;margin-top:16px}
@@ -113,6 +113,20 @@ tfoot td{font-weight:700;font-size:17px;border:0}
 .sample{background:light-dark(#fde6cf,#3a2a17);color:light-dark(#6a3a0c,#f6d2ad);font-size:13px;padding:8px 12px;border-radius:8px;margin-top:14px}
 @media(prefers-reduced-motion:reduce){.bar,.slide{transition:none}.slide img.kb{animation:none}}
 @media(max-width:600px){.pr{font-size:23px}}
+.topnav{position:sticky;top:0;z-index:15;height:var(--navh);background:#123a27;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.topnav ul{list-style:none;margin:0 auto;max-width:1000px;height:100%;padding:0 max(2vw,4px);display:flex;align-items:center;gap:1px;overflow-x:auto;scrollbar-width:none}
+.topnav ul::-webkit-scrollbar{display:none}
+.topnav li{flex:none}.topnav li.end{margin-left:auto}
+.topnav a{display:flex;align-items:center;height:36px;padding:0 6px;border-radius:18px;color:#fff;text-decoration:none;font:600 13.5px Archivo,sans-serif;white-space:nowrap;opacity:.9}
+.topnav a:hover,.topnav a[aria-current=true]{background:rgba(255,255,255,.12);opacity:1}
+.topnav a.cad{background:var(--kraft);opacity:1;padding:0 10px}
+.topnav .lg{display:none}@media(min-width:560px){.topnav a{font-size:15px;padding:0 12px}.topnav .lg{display:inline}.topnav .sm{display:none}}
+.sec{margin:34px auto 0}.sec h2{font-size:22px;margin:0 0 6px}.sec .sub{margin:0 0 14px;color:var(--mute);font-size:15px}
+.quem p{margin:0 0 10px;font-size:16px}.quem .fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.quem .fx div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.quem .fx b{display:block;font:400 22px "Archivo Black",Archivo,sans-serif;color:var(--leaf)}.quem .fx span{font-size:14px;color:var(--mute)}
+.alt{text-align:center;margin:14px 0 0;font-size:15px;color:var(--mute)}.alt button{background:none;border:0;color:var(--leaf);font:700 15px Archivo,sans-serif;text-decoration:underline;cursor:pointer;padding:6px 2px}
+.emp{background:var(--bg);border:1.5px solid var(--leaf);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}.emp b{display:block;font-size:16px}.emp span{display:block;color:var(--mute);font-size:14px}
+.emp.bad{border-color:var(--tom)}
 </style>
 <script>
 if(/github\.io$|frutasfolly\.com\.br$/.test(location.hostname)){
@@ -130,7 +144,7 @@ if(/github\.io$|frutasfolly\.com\.br$/.test(location.hostname)){
   });
 }
 </script>
-<style>.sino{display:block;width:100%;margin:14px 0 0;padding:12px;border:1.5px solid var(--leaf);border-radius:12px;background:transparent;color:var(--leaf);font:600 15px Archivo,sans-serif;cursor:pointer}.sino:disabled{opacity:.75;cursor:default}.contato{margin:28px auto 120px}
+<style>.sino{display:block;width:100%;margin:14px 0 0;padding:12px;border:1.5px solid var(--leaf);border-radius:12px;background:transparent;color:var(--leaf);font:600 15px Archivo,sans-serif;cursor:pointer}.sino:disabled{opacity:.75;cursor:default}.contato{margin:34px auto 0}
 .contato h2{font-size:20px;margin:0 0 4px}
 .contato .sub{margin:0 0 14px;color:var(--mute);font-size:14px}
 .cts{display:grid;gap:10px}
@@ -144,6 +158,13 @@ if(/github\.io$|frutasfolly\.com\.br$/.test(location.hostname)){
 </style>
 </head>
 <body>
+<nav class="topnav" aria-label="Menu"><ul>
+  <li><a href="#tabela">Tabela</a></li>
+  <li><a href="#quem">Quem somos</a></li>
+  <li><a href="#contato">Contato</a></li>
+  <li><a href="#local"><span class="lg">Localização</span><span class="sm">Local</span></a></li>
+  <li class="end" id="navcadli"><a href="#cadastro" class="cad" id="navcad">Cadastre-se</a></li>
+</ul></nav>
 <header>
   <div class="slides" id="slides">
     <div class="slide on" data-d="7"><video src="v1-lavoura.mp4" poster="v1-lavoura.jpg" muted playsinline preload="auto"></video></div>
@@ -168,7 +189,7 @@ if(/github\.io$|frutasfolly\.com\.br$/.test(location.hostname)){
 </header>
 <div class="trust"><span><i></i>Mamão Formosa, Papaya e Uvas</span><span><i></i>Direto da lavoura</span><span><i></i>Qualidade selecionada</span><span><i></i>Box 73-74 · Av. Brasília 10.000</span></div>
 
-<main class="wrap">
+<main class="wrap" id="tabela">
   <button type="button" class="sino" id="sino" hidden onclick="window.__os&&__os.Notifications.requestPermission()">🔔 Receber aviso quando a tabela mudar</button>
   <section class="gate" id="gate">
     <h2>Identifique-se</h2>
@@ -178,9 +199,35 @@ if(/github\.io$|frutasfolly\.com\.br$/.test(location.hostname)){
       <input id="cel" inputmode="tel" autocomplete="tel" placeholder="(43) 99999-9999" maxlength="16">
       <p class="err" id="gerr" role="alert"></p>
       <button class="btn or" type="submit">Ver tabela de hoje</button>
+      <p class="alt">Ainda não é cliente? <button type="button" class="abrecad">Cadastre-se</button></p>
     </form>
   </section>
 
+  <section class="gate" id="cadastro" hidden>
+    <div id="cadform">
+      <h2>Cadastre-se</h2>
+      <p style="margin:0;color:var(--mute);font-size:15px">Informe o CNPJ da empresa e o celular com DDD. Depois que a Folly aprovar, você entra com esse celular e vê a tabela.</p>
+      <form id="fcad" novalidate>
+        <label for="ccnpj">CNPJ</label>
+        <input id="ccnpj" inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18" autocomplete="off">
+        <div id="cemp"></div>
+        <div id="cmanual" hidden><label for="crs">Nome da empresa</label><input id="crs" autocomplete="organization"></div>
+        <label for="ccel">Celular com DDD (WhatsApp)</label>
+        <input id="ccel" inputmode="tel" autocomplete="tel" placeholder="(43) 99999-9999" maxlength="16">
+        <label for="cresp">Seu nome</label>
+        <input id="cresp" autocomplete="name" placeholder="Quem faz os pedidos">
+        <p class="err" id="cerr" role="alert"></p>
+        <button class="btn wa" type="submit">Enviar cadastro pelo WhatsApp</button>
+      </form>
+      <p class="alt">Já tem cadastro? <button type="button" id="voltagate">Entrar com o celular</button></p>
+    </div>
+    <div id="cadok" hidden style="text-align:center">
+      <div class="ok" aria-hidden="true">✓</div>
+      <h2>Cadastro enviado!</h2>
+      <p style="color:var(--mute)">Confira no WhatsApp e toque em <b>Enviar</b>. Assim que a Folly aprovar, a gente te avisa e você entra com o celular <b id="cokcel"></b>.</p>
+      <a class="btn wa" id="cadre" href="#" target="_blank" rel="noopener">Abrir o WhatsApp de novo</a>
+    </div>
+  </section>
   <section class="gate" id="pick" hidden>
     <h2>Para qual loja é o pedido?</h2>
     <p style="margin:0;color:var(--mute);font-size:15px">Faça um pedido para cada loja. Depois de enviar, é só voltar aqui e escolher a próxima.</p>
@@ -199,7 +246,13 @@ if(/github\.io$|frutasfolly\.com\.br$/.test(location.hostname)){
     <p class="sample" id="aviso" hidden>Produtos e preços de exemplo. A tabela real entra aqui todo dia.</p>
   </section>
 </main>
-<section class="wrap contato" id="contato">
+<section class="wrap sec quem" id="quem">
+  <h2>Quem somos</h2>
+  <p>A <b>Frutas Folly</b> está no Ceasa de Londrina desde 1994. Trabalhamos com mamão formosa, papaya e uvas, direto da lavoura, com fruta selecionada e etiquetada em cada caixa.</p>
+  <p>Atendemos mercados, sacolões e hortifrutis com pedido rápido: você escolhe na tabela do dia, envia pelo WhatsApp e a gente separa e confirma.</p>
+  <div class="fx"><div><b>1994</b><span>no Ceasa Londrina</span></div><div><b>Box 73-74</b><span>Av. Brasília, 10.000</span></div><div><b>Direto</b><span>da lavoura</span></div></div>
+</section>
+<section class="wrap contato sec" id="contato">
   <h2>Fale com a gente</h2>
   <p class="sub">Dúvidas, pedidos especiais ou combinar entrega.</p>
   <div class="cts">
@@ -207,7 +260,11 @@ if(/github\.io$|frutasfolly\.com\.br$/.test(location.hostname)){
     <a class="ct" href="https://wa.me/5543996611509" target="_blank" rel="noopener"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.1-1.2z"/></svg></div><div><b>Layana</b><span>(43) 99661-1509</span></div><span class="go">WhatsApp →</span></a>
     <a class="ct" href="https://wa.me/5543991137374" target="_blank" rel="noopener"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.1-1.2z"/></svg></div><div><b>Thiago</b><span>(43) 99113-7374</span></div><span class="go">WhatsApp →</span></a>
   </div>
-  <div class="mapa">
+  </section>
+<section class="wrap sec" id="local" style="margin-bottom:120px">
+  <h2>Localização</h2>
+  <p class="sub">Ceasa Londrina · Box 73-74 · Av. Brasília, 10.000</p>
+  <div class="mapa" style="margin-top:0">
     <iframe title="Mapa do box Frutas Folly no Ceasa Londrina" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Ceasa%20Londrina%2C%20Av.%20Bras%C3%ADlia%2C%2010000%2C%20Londrina%20-%20PR&z=15&output=embed"></iframe>
     <a href="https://www.google.com/maps/search/?api=1&query=Ceasa%20Londrina%20Av.%20Bras%C3%ADlia%2010000%20Londrina%20PR" target="_blank" rel="noopener">📍 Ceasa Londrina · Box 73-74 · Av. Brasília, 10.000 — Como chegar →</a>
   </div>
@@ -317,11 +374,11 @@ $("#fgate").addEventListener("submit",async e=>{
   const er=$("#gerr");
   if(d.length<10||d.length>11){er.textContent="Confira o celular: DDD + número.";return}
   const ls=await liberado(d);
-  if(!ls){er.textContent="Número não cadastrado. Fale com a Folly pelo WhatsApp "+fmtCel(CONFIG.whatsapp.slice(2))+".";return}
+  if(!ls){er.textContent="Número não cadastrado. Toque em Cadastre-se aqui embaixo.";return}
   er.textContent=""; cli={cel:d}; store.set("cli",cli); entrar(ls);
 });
 
-function entrar(ls){lojas=ls||[];$("#gate").hidden=true;if(lojas.length>1){escolher()}else{loja=lojas[0]||null;abrir()}}
+function entrar(ls){lojas=ls||[];$("#navcadli").hidden=true;$("#cadastro").hidden=true;$("#gate").hidden=true;if(lojas.length>1){escolher()}else{loja=lojas[0]||null;abrir()}}
 const nomeLoja=l=>l&&l.n?l.n+(l.c?" (cód. "+l.c+")":""):"";
 function escolher(){
   $("#loja").hidden=true;$("#bar").classList.remove("show");$("#sheet").classList.remove("open");$("#pick").hidden=false;
@@ -370,7 +427,7 @@ function chips(){
   const cats=["Todos",...new Set(PRODUTOS.filter(p=>p.est).map(p=>p.cat))];
   $("#chips").innerHTML=cats.map(c=>`<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
 }
-$("#troca").addEventListener("click",()=>{cli={cel:""};lojas=[];loja=null;store.set("cli",cli);$("#cel").value="";$("#loja").hidden=true;$("#pick").hidden=true;$("#gate").hidden=false;$("#bar").classList.remove("show");$("#gate").scrollIntoView({behavior:"smooth"});$("#cel").focus();});
+$("#troca").addEventListener("click",()=>{$("#navcadli").hidden=false;cli={cel:""};lojas=[];loja=null;store.set("cli",cli);$("#cel").value="";$("#loja").hidden=true;$("#pick").hidden=true;$("#gate").hidden=false;$("#bar").classList.remove("show");$("#gate").scrollIntoView({behavior:"smooth"});$("#cel").focus();});
 $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;chips();lista();});
 $("#busca").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();lista();});
 
@@ -439,6 +496,65 @@ $("#outra2").addEventListener("click",()=>{fechar();escolher();});
 $("#close").addEventListener("click",fechar);
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")fechar()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")fechar()});
+
+/* cadastro de cliente novo */
+const ADMIN_URL="https://frutasfolly.com.br/admin.html";
+const soNum=s=>(s||"").replace(/\D/g,"");
+const cnpjMask=d=>{let r=d.slice(0,2);if(d.length>2)r+="."+d.slice(2,5);if(d.length>5)r+="."+d.slice(5,8);if(d.length>8)r+="/"+d.slice(8,12);if(d.length>12)r+="-"+d.slice(12,14);return r};
+function cnpjOk(d){if(!/^\d{14}$/.test(d)||/^(\d)\1+$/.test(d))return false;
+  const dv=n=>{let s=0,w=n-7;for(let i=0;i<n;i++){s+=+d[i]*w--;if(w<2)w=9}const r=s%11;return r<2?0:11-r};
+  return dv(12)===+d[12]&&dv(13)===+d[13]}
+let emp=null,empCnpj="";
+function abreCad(){$("#cadastro").hidden=false;$("#cadform").hidden=false;$("#cadok").hidden=true;$("#cerr").textContent="";
+  if(!$("#ccel").value&&$("#cel").value)$("#ccel").value=$("#cel").value;
+  $("#cadastro").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("#ccnpj").focus({preventScroll:true}),450)}
+document.querySelectorAll(".abrecad").forEach(b=>b.addEventListener("click",abreCad));
+$("#navcad").addEventListener("click",e=>{e.preventDefault();abreCad()});
+$("#voltagate").addEventListener("click",()=>{$("#cadastro").hidden=true;$("#tabela").scrollIntoView({behavior:"smooth"});if(!$("#gate").hidden)setTimeout(()=>$("#cel").focus({preventScroll:true}),450)});
+$("#ccel").addEventListener("input",e=>{const d=digits(e.target.value).slice(0,11);e.target.value=d.length>=10?fmtCel(d):d;});
+function mostraEmp(){const el=$("#cemp");
+  if(!emp){el.innerHTML="";return}
+  const ativa=!emp.sit||/ATIVA/i.test(emp.sit);
+  el.innerHTML=`<div class="emp${ativa?"":" bad"}"><b>${esc(emp.fa||emp.rs)}</b>${emp.fa?`<span>${esc(emp.rs)}</span>`:""}<span>${esc([emp.end,emp.bai].filter(Boolean).join(" – "))}</span><span>${esc([emp.cid,emp.uf].filter(Boolean).join("/"))}</span>${ativa?"":`<span style="color:var(--tom)">Situação na Receita: ${esc(emp.sit)}</span>`}</div>`}
+async function buscaCnpj(d){
+  emp=null;empCnpj=d;$("#cmanual").hidden=true;
+  if(!cnpjOk(d)){$("#cemp").innerHTML=`<div class="emp bad"><span>CNPJ inválido. Confira os números.</span></div>`;return}
+  $("#cemp").innerHTML=`<div class="emp"><span>Buscando a empresa na Receita…</span></div>`;
+  let e=null;
+  try{const r=await fetch("https://brasilapi.com.br/api/cnpj/v1/"+d);if(r.ok){const j=await r.json();
+    e={rs:j.razao_social,fa:j.nome_fantasia||"",cid:j.municipio,uf:j.uf,sit:j.descricao_situacao_cadastral,end:[j.descricao_tipo_de_logradouro,j.logradouro,j.numero].filter(Boolean).join(" "),bai:j.bairro}}}catch(x){}
+  if(!e){try{const r=await fetch("https://publica.cnpj.ws/cnpj/"+d);if(r.ok){const j=await r.json(),t=j.estabelecimento||{};
+    e={rs:j.razao_social,fa:t.nome_fantasia||"",cid:t.cidade&&t.cidade.nome,uf:t.estado&&t.estado.sigla,sit:t.situacao_cadastral,end:[t.tipo_logradouro,t.logradouro,t.numero].filter(Boolean).join(" "),bai:t.bairro}}}catch(x){}}
+  if(empCnpj!==d)return;
+  if(e&&e.rs){emp=e;mostraEmp()}
+  else{$("#cemp").innerHTML=`<div class="emp"><span>Não consegui buscar agora. Digite o nome da empresa.</span></div>`;$("#cmanual").hidden=false}
+}
+$("#ccnpj").addEventListener("input",e=>{const d=soNum(e.target.value).slice(0,14);e.target.value=cnpjMask(d);
+  if(d.length===14){if(d!==empCnpj)buscaCnpj(d)}else{emp=null;empCnpj="";$("#cemp").innerHTML="";$("#cmanual").hidden=true}});
+$("#fcad").addEventListener("submit",async e=>{
+  e.preventDefault();const er=$("#cerr");
+  const d=soNum($("#ccnpj").value),cel=digits($("#ccel").value),resp=$("#cresp").value.trim();
+  if(!cnpjOk(d)){er.textContent="Confira o CNPJ.";return}
+  if(cel.length<10||cel.length>11){er.textContent="Confira o celular: DDD + número.";return}
+  const rs=emp?emp.rs:$("#crs").value.trim();
+  if(!rs){er.textContent=$("#cmanual").hidden?"Aguarde a busca da empresa.":"Digite o nome da empresa.";return}
+  if(await liberado(cel)){er.textContent="Esse celular já tem acesso. Toque em Entrar com o celular.";return}
+  er.textContent="";
+  const x=emp||{rs,fa:"",cid:"",uf:"",end:"",bai:""};
+  const dados={cnpj:d,rs:x.rs,fa:x.fa,cid:x.cid,uf:x.uf,end:x.end,bai:x.bai,cel,resp,em:Date.now()};
+  const tok=btoa(unescape(encodeURIComponent(JSON.stringify(dados)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const l=["*CADASTRO NOVO – site Frutas Folly*",`Empresa: ${x.fa||x.rs}`,...(x.fa?[`Razão social: ${x.rs}`]:[]),`CNPJ: ${cnpjMask(d)}`,
+    ...(x.cid?[`Cidade: ${x.cid}/${x.uf}`]:[]),...(x.end?[`Endereço: ${[x.end,x.bai].filter(Boolean).join(" – ")}`]:[]),`Celular: ${fmtCel(cel)}`,...(resp?[`Responsável: ${resp}`]:[]),
+    ``,`Para autorizar o acesso: ${ADMIN_URL}#cad=${tok}`];
+  const href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(l.join("\n"));
+  window.open(href,"_blank","noopener");
+  $("#cadre").href=href;$("#cokcel").textContent=fmtCel(cel);$("#cadform").hidden=true;$("#cadok").hidden=false;
+  if(!cli.cel)$("#cel").value=fmtCel(cel);
+});
+/* menu: marca a seção visível */
+const navs=[...document.querySelectorAll(".topnav a")];
+if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)navs.forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+en.target.id))})},{rootMargin:"-45% 0px -50% 0px"});
+  ["tabela","quem","contato","local"].forEach(i=>{const el=document.getElementById(i);if(el)io.observe(el)})}
 
 const h=new Date(), hoje=`${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,"0")}-${String(h.getDate()).padStart(2,"0")}`;
 /* vitrine */
