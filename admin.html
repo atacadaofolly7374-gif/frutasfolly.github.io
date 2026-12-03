@@ -25,8 +25,10 @@ textarea{min-height:80px;resize:vertical}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
 .tabs button{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
-.prod{display:grid;grid-template-columns:1fr 110px 56px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.prod{display:grid;grid-template-columns:56px 1fr 104px 56px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .prod:first-child{border-top:0}
+.ph{width:56px;height:56px;border-radius:10px;border:1.5px dashed var(--line);background:var(--bg) center/cover no-repeat;display:grid;place-items:center;font-size:22px;cursor:pointer;position:relative;padding:0;color:var(--mute)}
+.ph.tem{border-style:solid}.ph .nov{position:absolute;right:-4px;top:-4px;background:#e67e22;color:#fff;border-radius:8px;font-size:10px;padding:1px 4px}
 .prod .nm{font-weight:600}.prod .un{font-size:12px;color:var(--mute)}
 .prod input.pr{text-align:right;font-weight:700}
 .sw{position:relative;width:52px;height:30px}
@@ -90,7 +92,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--leaf);font-weight:600
       <p class="hint" id="t-val"></p>
     </div>
     <div class="card">
-      <div class="hd"><span>Produto</span><span style="margin-left:auto;width:110px;text-align:right">Preço R$</span><span style="width:64px;text-align:right">Tem?</span></div>
+      <div class="hd"><span style="width:64px">Foto</span><span>Produto</span><span style="margin-left:auto;width:110px;text-align:right">Preço R$</span><span style="width:64px;text-align:right">Tem?</span></div>
       <div id="t-lista">Carregando…</div>
       <details>
         <summary>+ Adicionar produto</summary>
@@ -194,12 +196,14 @@ async function painel(){
   contar();
 }
 function desenha(){
-  $("#t-lista").innerHTML=PRODS.map((p,i)=>`<div class="prod${p.est?"":" off"}" data-i="${i}">
+  $("#t-lista").innerHTML=PRODS.map((p,i)=>{const pend=FOTOS[p.id],src=pend?pend.url:(p.foto||"");return `<div class="prod${p.est?"":" off"}" data-i="${i}">
+    <button type="button" class="ph${src?" tem":""}" style="${src?`background-image:url('${src}')`:""}" aria-label="Foto de ${p.nome}">${src?"":"📷"}${pend?'<span class="nov">nova</span>':""}</button>
     <div><div class="nm">${p.nome.replace(/</g,"&lt;")}</div><div class="un">${p.un} · cód. ${p.cod}</div></div>
     <input class="pr" inputmode="decimal" value="${fmt(p.preco)}" aria-label="Preço ${p.nome}">
-    <label class="sw" title="Tem em estoque"><input type="checkbox" ${p.est?"checked":""}><span></span></label></div>`).join("");
+    <label class="sw" title="Tem em estoque"><input type="checkbox" ${p.est?"checked":""}><span></span></label></div>`}).join("");
   document.querySelectorAll(".prod").forEach(el=>{const i=+el.dataset.i;
     el.querySelector(".pr").onchange=e=>{const v=num(e.target.value);if(!isNaN(v)){PRODS[i].preco=v;e.target.value=fmt(v)}};
+    el.querySelector(".ph").onclick=()=>escolherFoto(i);
     el.querySelector(".sw input").onchange=e=>{PRODS[i].est=e.target.checked;el.classList.toggle("off",!e.target.checked)}});
 }
 $("#n-add").onclick=()=>{const nome=$("#n-nome").value.trim(),un=$("#n-un").value.trim()||"Caixa",cod=parseInt($("#n-cod").value,10),pr=num($("#n-pr").value);
@@ -208,15 +212,34 @@ $("#n-add").onclick=()=>{const nome=$("#n-nome").value.trim(),un=$("#n-un").valu
   PRODS.push({id,cod,cat:$("#n-cat").value,nome,un,preco:pr,est:true});["#n-nome","#n-un","#n-cod","#n-pr"].forEach(s=>$(s).value="");desenha();show("#t-msg","Produto adicionado. Não esqueça de publicar.",true)};
 function alertMsg(el,t){show(el,t)}
 
+/* ---------- fotos dos produtos ---------- */
+const FOTOS={}; // id -> {url (prévia), b64 (jpg)}
+const fin=document.createElement("input");fin.type="file";fin.accept="image/*";fin.hidden=true;document.body.appendChild(fin);
+let fotoI=-1;
+function escolherFoto(i){const p=PRODS[i];
+  if((p.foto||FOTOS[p.id])&&!confirm("Trocar a foto de "+p.nome+"?\n(Cancelar = ver opções para remover)")){
+    if(confirm("Remover a foto de "+p.nome+"?")){delete FOTOS[p.id];delete PRODS[i].foto;desenha();show("#t-msg","Foto removida. Não esqueça de publicar.",true)}return}
+  fotoI=i;fin.value="";fin.click()}
+fin.onchange=async()=>{const f=fin.files[0];if(!f||fotoI<0)return;
+  try{const bmp=await createImageBitmap(f,{imageOrientation:"from-image"});const M=900,k=Math.min(1,M/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    const url=c.toDataURL("image/jpeg",0.82);const p=PRODS[fotoI];FOTOS[p.id]={url,b64:url.split(",")[1]};desenha();
+    show("#t-msg","Foto de "+p.nome+" pronta. Toque em Publicar para subir.",true)}
+  catch(e){show("#t-msg","Não consegui abrir essa foto: "+e.message)}};
+async function subirFotos(){const v=Date.now();
+  for(const id of Object.keys(FOTOS)){const path="fotos/"+id+".jpg";const atual=await gh(path);
+    await gh(path,{method:"PUT",body:JSON.stringify({message:"Foto "+id+" (admin)",content:FOTOS[id].b64,branch:BRANCH,...(atual&&atual.sha?{sha:atual.sha}:{})})});
+    const p=PRODS.find(x=>x.id===id);if(p)p.foto=path+"?v="+v;delete FOTOS[id]}}
 const js=v=>JSON.stringify(v);
-function blocoProdutos(){return "const PRODUTOS = [\n"+PRODS.map(p=>`  {id:${js(p.id)},cod:${Number(p.cod)},cat:${js(p.cat)},nome:${js(p.nome)},un:${js(p.un)},preco:${Number(p.preco)},est:${!!p.est}}`).join(",\n")+"\n];"}
+function blocoProdutos(){return "const PRODUTOS = [\n"+PRODS.map(p=>`  {id:${js(p.id)},cod:${Number(p.cod)},cat:${js(p.cat)},nome:${js(p.nome)},un:${js(p.un)},preco:${Number(p.preco)},est:${!!p.est}${p.foto?`,foto:${js(p.foto)}`:""}}`).join(",\n")+"\n];"}
 $("#t-pub").onclick=async()=>{
   const d=$("#t-data").value;if(!d)return show("#t-msg","Escolha a data.");
   if(!PRODS.some(p=>p.est))return show("#t-msg","Marque pelo menos um produto com estoque.");
   const resumo=PRODS.filter(p=>p.est).map(p=>p.nome+" R$ "+fmt(p.preco)).join("\n");
   if(!confirm("Publicar a tabela de "+d.split("-").reverse().join("/")+"?\n\n"+resumo))return;
   $("#t-pub").disabled=true;show("#t-msg","Publicando…",true);
-  try{const f=await ghLer("index.html");
+  try{if(Object.keys(FOTOS).length){show("#t-msg","Subindo fotos…",true);await subirFotos()}
+    const f=await ghLer("index.html");
     let novo=f.txt.replace(/const PRODUTOS = \[[\s\S]*?\n\];/,blocoProdutos()).replace(/data: "\d{4}-\d{2}-\d{2}"/,'data: "'+d+'"');
     await ghGravar("index.html",novo,f.sha,"Tabela "+d.split("-").reverse().join("/")+" (admin)");
     DATA=d;$("#who").textContent="Tabela no ar: "+d.split("-").reverse().join("/");

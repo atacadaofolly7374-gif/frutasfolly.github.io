@@ -71,7 +71,9 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px soli
 .cat{font-size:20px;margin:22px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:grid;gap:10px;position:relative;overflow:hidden}
-.item::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--kraft)}
+.item::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--kraft);z-index:1}
+.item .ft{display:block;width:calc(100% + 28px);margin:-14px -14px 0;aspect-ratio:4/3;object-fit:cover;background:var(--line)}
+.item.out .ft{filter:grayscale(1);opacity:.6}
 .item.on{border-color:var(--leaf);box-shadow:0 0 0 2px var(--leaf) inset}
 .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding-top:2px}
 .top>div:first-child{flex:1 1 auto;min-width:0}.pr{flex:none}
@@ -335,8 +337,9 @@ $("#busca").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();l
 
 function card(p){
   const n=cart[p.id]||0;
-  if(!p.est) return `<article class="item out"><div class="top"><div><div class="nm">${esc(p.nome)}</div><div class="un">${esc(p.un)}</div></div><div class="pr">${brl(p.preco)}</div></div><div><span class="tag">Sem estoque hoje</span></div></article>`;
-  return `<article class="item${n?" on":""}" data-id="${esc(p.id)}"><div class="top"><div><div class="nm">${esc(p.nome)}</div><div class="un">${esc(p.un)}</div></div><div class="pr">${brl(p.preco)}${n?`<small>${brl(n*p.preco)}</small>`:""}</div></div>
+  const ft=p.foto?`<img class="ft" src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy">`:"";
+  if(!p.est) return `<article class="item out">${ft}<div class="top"><div><div class="nm">${esc(p.nome)}</div><div class="un">${esc(p.un)}</div></div><div class="pr">${brl(p.preco)}</div></div><div><span class="tag">Sem estoque hoje</span></div></article>`;
+  return `<article class="item${n?" on":""}" data-id="${esc(p.id)}">${ft}<div class="top"><div><div class="nm">${esc(p.nome)}</div><div class="un">${esc(p.un)}</div></div><div class="pr">${brl(p.preco)}${n?`<small>${brl(n*p.preco)}</small>`:""}</div></div>
   <div class="step"><button type="button" data-a="-" aria-label="Diminuir ${esc(p.nome)}">−</button><input inputmode="decimal" value="${n?qtyFmt(n):""}" placeholder="0" aria-label="Quantidade de ${esc(p.nome)}"><button type="button" class="add" data-a="+" aria-label="Aumentar ${esc(p.nome)}">+</button></div></article>`;
 }
 function lista(){
