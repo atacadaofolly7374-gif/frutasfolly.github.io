@@ -254,6 +254,10 @@ const PRODUTOS = [
   {id:"pap-orig18",cod:35,cat:"Mamão Papaya",nome:"Papaya Original T18",un:"Caixa",preco:90,est:true,foto:"fotos/pap-galinha.webp?v=1"},
   {id:"pap-12",cod:5,cat:"Mamão Papaya",nome:"Papaya T12",un:"Caixa",preco:84,est:true,foto:"fotos/pap-monica.webp?v=1"},
   {id:"pap-28",cod:55,cat:"Mamão Papaya",nome:"Papaya T28",un:"Caixa",preco:75,est:true,foto:"fotos/pap-monica.webp?v=1"},
+  {id:"pap-gal15",cod:39,cat:"Mamão Papaya",nome:"Papaya Galinha T15",un:"Caixa",preco:0,est:false,foto:"fotos/pap-galinha.webp?v=1"},
+  {id:"pap-gal18",cod:39,cat:"Mamão Papaya",nome:"Papaya Galinha T18",un:"Caixa",preco:0,est:false,foto:"fotos/pap-galinha.webp?v=1"},
+  {id:"pap-mon15",cod:2,cat:"Mamão Papaya",nome:"Papaya Mônica T15",un:"Caixa",preco:0,est:false,foto:"fotos/pap-monica.webp?v=1"},
+  {id:"pap-mon18",cod:2,cat:"Mamão Papaya",nome:"Papaya Mônica T18",un:"Caixa",preco:0,est:false,foto:"fotos/pap-monica.webp?v=1"},
   {id:"uva-ver",cod:11,cat:"Uvas",nome:"Uva Verde",un:"Caixa",preco:75,est:true,foto:"fotos/uva-ver.webp?v=1"},
   {id:"uva-vit",cod:37,cat:"Uvas",nome:"Uva Vitória",un:"Caixa",preco:62,est:true,foto:"fotos/uva-vit.webp?v=1"}
 ];
@@ -329,7 +333,7 @@ $("#troca2").addEventListener("click",()=>$("#troca").click());
 $("#outra").addEventListener("click",escolher);
 
 function chips(){
-  const cats=["Todos",...new Set(PRODUTOS.map(p=>p.cat))];
+  const cats=["Todos",...new Set(PRODUTOS.filter(p=>p.est).map(p=>p.cat))];
   $("#chips").innerHTML=cats.map(c=>`<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
 }
 $("#troca").addEventListener("click",()=>{cli={cel:""};lojas=[];loja=null;store.set("cli",cli);$("#cel").value="";$("#loja").hidden=true;$("#pick").hidden=true;$("#gate").hidden=false;$("#bar").classList.remove("show");$("#gate").scrollIntoView({behavior:"smooth"});$("#cel").focus();});
@@ -344,7 +348,7 @@ function card(p){
   <div class="step"><button type="button" data-a="-" aria-label="Diminuir ${esc(p.nome)}">−</button><input inputmode="decimal" value="${n?qtyFmt(n):""}" placeholder="0" aria-label="Quantidade de ${esc(p.nome)}"><button type="button" class="add" data-a="+" aria-label="Aumentar ${esc(p.nome)}">+</button></div></article>`;
 }
 function lista(){
-  const vis=PRODUTOS.filter(p=>(cat==="Todos"||p.cat===cat)&&(!q||p.nome.toLowerCase().includes(q)));
+  const vis=PRODUTOS.filter(p=>p.est&&(cat==="Todos"||p.cat===cat)&&(!q||p.nome.toLowerCase().includes(q)));
   if(!vis.length){$("#lista").innerHTML=`<p class="empty">Nenhum produto encontrado.</p>`;return}
   const cats=[...new Set(vis.map(p=>p.cat))];
   $("#lista").innerHTML=cats.map(c=>`<h2 class="cat">${esc(c)}</h2><div class="grid">${vis.filter(p=>p.cat===c).sort((a,b)=>b.est-a.est).map(card).join("")}</div>`).join("");

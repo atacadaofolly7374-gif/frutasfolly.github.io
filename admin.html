@@ -29,7 +29,9 @@ textarea{min-height:80px;resize:vertical}
 .prod:first-child{border-top:0}
 .ph{width:56px;height:56px;border-radius:10px;border:1.5px dashed var(--line);background:var(--bg) center/cover no-repeat;display:grid;place-items:center;font-size:22px;cursor:pointer;position:relative;padding:0;color:var(--mute)}
 .ph.tem{border-style:solid}.ph .nov{position:absolute;right:-4px;top:-4px;background:#e67e22;color:#fff;border-radius:8px;font-size:10px;padding:1px 4px}
-.prod .nm{font-weight:600}.prod .un{font-size:12px;color:var(--mute)}
+.prod .nm{font-weight:600}
+.nm-in{font-weight:700;padding:6px 8px;border-radius:8px;background:transparent;border:1px solid transparent}.nm-in:focus,.nm-in:hover{border-color:var(--line);background:var(--bg)}
+.un-in{width:110px;font-size:12px;padding:2px 6px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--mute)}.un-in:focus,.un-in:hover{border-color:var(--line)}.prod .un{font-size:12px;color:var(--mute)}
 .prod input.pr{text-align:right;font-weight:700}
 .sw{position:relative;width:52px;height:30px}
 .sw input{opacity:0;width:0;height:0;position:absolute}
@@ -92,7 +94,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--leaf);font-weight:600
       <p class="hint" id="t-val"></p>
     </div>
     <div class="card">
-      <div class="hd"><span style="width:64px">Foto</span><span>Produto</span><span style="margin-left:auto;width:110px;text-align:right">Preço R$</span><span style="width:64px;text-align:right">Tem?</span></div>
+      <div class="hd"><span style="width:64px">Foto</span><span>Produto</span><span style="margin-left:auto;width:110px;text-align:right">Preço R$</span><span style="width:64px;text-align:right">No site?</span></div>
       <div id="t-lista">Carregando…</div>
       <details>
         <summary>+ Adicionar produto</summary>
@@ -198,12 +200,14 @@ async function painel(){
 function desenha(){
   $("#t-lista").innerHTML=PRODS.map((p,i)=>{const pend=FOTOS[p.id],src=pend?pend.url:(p.foto||"");return `<div class="prod${p.est?"":" off"}" data-i="${i}">
     <button type="button" class="ph${src?" tem":""}" style="${src?`background-image:url('${src}')`:""}" aria-label="Foto de ${p.nome}">${src?"":"📷"}${pend?'<span class="nov">nova</span>':""}</button>
-    <div><div class="nm">${p.nome.replace(/</g,"&lt;")}</div><div class="un">${p.un} · cód. ${p.cod}</div></div>
+    <div><input class="nm-in" value="${p.nome.replace(/"/g,"&quot;")}" aria-label="Nome do produto"><div class="un"><input class="un-in" value="${p.un.replace(/"/g,"&quot;")}" aria-label="Unidade"> · cód. ${p.cod}</div></div>
     <input class="pr" inputmode="decimal" value="${fmt(p.preco)}" aria-label="Preço ${p.nome}">
-    <label class="sw" title="Tem em estoque"><input type="checkbox" ${p.est?"checked":""}><span></span></label></div>`}).join("");
+    <label class="sw" title="Aparece no site hoje"><input type="checkbox" ${p.est?"checked":""}><span></span></label></div>`}).join("");
   document.querySelectorAll(".prod").forEach(el=>{const i=+el.dataset.i;
     el.querySelector(".pr").onchange=e=>{const v=num(e.target.value);if(!isNaN(v)){PRODS[i].preco=v;e.target.value=fmt(v)}};
     el.querySelector(".ph").onclick=()=>escolherFoto(i);
+    el.querySelector(".nm-in").onchange=e=>{const v=e.target.value.trim();if(v)PRODS[i].nome=v;else e.target.value=PRODS[i].nome};
+    el.querySelector(".un-in").onchange=e=>{const v=e.target.value.trim();if(v)PRODS[i].un=v;else e.target.value=PRODS[i].un};
     el.querySelector(".sw input").onchange=e=>{PRODS[i].est=e.target.checked;el.classList.toggle("off",!e.target.checked)}});
 }
 $("#n-add").onclick=()=>{const nome=$("#n-nome").value.trim(),un=$("#n-un").value.trim()||"Caixa",cod=parseInt($("#n-cod").value,10),pr=num($("#n-pr").value);
@@ -235,6 +239,7 @@ function blocoProdutos(){return "const PRODUTOS = [\n"+PRODS.map(p=>`  {id:${js(
 $("#t-pub").onclick=async()=>{
   const d=$("#t-data").value;if(!d)return show("#t-msg","Escolha a data.");
   if(!PRODS.some(p=>p.est))return show("#t-msg","Marque pelo menos um produto com estoque.");
+  const semPreco=PRODS.filter(p=>p.est&&!(p.preco>0));if(semPreco.length)return show("#t-msg","Coloque o preço de: "+semPreco.map(p=>p.nome).join(", "));
   const resumo=PRODS.filter(p=>p.est).map(p=>p.nome+" R$ "+fmt(p.preco)).join("\n");
   if(!confirm("Publicar a tabela de "+d.split("-").reverse().join("/")+"?\n\n"+resumo))return;
   $("#t-pub").disabled=true;show("#t-msg","Publicando…",true);
