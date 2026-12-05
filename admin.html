@@ -135,6 +135,7 @@ a.btn{text-decoration:none}
       <label for="m-cel">Celular com DDD</label><input id="m-cel" inputmode="tel" placeholder="(43) 99999-9999">
       <button class="btn ghost" id="m-ver">Consultar</button>
       <div id="m-lojas"></div>
+<div id="m-esp" hidden style="margin-top:12px"><label>Preço especial só para este cliente</label><div><select id="e-loja"></select></div><div class="row" style="margin-top:8px"><div><select id="e-prod"></select></div><div style="flex:.45"><input id="e-pr" inputmode="decimal" placeholder="R$"></div></div><button class="btn ghost" id="e-add">Salvar preço especial</button></div>
       <div class="row"><div><label for="m-nome">Nome da loja</label><input id="m-nome"></div><div style="flex:.55"><label for="m-cod">Código iCeasa</label><input id="m-cod" inputmode="numeric"></div></div>
       <button class="btn" id="m-add">Liberar acesso</button>
       <div id="m-msg"></div>
@@ -349,10 +350,10 @@ $("#c-aut").onclick=async()=>{const d=dig(CAD&&CAD.cel),nome=$("#c-nome").value.
     $("#c-aut").hidden=true;$("#c-rec").hidden=true;$("#c-nome").closest(".card").querySelectorAll("label,input,.hint").forEach(el=>el.hidden=true);
   }catch(e){show("#c-msg","Não liberou: "+esc(e.message))}finally{$("#c-aut").disabled=false}};
 $("#c-rec").onclick=()=>{if(!confirm("Descartar este pedido de cadastro? (não libera o acesso)"))return;CAD=null;sessionStorage.removeItem("folly_cad");mostraCad();show("#c-msg","")};
-$("#m-cel").oninput=e=>{const d=dig(e.target.value).slice(0,11);e.target.value=d.length>=10?fCel(d):d;$("#m-lojas").innerHTML=""};
+$("#m-cel").oninput=e=>{const d=dig(e.target.value).slice(0,11);e.target.value=d.length>=10?fCel(d):d;$("#m-lojas").innerHTML="";MV=null;$("#m-esp").hidden=true};
 let MV=null;
-function listaLojas(){const x=MV;if(!x)return;
-  $("#m-lojas").innerHTML=x.ls&&x.ls.length?`<p class="hint">Lojas liberadas para ${esc(fCel(x.d))}:</p>`+x.ls.map((l,i)=>`<div class="lj"><div>${esc(l.n)} <small>${l.c?"cód. "+esc(l.c):"sem código"}</small></div><button type="button" data-i="${i}">Tirar</button></div>`).join(""):`<div class="msg err">${esc(fCel(x.d))} não tem acesso.</div>`}
+function listaLojas(){const x=MV;if(!x)return;setTimeout(espForm);
+  $("#m-lojas").innerHTML=x.ls&&x.ls.length?`<p class="hint">Lojas liberadas para ${esc(fCel(x.d))}:</p>`+x.ls.map((l,i)=>`<div class="lj"><div>${esc(l.n)} <small>${l.c?"cód. "+esc(l.c):"sem código"}</small></div><button type="button" data-i="${i}">Tirar</button></div>${Object.entries(l.p||{}).map(([id,v])=>`<div class="lj"><div>↳ ${esc(pn(id))} <b>R$ ${fmt(v)}</b> <small>preço especial</small></div><button type="button" data-e="${i}|${esc(id)}">Tirar</button></div>`).join("")}`).join(""):`<div class="msg err">${esc(fCel(x.d))} não tem acesso.</div>`}
 $("#m-ver").onclick=async()=>{const d=dig($("#m-cel").value);if(d.length<10)return show("#m-msg","Confira o celular.");show("#m-msg","");
   $("#m-ver").disabled=true;try{const x=await lojasDe(d);MV={d,ls:x.ls};listaLojas()}catch(e){show("#m-msg","Não consegui: "+esc(e.message))}finally{$("#m-ver").disabled=false}};
 $("#m-lojas").onclick=async e=>{const b=e.target.closest("button[data-i]");if(!b||!MV)return;const l=MV.ls[+b.dataset.i];
@@ -368,6 +369,12 @@ $("#m-add").onclick=async()=>{const d=dig($("#m-cel").value),nome=$("#m-nome").v
     show("#m-msg",(r.ja?"Já estava liberado.":"✅ Liberado! Em cerca de 1 minuto já entra.")+`<a class="btn" style="background:#1fa855" href="${esc(avisoCli(d,""))}" target="_blank" rel="noopener">Avisar o cliente no WhatsApp</a>`,true)}
   catch(e){show("#m-msg","Não liberou: "+esc(e.message))}finally{$("#m-add").disabled=false}};
 
+/* ---------- preço especial por cliente ---------- */
+const pn=id=>{const p=PRODS.find(x=>x.id===id);return p?p.nome:id};
+function espForm(){const x=MV,ok=x&&x.ls&&x.ls.length;$("#m-esp").hidden=!ok;if(!ok)return;$("#e-loja").innerHTML=x.ls.map((l,i)=>`<option value="${i}">${esc(l.n)}${l.c?" (cód. "+esc(l.c)+")":""}</option>`).join("");$("#e-loja").parentElement.hidden=x.ls.length<2;$("#e-prod").innerHTML=PRODS.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} · ${esc(p.un)} · tabela R$ ${fmt(p.preco)}</option>`).join("")}
+async function setEsp(li,id,v){const x=await lojasDe(MV.d);const alvo=MV.ls[li];const ls=x.ls||[];const j=ls.findIndex(y=>(y.c||"")===(alvo.c||"")&&y.n===alvo.n);if(j<0)throw new Error("loja não encontrada");const p={...(ls[j].p||{})};if(v==null)delete p[id];else p[id]=v;if(Object.keys(p).length)ls[j].p=p;else delete ls[j].p;x.obj[x.h]=await encLojas(x.k,ls);await gravaLojas(x,"Preço especial: "+ls[j].n+" (admin)");MV={d:MV.d,ls};listaLojas()}
+$("#e-add").onclick=async()=>{if(!MV)return;const li=+$("#e-loja").value,id=$("#e-prod").value,v=num($("#e-pr").value);if(isNaN(v)||v<=0)return show("#m-msg","Coloque o preço especial.");if(!confirm("Preço especial de "+pn(id)+" R$ "+fmt(v)+" só para "+MV.ls[li].n+"?"))return;$("#e-add").disabled=true;try{await setEsp(li,id,v);$("#e-pr").value="";show("#m-msg","✅ Preço especial salvo. Vale em cerca de 1 minuto.",true)}catch(e){show("#m-msg","Não consegui: "+esc(e.message))}finally{$("#e-add").disabled=false}};
+$("#m-lojas").addEventListener("click",async e=>{const b=e.target.closest("button[data-e]");if(!b||!MV)return;const [li,id]=b.dataset.e.split("|");if(!confirm("Tirar o preço especial de "+pn(id)+" para "+MV.ls[+li].n+"?"))return;try{await setEsp(+li,id,null);show("#m-msg","Preço especial retirado.",true)}catch(x){show("#m-msg","Não consegui: "+esc(x.message))}});
 addEventListener("hashchange",()=>{if(/cad=/.test(location.hash))location.reload()});
 inicio();
 </script>
