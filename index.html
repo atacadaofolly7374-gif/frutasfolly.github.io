@@ -405,9 +405,14 @@ $("#fgate").addEventListener("submit",async e=>{
   if(d.length<10||d.length>11){er.textContent="Confira o celular: DDD + número.";return}
   const ls=await liberado(d);
   if(!ls){er.textContent="Número não cadastrado. Toque em Cadastre-se aqui embaixo.";return}
-  er.textContent=""; cli={cel:d}; store.set("cli",cli); entrar(ls);
+  er.textContent=""; cli={cel:d}; store.set("cli",cli); reg("digitou",ls); entrar(ls);
 });
 
+/* registro de acessos (Supabase) — nunca bloqueia a tabela */
+const SB={u:"https://wdolrryhorrhkjjttqdv.supabase.co",k:"sb_publishable_VTQI62QROEpWNXeBOtUUWA_vY7n91us"};
+function reg(modo,ls){try{let ap=store.get("ap");if(!ap){ap=Math.random().toString(36).slice(2,10)+Date.now().toString(36);store.set("ap",ap)}
+const body={celular:cli.cel,lojas:(ls||[]).map(l=>l&&l.n?l.n+(l.c?" ("+l.c+")":""):"").filter(Boolean).join("; ").slice(0,300),modo:modo,aparelho:ap,navegador:(navigator.userAgent||"").slice(0,250),tabela_data:CONFIG.data};
+fetch(SB.u+"/rest/v1/acessos_tabela",{method:"POST",keepalive:true,headers:{"apikey":SB.k,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(body)}).catch(function(){})}catch(e){}}
 function entrar(ls){lojas=ls||[];$("#navcadli").hidden=true;$("#gate").hidden=true;if(lojas.length>1){escolher()}else{loja=lojas[0]||null;abrir()}}
 const nomeLoja=l=>l&&l.n?l.n+(l.c?" (cód. "+l.c+")":""):"";
 function escolher(){
@@ -632,7 +637,7 @@ const ini=new Date(CONFIG.data+"T00:00:00-03:00");const dw=new Date(CONFIG.data+
 const horas=dw===6?48:(dw===2||dw===4)?30:24;
 if(Date.now()>=ini.getTime()+horas*3600e3){
   $("#gate").innerHTML=`<h2>Tabela vencida</h2><p style="margin:0;color:var(--mute)">Esta tabela era de ${esc(dia.toLocaleDateString("pt-BR"))}. Os preços mudam todo dia: peça o link de hoje no WhatsApp ${esc(fmtCel(CONFIG.whatsapp.slice(2)))}.</p><a class="btn wa" href="https://wa.me/${esc(CONFIG.whatsapp)}?text=${encodeURIComponent("Olá! Pode me mandar a tabela de hoje?")}" target="_blank" rel="noopener">Pedir tabela de hoje</a>`;
-} else if(cli.cel){liberado(cli.cel).then(ls=>{if(ls)entrar(ls)})}
+} else if(cli.cel){liberado(cli.cel).then(ls=>{if(ls){reg("automatico",ls);entrar(ls)}})}
 }
 </script>
 </body>
