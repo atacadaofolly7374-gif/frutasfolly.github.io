@@ -39,6 +39,7 @@ main{max-width:760px;margin:0 auto;padding:16px max(4vw,14px) 40px}
 .st.wait{background:light-dark(#fdebd3,#3a2a17);color:light-dark(#8a4b06,#f6c58f)}
 .st.no{background:light-dark(#fbe2df,#3d1b17);color:light-dark(#8a2016,#f3b3aa)}
 .nf{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;min-height:46px;border-radius:12px;background:var(--leaf);color:#fff;text-decoration:none;font-weight:700}
+.bts{display:flex;gap:8px}.bts .nf{flex:1;margin-top:12px}.nf.bol{background:var(--kraft);color:#1b1203}
 .nf.off{background:transparent;color:var(--mute);border:1.5px dashed var(--line);font-weight:600;font-size:14px}
 .msg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
 .msg a{display:inline-block;margin-top:12px;background:#1fa855;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:12px 18px}
@@ -80,7 +81,9 @@ function desenha(){const lst=PED.filter(p=>MES==="todos"||String(p.data).slice(0
   if(meses.length>1)h+=`<div class="filtros">`+[["todos","Tudo"],...meses.map(m=>[m,new Date(m+"-15T12:00:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"})])].map(([v,t])=>`<button type="button" data-m="${v}" aria-pressed="${v===MES}">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</button>`).join("")+`</div>`;
   if(!lst.length)h+=`<div class="msg">Nenhuma compra nesse período.</div>`;
   let ult="";lst.forEach(p=>{const d=String(p.data).slice(0,10);if(d!==ult){ult=d;h+=`<div class="dia">${esc(diaLongo(d))}</div>`}
-    const nf=p.nf_url?`<a class="nf" href="${esc(p.nf_url)}" target="_blank" rel="noopener noreferrer">📄 Ver nota fiscal ${p.nf?"nº "+esc(p.nf):""}</a>`:(stClass(p.status)==="no"?"":`<div class="nf off">Nota fiscal ainda não emitida</div>`);
+    const bNF=p.nf_url?`<a class="nf" href="${esc(p.nf_url)}" target="_blank" rel="noopener noreferrer">📄 Nota ${p.nf?"nº "+esc(p.nf):"fiscal"}</a>`:"";
+    const bBol=p.boleto_url?`<a class="nf bol" href="${esc(p.boleto_url)}" target="_blank" rel="noopener noreferrer">💳 Boleto</a>`:"";
+    const nf=(bNF||bBol)?`<div class="bts">${bNF}${bBol}</div>`:(stClass(p.status)==="no"?"":`<div class="nf off">Nota fiscal ainda não emitida</div>`);
     h+=`<div class="ped"><div class="l1"><span class="val">${brl(p.valor)}</span><span class="num">Pedido ${esc(String(p.pedido||"").replace(/^0+/,""))}</span></div>
       <div class="l2"><span class="st ${stClass(p.status)}">${esc(stTexto(p.status))}</span>${p.peso?`<span>${Number(p.peso).toLocaleString("pt-BR")} kg</span>`:""}${PED.some(x=>x.cliente!==p.cliente)?`<span>${esc(p.cliente)}</span>`:""}</div>${nf}</div>`});
   $("#conteudo").innerHTML=h}
