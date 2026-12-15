@@ -404,14 +404,14 @@ $("#fgate").addEventListener("submit",async e=>{
   const er=$("#gerr");
   if(d.length<10||d.length>11){er.textContent="Confira o celular: DDD + número.";return}
   const ls=await liberado(d);
-  if(!ls){er.textContent="Número não cadastrado. Toque em Cadastre-se aqui embaixo.";return}
+  if(!ls){reg("negado",[],d);er.textContent="Número não cadastrado. Toque em Cadastre-se aqui embaixo.";return}
   er.textContent=""; cli={cel:d}; store.set("cli",cli); reg("digitou",ls); entrar(ls);
 });
 
 /* registro de acessos (Supabase) — nunca bloqueia a tabela */
 const SB={u:"https://wdolrryhorrhkjjttqdv.supabase.co",k:"sb_publishable_VTQI62QROEpWNXeBOtUUWA_vY7n91us"};
-function reg(modo,ls){try{let ap=store.get("ap");if(!ap){ap=Math.random().toString(36).slice(2,10)+Date.now().toString(36);store.set("ap",ap)}
-const body={celular:cli.cel,lojas:(ls||[]).map(l=>l&&l.n?l.n+(l.c?" ("+l.c+")":""):"").filter(Boolean).join("; ").slice(0,300),modo:modo,aparelho:ap,navegador:(navigator.userAgent||"").slice(0,250),tabela_data:CONFIG.data};
+function reg(modo,ls,cel){try{let ap=store.get("ap");if(!ap){ap=Math.random().toString(36).slice(2,10)+Date.now().toString(36);store.set("ap",ap)}
+const body={celular:cel||cli.cel,lojas:(ls||[]).map(l=>l&&l.n?l.n+(l.c?" ("+l.c+")":""):"").filter(Boolean).join("; ").slice(0,300),modo:modo,aparelho:ap,navegador:(navigator.userAgent||"").slice(0,250),tabela_data:CONFIG.data};
 fetch(SB.u+"/rest/v1/acessos_tabela",{method:"POST",keepalive:true,headers:{"apikey":SB.k,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(body)}).catch(function(){})}catch(e){}}
 function entrar(ls){lojas=ls||[];$("#navcadli").hidden=true;$("#gate").hidden=true;if(lojas.length>1){escolher()}else{loja=lojas[0]||null;abrir()}}
 const nomeLoja=l=>l&&l.n?l.n+(l.c?" (cód. "+l.c+")":""):"";
