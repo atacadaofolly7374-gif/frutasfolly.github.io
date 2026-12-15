@@ -120,6 +120,13 @@ a.btn{text-decoration:none}
   </div>
 
   <div id="tab-cli" hidden>
+    <div class="card" id="p-card">
+      <div class="hd" style="font-size:15px;color:var(--ink)"><h2 style="margin:0">Clientes cadastrados</h2><button class="btn ghost sm" id="p-atu" type="button">Atualizar</button></div>
+      <p class="hint" id="p-cnt">Carregando…</p>
+      <input id="p-q" type="search" placeholder="Buscar por nome, código ou celular…" style="margin-top:8px">
+      <div id="p-lista"></div>
+      <div id="p-msg"></div>
+    </div>
     <div class="card" id="c-ped" hidden>
       <h2>Pedido de cadastro</h2>
       <div class="ped" id="c-info"></div>
@@ -379,7 +386,7 @@ async function lojasDe(d){const f=await ghLer("index.html");const m=f.txt.match(
 async function gravaLojas(x,msg){const novo=x.f.txt.replace(/clientes: \{[^}]*\}/,()=>"clientes: "+JSON.stringify(x.obj));await ghGravar("index.html",novo,x.f.sha,msg)}
 async function liberar(d,nome,cod){const x=await lojasDe(d);const ls=x.ls||[];
   if(ls.some(l=>(l.c||"")===cod&&l.n===nome))return {ja:true,ls};
-  ls.push({c:cod,n:nome});x.obj[x.h]=await encLojas(x.k,ls);await gravaLojas(x,"Acesso liberado: "+nome+" (admin)");return {ls}}
+  ls.push({c:cod,n:nome});x.obj[x.h]=await encLojas(x.k,ls);await gravaLojas(x,"Acesso liberado: "+nome+" (admin)");dirAdd(d);return {ls}}
 const avisoCli=(d,nome)=>"https://wa.me/55"+d+"?text="+encodeURIComponent(`Olá${nome?", "+nome:""}! Seu cadastro na Frutas Folly foi aprovado ✅\nEntre em ${SITE} com o celular ${fCel(d)} para ver a tabela de preços e fazer seus pedidos.`);
 const tabCli=()=>document.querySelector('[data-t="tab-cli"]');
 function mostraCad(){if(!CAD){$("#c-ped").hidden=true;tabCli().classList.remove("pend");return}
@@ -402,7 +409,7 @@ let MV=null;
 function listaLojas(){const x=MV;if(!x)return;setTimeout(espForm);
   $("#m-lojas").innerHTML=x.ls&&x.ls.length?`<p class="hint">Lojas liberadas para ${esc(fCel(x.d))}:</p>`+x.ls.map((l,i)=>`<div class="lj"><div>${esc(l.n)} <small>${l.c?"cód. "+esc(l.c):"sem código"}</small></div><button type="button" data-i="${i}">Tirar</button></div>${Object.entries(l.p||{}).map(([id,v])=>`<div class="lj"><div>↳ ${esc(pn(id))} <b>R$ ${fmt(v)}</b> <small>preço especial</small></div><button type="button" data-e="${i}|${esc(id)}">Tirar</button></div>`).join("")}`).join(""):`<div class="msg err">${esc(fCel(x.d))} não tem acesso.</div>`}
 $("#m-ver").onclick=async()=>{const d=dig($("#m-cel").value);if(d.length<10)return show("#m-msg","Confira o celular.");show("#m-msg","");
-  $("#m-ver").disabled=true;try{const x=await lojasDe(d);MV={d,ls:x.ls};listaLojas()}catch(e){show("#m-msg","Não consegui: "+esc(e.message))}finally{$("#m-ver").disabled=false}};
+  $("#m-ver").disabled=true;try{const x=await lojasDe(d);MV={d,ls:x.ls};listaLojas();if(x.ls)dirAdd(d)}catch(e){show("#m-msg","Não consegui: "+esc(e.message))}finally{$("#m-ver").disabled=false}};
 $("#m-lojas").onclick=async e=>{const b=e.target.closest("button[data-i]");if(!b||!MV)return;const l=MV.ls[+b.dataset.i];
   if(!confirm("Tirar o acesso de "+fCel(MV.d)+" à loja "+l.n+"?"))return;
   try{const x=await lojasDe(MV.d);const ls=(x.ls||[]).filter(y=>!((y.c||"")===(l.c||"")&&y.n===l.n));
@@ -415,6 +422,40 @@ $("#m-add").onclick=async()=>{const d=dig($("#m-cel").value),nome=$("#m-nome").v
   try{const r=await liberar(d,nome,cod);MV={d,ls:r.ls};listaLojas();$("#m-nome").value="";$("#m-cod").value="";
     show("#m-msg",(r.ja?"Já estava liberado.":"✅ Liberado! Em cerca de 1 minuto já entra.")+`<a class="btn" style="background:#1fa855" href="${esc(avisoCli(d,""))}" target="_blank" rel="noopener">Avisar o cliente no WhatsApp</a>`,true)}
   catch(e){show("#m-msg","Não liberou: "+esc(e.message))}finally{$("#m-add").disabled=false}};
+
+/* ---------- painel: lista de clientes cadastrados ---------- */
+async function rpc(fn,body){const r=await fetch(SBX.u+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SBX.k,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("servidor "+r.status);const t=await r.text();return t?JSON.parse(t):null}
+async function dirAdd(d){try{await rpc("clientes_dir_add",{chave:await chaveAcessos(),celular:d})}catch(e){}}
+let PCLI=[],PDESC=0;
+async function carregaPainel(){$("#p-cnt").textContent="Carregando…";$("#p-lista").innerHTML="";
+  try{const chave=await chaveAcessos();
+    const [f,dir,ac]=await Promise.all([ghLer("index.html"),rpc("clientes_dir_listar",{chave}),rpc("acessos_admin",{chave,dias:30}).catch(()=>[])]);
+    const m=f.txt.match(/clientes: (\{[^}]*\})/);const obj=m?JSON.parse(m[1]):{};
+    const ult={};(ac||[]).forEach(a=>{if(a.modo==="negado")return;const k=k8(a.celular);if(!ult[k]||a.criado_em>ult[k])ult[k]=a.criado_em});
+    const cels=new Set((dir||[]).map(x=>typeof x==="string"?x:Object.values(x)[0]));(ac||[]).forEach(a=>{if(a.modo!=="negado")cels.add(a.celular)});
+    const vistos=new Set(),lista=[];
+    for(const d of cels){const k=k8(d),h=await hex(k);if(vistos.has(h)||!obj[h])continue;vistos.add(h);
+      let ls=[];try{ls=await decLojas(k,obj[h])}catch(e){}
+      lista.push({d,ls,ult:ult[k]||null,nome:(ls[0]&&ls[0].n)||fCel(d)})}
+    lista.sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR",{sensitivity:"base"}));
+    PCLI=lista;PDESC=Object.keys(obj).filter(h=>!vistos.has(h)).length;desenhaPainel();
+  }catch(e){$("#p-cnt").innerHTML='<span style="color:var(--red)">Não consegui carregar: '+esc(e.message)+'</span>'}}
+function desenhaPainel(){const q=$("#p-q").value.trim().toLowerCase(),qd=q.replace(/\D/g,"");
+  const v=PCLI.filter(c=>!q||c.ls.some(l=>(l.n||"").toLowerCase().includes(q)||(qd&&(l.c||"")===qd))||(qd.length>=3&&c.d.includes(qd))||c.nome.toLowerCase().includes(q));
+  const nl=PCLI.reduce((t,c)=>t+Math.max(c.ls.length,1),0);
+  $("#p-cnt").textContent=`${PCLI.length} celulares liberados · ${nl} lojas`+(PDESC?` · ${PDESC} cadastro(s) sem celular conhecido (aparecem aqui quando o cliente entrar ou quando você consultar o número abaixo)`:"");
+  $("#p-lista").innerHTML=v.length?v.map((c,i)=>{const idx=PCLI.indexOf(c);const lojas=c.ls.length?c.ls.map(l=>esc(l.n)+(l.c?` <small>cód. ${esc(l.c)}</small>`:"")).join("<br>"):esc(c.nome);
+    return `<div class="lj" style="align-items:flex-start"><div><b style="font-weight:600">${lojas}</b><br><small>${esc(fCel(c.d))} · ${c.ult?"último acesso "+xhora(c.ult):"sem acesso nos últimos 30 dias"}</small></div><div style="display:flex;flex-direction:column;gap:6px"><button type="button" data-abre="${idx}" style="border-color:var(--leaf);color:var(--leaf)">Editar</button><button type="button" data-exc="${idx}">Excluir</button></div></div>`}).join(""):'<p class="hint">Nenhum cliente encontrado.</p>'}
+$("#p-q").oninput=desenhaPainel;$("#p-atu").onclick=carregaPainel;
+tabCli().addEventListener("click",()=>{if(!PCLI.length)carregaPainel()});
+$("#p-lista").onclick=async e=>{const a=e.target.closest("button[data-abre]"),x=e.target.closest("button[data-exc]");
+  if(a){const c=PCLI[+a.dataset.abre];$("#m-cel").value=fCel(c.d);$("#m-cel").dispatchEvent(new Event("input"));$("#m-ver").click();$("#m-cel").closest(".card").scrollIntoView({behavior:"smooth"});return}
+  if(x){const c=PCLI[+x.dataset.exc];const nomes=c.ls.map(l=>l.n).join(", ")||c.nome;
+    if(!confirm("Excluir o acesso de "+fCel(c.d)+" ("+nomes+")?\n\nEsse celular não vai mais conseguir ver a tabela. Dá para liberar de novo depois."))return;
+    x.disabled=true;show("#p-msg","Excluindo…",true);
+    try{const y=await lojasDe(c.d);if(y.obj[y.h]){delete y.obj[y.h];await gravaLojas(y,"Acesso excluído: "+nomes+" (admin)")}
+      PCLI.splice(PCLI.indexOf(c),1);desenhaPainel();show("#p-msg","✅ "+esc(nomes)+" excluído. Vale em cerca de 1 minuto.",true)}
+    catch(err){x.disabled=false;show("#p-msg","Não consegui excluir: "+esc(err.message))}}};
 
 /* ---------- preço especial por cliente ---------- */
 const pn=id=>{const p=PRODS.find(x=>x.id===id);return p?p.nome:id};
