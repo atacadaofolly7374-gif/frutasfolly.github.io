@@ -89,6 +89,7 @@ a.btn{text-decoration:none}
     <button role="tab" aria-selected="true" data-t="tab-tabela">📋 Tabela</button>
     <button role="tab" aria-selected="false" data-t="tab-cli">👥 Clientes</button>
     <button role="tab" aria-selected="false" data-t="tab-aviso">🔔 Aviso</button>
+    <button role="tab" aria-selected="false" data-t="tab-acessos">👀 Acessos</button>
   </div>
 
   <div id="tab-tabela">
@@ -153,6 +154,17 @@ a.btn{text-decoration:none}
       <div id="a-msg"></div>
     </div>
   </div>
+
+  <div id="tab-acessos" hidden>
+    <div class="card">
+      <h2>Quem abriu a tabela</h2>
+      <div class="row">
+        <select id="x-dias"><option value="1">Hoje</option><option value="2">Hoje e ontem</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select>
+        <button class="btn ghost sm" id="x-atu" style="flex:0 0 auto;min-height:46px">Atualizar</button>
+      </div>
+      <div id="x-res"><p class="hint">Carregando…</p></div>
+    </div>
+  </div>
 </section>
 </div>
 
@@ -215,6 +227,30 @@ async function entrar(){const p=$("#l-p").value;if(!p)return;$("#l-go").disabled
   try{KEYS=await abre(CFG,p);sessionStorage.setItem("folly_adm",JSON.stringify(KEYS));$("#l-p").value="";$("#login").hidden=true;painel()}
   catch(e){show("#l-msg","Senha errada.")}finally{$("#l-go").disabled=false}}
 $("#l-go").onclick=entrar;$("#l-p").onkeydown=e=>{if(e.key==="Enter")entrar()};
+/* ===== Acessos (registro no Supabase; só lê com a chave do admin) ===== */
+const SBX={u:"https://wdolrryhorrhkjjttqdv.supabase.co",k:"sb_publishable_VTQI62QROEpWNXeBOtUUWA_vY7n91us"};
+async function chaveAcessos(){const b=await crypto.subtle.digest("SHA-256",te.encode("folly-acessos:"+(KEYS&&KEYS.gh||"")));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const xesc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const xcel=d=>d&&d.length>=10?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:(d||"");
+const xhora=t=>{const d=new Date(t);return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",timeZone:"America/Sao_Paulo"})+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",timeZone:"America/Sao_Paulo"})};
+const xdisp=u=>{u=u||"";return /iPhone/i.test(u)?"iPhone":/iPad/i.test(u)?"iPad":/Android/i.test(u)?"Android":/Windows/i.test(u)?"Windows":/Mac/i.test(u)?"Mac":"Outro"};
+async function carregaAcessos(){const el=$("#x-res");el.innerHTML='<p class="hint">Carregando…</p>';
+  try{const r=await fetch(SBX.u+"/rest/v1/rpc/acessos_admin",{method:"POST",headers:{"apikey":SBX.k,"Content-Type":"application/json"},body:JSON.stringify({chave:await chaveAcessos(),dias:Number($("#x-dias").value)})});
+    if(!r.ok){el.innerHTML='<div class="msg err">Não consegui ler os acessos ('+r.status+').</div>';return}
+    const rows=await r.json();
+    if(!rows.length){el.innerHTML='<p class="hint">Ninguém abriu a tabela nesse período.</p>';return}
+    const g={};rows.forEach(a=>{const c=g[a.celular]||(g[a.celular]={cel:a.celular,nome:"",n:0,ap:new Set(),ult:a.criado_em,pri:a.criado_em,lista:[]});
+      if(a.lojas&&!c.nome)c.nome=a.lojas;c.n++;c.ap.add(a.aparelho||"?");if(a.criado_em>c.ult)c.ult=a.criado_em;if(a.criado_em<c.pri)c.pri=a.criado_em;c.lista.push(a)});
+    const cs=Object.values(g).sort((a,b)=>a.ult<b.ult?1:-1);
+    const alertas=cs.filter(c=>c.ap.size>1);
+    let h=`<p class="hint"><b>${cs.length}</b> cliente(s) abriram · <b>${rows.length}</b> acesso(s)</p>`;
+    if(alertas.length)h+=`<div class="msg err">⚠️ Mesmo número em mais de um aparelho: ${alertas.map(c=>xesc(c.nome||xcel(c.cel))+" ("+c.ap.size+" aparelhos)").join(", ")}. Pode ser o cliente com celular novo, ou alguém usando o número dele.</div>`;
+    h+=cs.map(c=>{const aps=[...c.ap];const det=c.lista.map(a=>`<div class="lj"><span>${xhora(a.criado_em)} · ${xdisp(a.navegador)}${aps.length>1?" · aparelho "+(aps.indexOf(a.aparelho||"?")+1):""}</span><small>${a.modo==="digitou"?"digitou o nº":"entrou direto"}</small></div>`).join("");
+      return `<details style="margin-top:8px"><summary>${c.ap.size>1?"⚠️ ":""}${xesc(c.nome||"Sem nome")} — ${c.n}x</summary><p class="hint">${xcel(c.cel)} · último: ${xhora(c.ult)} · ${c.ap.size} aparelho(s)</p>${det}</details>`}).join("");
+    el.innerHTML=h;
+  }catch(e){el.innerHTML='<div class="msg err">Erro ao carregar: '+xesc(e.message)+'</div>'}}
+document.querySelector('[data-t="tab-acessos"]').addEventListener("click",carregaAcessos);
+$("#x-atu").onclick=carregaAcessos;$("#x-dias").onchange=carregaAcessos;
 $("#sair").onclick=()=>{sessionStorage.removeItem("folly_adm");location.reload()};
 
 /* ---------- painel ---------- */
