@@ -51,6 +51,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--leaf);font-weight:600
 .lj button{background:none;border:1px solid var(--red);color:var(--red);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
 a.btn{text-decoration:none}
 .tabs button.pend{box-shadow:0 0 0 3px #e67e22}
+.tabs{overflow-x:auto}.tabs button{flex:1 0 auto;padding:11px 10px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -90,6 +91,7 @@ a.btn{text-decoration:none}
     <button role="tab" aria-selected="false" data-t="tab-cli">👥 Clientes</button>
     <button role="tab" aria-selected="false" data-t="tab-aviso">🔔 Aviso</button>
     <button role="tab" aria-selected="false" data-t="tab-acessos">👀 Acessos</button>
+    <button role="tab" aria-selected="false" data-t="tab-compras">🧾 Compras</button>
   </div>
 
   <div id="tab-tabela">
@@ -170,6 +172,23 @@ a.btn{text-decoration:none}
         <button class="btn ghost sm" id="x-atu" style="flex:0 0 auto;min-height:46px">Atualizar</button>
       </div>
       <div id="x-res"><p class="hint">Carregando…</p></div>
+    </div>
+  </div>
+
+  <div id="tab-compras" hidden>
+    <div class="card">
+      <h2>Minhas compras – links dos clientes</h2>
+      <p class="hint">Cada cliente recebe um link pessoal para ver os pedidos e as notas fiscais (desde 01/12) em frutasfolly.com.br/minhas-compras.html. A tabela de preços não muda.</p>
+      <p class="hint" id="k-atu"></p>
+      <label for="k-nome">Nome do cliente (aparece no topo da página dele)</label><input id="k-nome" placeholder="Ex.: Andy Sacolão">
+      <label for="k-q">Lojas do cliente (pode marcar mais de uma)</label><input id="k-q" type="search" placeholder="Buscar por nome, código ou celular…">
+      <div id="k-cli" style="max-height:260px;overflow:auto;margin-top:8px"></div>
+      <button class="btn" id="k-gerar" type="button">Gerar link pessoal</button>
+      <div id="k-msg"></div>
+    </div>
+    <div class="card">
+      <h2>Links criados</h2>
+      <div id="k-lista"><p class="hint">Carregando…</p></div>
     </div>
   </div>
 </section>
@@ -456,6 +475,35 @@ $("#p-lista").onclick=async e=>{const a=e.target.closest("button[data-abre]"),x=
     try{const y=await lojasDe(c.d);if(y.obj[y.h]){delete y.obj[y.h];await gravaLojas(y,"Acesso excluído: "+nomes+" (admin)")}
       PCLI.splice(PCLI.indexOf(c),1);desenhaPainel();show("#p-msg","✅ "+esc(nomes)+" excluído. Vale em cerca de 1 minuto.",true)}
     catch(err){x.disabled=false;show("#p-msg","Não consegui excluir: "+esc(err.message))}}};
+
+/* ---------- Minhas compras: links pessoais dos clientes ---------- */
+let KC={acessos:[]},KSEL=new Map();
+const PORTAL="https://frutasfolly.com.br/minhas-compras.html";
+async function carregaCompras(){$("#k-lista").innerHTML='<p class="hint">Carregando…</p>';
+  try{if(!PCLI.length)await carregaPainel();
+    KC=await rpc("portal_admin_listar",{chave:await chaveAcessos()})||{acessos:[]};
+    $("#k-atu").textContent=KC.atualizado_em?"Pedidos atualizados em "+xhora(KC.atualizado_em):"Os pedidos entram na primeira atualização depois de criar o link.";
+    desenhaKCli();desenhaKLista()}catch(e){$("#k-lista").innerHTML='<div class="msg err">Não consegui carregar: '+esc(e.message)+'</div>'}}
+function lojasPainel(){const out=[];PCLI.forEach(c=>(c.ls.length?c.ls:[{n:c.nome,c:""}]).forEach(l=>{if(l.c)out.push({c:String(l.c),n:l.n,cel:c.d})}));return out}
+function desenhaKCli(){const q=$("#k-q").value.trim().toLowerCase(),qd=q.replace(/\D/g,"");
+  const v=lojasPainel().filter(l=>KSEL.has(l.c)||(q&&((l.n||"").toLowerCase().includes(q)||(qd&&(l.c===qd||l.cel.includes(qd))))));
+  $("#k-cli").innerHTML=v.length?v.slice(0,60).map(l=>`<label class="lj" style="justify-content:flex-start;gap:10px;font-weight:400;cursor:pointer"><input type="checkbox" data-c="${esc(l.c)}" data-n="${esc(l.n)}" ${KSEL.has(l.c)?"checked":""} style="width:auto"><span>${esc(l.n)} <small>cód. ${esc(l.c)} · ${esc(fCel(l.cel))}</small></span></label>`).join(""):(q?'<p class="hint">Nenhuma loja com código do iCeasa encontrada.</p>':'<p class="hint">Digite parte do nome, o código ou o celular.</p>')}
+function desenhaKLista(){const a=KC.acessos||[];
+  $("#k-lista").innerHTML=a.length?a.map(x=>`<div class="lj" style="align-items:flex-start"><div><b style="font-weight:600">${esc(x.nome)}</b>${x.ativo?"":' <small style="color:var(--red)">(desativado)</small>'}<br><small>cód. ${x.codigos.map(esc).join(", ")} · ${x.clientes.length?x.pedidos+" pedido(s) desde 01/12":"aguardando a primeira atualização"}</small><br><small>${x.ultimo_uso?"último acesso "+xhora(x.ultimo_uso)+" · "+x.usos+"x":"ainda não abriu"}</small></div><button type="button" data-k="${x.id}" data-a="${x.ativo?0:1}" ${x.ativo?"":'style="border-color:var(--leaf);color:var(--leaf)"'}>${x.ativo?"Desativar":"Reativar"}</button></div>`).join(""):'<p class="hint">Nenhum link criado ainda.</p>'}
+$("#k-q").oninput=desenhaKCli;
+$("#k-cli").onchange=e=>{const c=e.target.dataset.c;if(c==null)return;e.target.checked?KSEL.set(c,e.target.dataset.n):KSEL.delete(c)};
+document.querySelector('[data-t="tab-compras"]').addEventListener("click",carregaCompras);
+$("#k-gerar").onclick=async()=>{const nome=$("#k-nome").value.trim();if(!nome)return show("#k-msg","Coloque o nome do cliente.");if(!KSEL.size)return show("#k-msg","Marque pelo menos uma loja.");
+  if(!confirm("Gerar link pessoal para "+nome+"?\n\nLojas: "+[...KSEL].map(([c,n])=>n+" ("+c+")").join(", ")))return;
+  $("#k-gerar").disabled=true;
+  try{const t=await rpc("portal_admin_criar",{chave:await chaveAcessos(),nome,codigos:[...KSEL.keys()]});const link=PORTAL+"#t="+t;
+    const zap="https://wa.me/?text="+encodeURIComponent("Olá! Este é o seu acesso às suas compras na Frutas Folly 🍈\nAqui você vê seus pedidos e baixa as notas fiscais:\n"+link+"\n\nÉ pessoal, não repasse.");
+    show("#k-msg",`✅ Link criado para <b>${esc(nome)}</b>. Guarde ou envie agora: por segurança ele só aparece esta vez.<div class="ped" style="margin-top:8px;word-break:break-all;font-size:13px">${esc(link)}</div><a class="btn" style="background:#1fa855;margin-top:8px" href="${esc(zap)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>`,true);
+    $("#k-nome").value="";$("#k-q").value="";KSEL=new Map();await carregaCompras()}
+  catch(e){show("#k-msg","Não consegui criar: "+esc(e.message))}finally{$("#k-gerar").disabled=false}};
+$("#k-lista").onclick=async e=>{const b=e.target.closest("button[data-k]");if(!b)return;const at=b.dataset.a==="1";
+  if(!confirm(at?"Reativar este link?":"Desativar este link? O cliente não vai mais conseguir ver as compras por ele."))return;
+  try{await rpc("portal_admin_ativo",{chave:await chaveAcessos(),acesso_id:+b.dataset.k,ativo:at});await carregaCompras()}catch(err){show("#k-msg","Não consegui: "+esc(err.message))}};
 
 /* ---------- preço especial por cliente ---------- */
 const pn=id=>{const p=PRODS.find(x=>x.id===id);return p?p.nome:id};
