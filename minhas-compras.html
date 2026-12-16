@@ -60,6 +60,13 @@ details.it summary::-webkit-details-marker{display:none}details.it summary::befo
 .itl td:nth-child(n+2){text-align:right;white-space:nowrap}.itl small{color:var(--mute)}
 .venc{font-size:13.5px;color:var(--mute);margin-top:8px}.venc b{color:var(--ink)}
 .ajuda{text-align:center;margin-top:14px;font-size:14px}.ajuda a{color:var(--leaf);font-weight:700}
+.ped.pend{border:2.5px solid var(--tom)}.ped.pago{border:2px solid light-dark(#2e9a4a,#3fae5f)}
+.pg{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;margin:-2px 0 12px;text-align:center}
+.pg.sim{background:light-dark(#dff3e3,#173a20);color:light-dark(#145a26,#a9e2b4);font:400 18px "Archivo Black",sans-serif;padding:8px 12px;letter-spacing:.04em}
+.pg.nao{background:var(--tom);color:#fff;flex-direction:column;gap:2px;padding:12px 12px 10px}
+.pg.nao b{font:400 clamp(30px,9vw,40px)/1 "Archivo Black",sans-serif;letter-spacing:.06em}
+.pg.nao span{font-size:14.5px;font-weight:600}
+.kpi.pend b{color:var(--tom)}
 </style>
 </head>
 <body>
@@ -85,6 +92,9 @@ const store={get(k){try{return localStorage.getItem("folly_"+k)}catch(e){return 
 let tok=(location.hash.match(/t=([a-f0-9]{20,})/)||[])[1];
 if(tok){store.set("portal",tok);history.replaceState(null,"",location.pathname)}else tok=store.get("portal");
 const stClass=s=>/ENTREGUE|FATURAD|PAGO|FINALIZ/i.test(s||"")?"ok":/CANCEL|DEVOL/i.test(s||"")?"no":"wait";
+// Pago pelo jeito de pagar: Dinheiro, Pix, Débito, Cartão e Bonificação = PAGO; Boleto, A prazo, "a confirmar" ou sem pagamento = PENDENTE
+const pago=p=>{const vs=Array.isArray(p.vencimentos)?p.vencimentos:[];if(!vs.length)return false;
+  return vs.every(v=>{const f=String(v.f||"").toUpperCase();return !/BOLETO|PRAZO|CONFIRMAR|CHEQUE|FIADO/.test(f)&&/DINHEIRO|PIX|D[EÉ]BITO|CART|CR[EÉ]DITO|BONIFIC/.test(f)})};
 const stTexto=s=>{s=(s||"").trim();if(!s)return "Em andamento";return s.charAt(0)+s.slice(1).toLowerCase()};
 function semAcesso(t){$("#nome").textContent="Entre com o seu login e senha";$("#rod").textContent="";
   $("#conteudo").innerHTML=`<form class="login" id="fl" autocomplete="on"><h2>Entrar</h2><p>${esc(t)}</p>
@@ -106,8 +116,8 @@ function sair(){store.del("portal");tok=null;PED=[];semAcesso("Use o login e a s
 let PED=[],MES="todos";
 function desenha(){const lst=PED.filter(p=>MES==="todos"||String(p.data).slice(0,7)===MES);
   const ativos=lst.filter(p=>stClass(p.status)!=="no");
-  const total=ativos.reduce((t,p)=>t+Number(p.valor||0),0),cnf=lst.filter(p=>p.nf_url).length;
-  let h=`<div class="resumo"><div class="kpi"><small>Pedidos</small><b>${ativos.length}</b></div><div class="kpi"><small>Total</small><b>${brl(total)}</b></div><div class="kpi"><small>Com nota</small><b>${cnf}</b></div></div>`;
+  const total=ativos.reduce((t,p)=>t+Number(p.valor||0),0),npend=ativos.filter(p=>!pago(p)).length;
+  let h=`<div class="resumo"><div class="kpi"><small>Pedidos</small><b>${ativos.length}</b></div><div class="kpi"><small>Total</small><b>${brl(total)}</b></div><div class="kpi${npend?" pend":""}"><small>Pendentes</small><b>${npend}</b></div></div>`;
   const meses=[...new Set(PED.map(p=>String(p.data).slice(0,7)))];
   if(meses.length>1)h+=`<div class="filtros">`+[["todos","Tudo"],...meses.map(m=>[m,new Date(m+"-15T12:00:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"})])].map(([v,t])=>`<button type="button" data-m="${v}" aria-pressed="${v===MES}">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</button>`).join("")+`</div>`;
   if(!lst.length)h+=`<div class="msg">Nenhuma compra nesse período.</div>`;
@@ -117,8 +127,11 @@ function desenha(){const lst=PED.filter(p=>MES==="todos"||String(p.data).slice(0
     const nf=(bNF||bBol)?`<div class="bts">${bNF}${bBol}</div>`:(stClass(p.status)==="no"?"":`<div class="nf off">Nota fiscal ainda não emitida</div>`);
     const its=Array.isArray(p.itens)?p.itens:[],vs=Array.isArray(p.vencimentos)?p.vencimentos:[];
     const qtd=x=>Number(x||0).toLocaleString("pt-BR",{maximumFractionDigits:3});
-    const det=its.length?`<details class="it"><summary>Ver itens (${its.length})</summary><table class="itl">${its.map(i=>`<tr><td>${esc(i.p)}<br><small>${qtd(i.q)} ${esc(i.u||"")} × ${brl(i.v)}</small></td><td><b>${brl(i.t)}</b></td></tr>`).join("")}</table>${vs.length?`<div class="venc">${vs.map(v=>`Vencimento <b>${esc(dataBR(v.d))}</b> · ${esc(stTexto(v.f))} · ${brl(v.v)}`).join("<br>")}</div>`:""}</details>`:"";
-    h+=`<div class="ped"><div class="l1"><span class="val">${brl(p.valor)}</span><span class="num">Pedido ${esc(String(p.pedido||"").replace(/^0+/,""))}</span></div>
+    const cancel=stClass(p.status)==="no",ok=!cancel&&pago(p);
+    const vb=vs.filter(v=>/BOLETO|PRAZO|CONFIRMAR|CHEQUE|FIADO/i.test(v.f||"")).map(v=>dataBR(v.d));
+    const faixa=cancel?"":ok?`<div class="pg sim">✓ PAGO</div>`:`<div class="pg nao"><b>PENDENTE</b><span>${vb.length?"Vencimento "+esc([...new Set(vb)].join(", ")):"Aguardando pagamento"}</span></div>`;
+    const det=its.length?`<details class="it" open><summary>Itens (${its.length})</summary><table class="itl">${its.map(i=>`<tr><td>${esc(i.p)}<br><small>${qtd(i.q)} ${esc(i.u||"")} × ${brl(i.v)}</small></td><td><b>${brl(i.t)}</b></td></tr>`).join("")}</table>${vs.length?`<div class="venc">${vs.map(v=>`Vencimento <b>${esc(dataBR(v.d))}</b> · ${esc(stTexto(v.f))} · ${brl(v.v)}`).join("<br>")}</div>`:""}</details>`:"";
+    h+=`<div class="ped${cancel?"":ok?" pago":" pend"}">${faixa}<div class="l1"><span class="val">${brl(p.valor)}</span><span class="num">Pedido ${esc(String(p.pedido||"").replace(/^0+/,""))}</span></div>
       <div class="l2"><span class="st ${stClass(p.status)}">${esc(stTexto(p.status))}</span>${p.peso?`<span>${Number(p.peso).toLocaleString("pt-BR")} kg</span>`:""}${PED.some(x=>x.cliente!==p.cliente)?`<span>${esc(p.cliente)}</span>`:""}</div>${det}${nf}</div>`});
   $("#conteudo").innerHTML=h}
 $("#conteudo").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;MES=b.dataset.m;desenha()});
