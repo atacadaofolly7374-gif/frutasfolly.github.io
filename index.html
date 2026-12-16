@@ -421,10 +421,11 @@ function reg(modo,ls,cel){try{let ap=store.get("ap");if(!ap){ap=Math.random().to
 const body={celular:cel||cli.cel,lojas:(ls||[]).map(l=>l&&l.n?l.n+(l.c?" ("+l.c+")":""):"").filter(Boolean).join("; ").slice(0,300),modo:modo,aparelho:ap,navegador:(navigator.userAgent||"").slice(0,250),tabela_data:CONFIG.data};
 fetch(SB.u+"/rest/v1/acessos_tabela",{method:"POST",keepalive:true,headers:{"apikey":SB.k,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(body)}).catch(function(){})}catch(e){}}
 function entrar(ls){lojas=ls||[];$("#navcadli").hidden=true;$("#gate").hidden=true;if(lojas.length>1){escolher()}else{loja=lojas[0]||null;abrir()}}
-const nomeLoja=l=>l&&l.n?l.n+(l.c?" (cód. "+l.c+")":""):"";
+const nomeLoja=l=>l&&l.n?l.n+(l.c?" (cód. "+l.c+")":""):""; /* com código: só no texto do pedido que vai para o WhatsApp da Folly */
+const nomeTela=l=>l&&l.n?l.n:""; /* sem código: o que aparece na tela */
 function escolher(){
   $("#loja").hidden=true;$("#bar").classList.remove("show");$("#sheet").classList.remove("open");$("#pick").hidden=false;
-  $("#lojas").innerHTML=lojas.map((l,i)=>{const f=feitos.has(lk(l));return `<button type="button" data-i="${i}" class="${f?"feito":""}"><span>${esc(l.n)}</span><small>${f?"pedido enviado":(l.c?"cód. "+esc(l.c):"")}</small></button>`}).join("");
+  $("#lojas").innerHTML=lojas.map((l,i)=>{const f=feitos.has(lk(l));return `<button type="button" data-i="${i}" class="${f?"feito":""}"><span>${esc(l.n)}</span><small>${f?"pedido enviado":""}</small></button>`}).join("");
   $("#pick").scrollIntoView({behavior:"smooth"});
 }
 $("#lojas").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;loja=lojas[+b.dataset.i];abrir();});
@@ -432,12 +433,12 @@ function abrir(){
   PRODUTOS.forEach(p=>{const e=loja&&loja.p&&loja.p[p.id];p.preco=e!=null?e:p.base});
   cart=store.get(ck())||{};
   $("#local").value="";$("#placa").value="";
-  const ln=nomeLoja(loja);
+  const ln=nomeTela(loja);
   $("#mecel").textContent=ln?ln:"Celular: "+fmtCel(cli.cel);
   $("#trocaloja").hidden=lojas.length<2;$("#outra").hidden=lojas.length<2;ultimo();
   $("#pick").hidden=true;$("#gate").hidden=true;$("#loja").hidden=false;chips();lista();barra();
   const temCod=!!(loja&&(loja.c||loja.n));$("#mc").hidden=!temCod;$("#mcer").textContent="";$("#mcsen").value="";
-  if(temCod){$("#mclog").textContent=loja.n||("cód. "+loja.c);$("#mcuser").value=loja.n||loja.c;$("#mcaj").href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent("Olá! Sou "+(loja.n||"cliente")+" e quero a senha para ver minhas compras na Frutas Folly.")}
+  if(temCod){$("#mclog").textContent=loja.n||"sua loja";$("#mcuser").value=loja.n||"";$("#mcaj").href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent("Olá! Sou "+(loja.n||"cliente")+" e quero a senha para ver minhas compras na Frutas Folly.")}
 }
 /* acesso às compras: o login já vem da loja escolhida, o cliente só digita a senha */
 $("#mc").addEventListener("submit",async e=>{e.preventDefault();const s=$("#mcsen").value.trim(),b=$("#mcbt"),er=$("#mcer");
@@ -529,7 +530,7 @@ function msg(){
 function revisar(){
   const ex=store.get("ent_"+(loja?lk(loja):"x"))||{};if(!$("#local").value)$("#local").value=ex.l||"";if(!$("#placa").value)$("#placa").value=ex.p||"";
   const it=itens(), tot=it.reduce((s,x)=>s+x.t,0);
-  $("#rcli").textContent=(loja&&loja.n?nomeLoja(loja)+" · ":"")+fmtCel(cli.cel);
+  $("#rcli").textContent=(loja&&loja.n?nomeTela(loja)+" · ":"")+fmtCel(cli.cel);
   $("#rbody").innerHTML=it.map(x=>`<tr><td>${esc(qtyFmt(x.q))} × ${esc(x.nome)}<br><span style="color:var(--mute);font-size:13px">${esc(x.un)} · ${brl(x.preco)}</span></td><td class="r">${brl(x.t)}</td></tr>`).join("");
   $("#rtot").textContent=brl(tot);
   link(); $("#sheet").classList.add("open"); $("#obs").focus();
@@ -540,7 +541,7 @@ $("#send").addEventListener("click",()=>{setTimeout(obrigado,400);store.set("ent
 $("#brev").addEventListener("click",revisar);
 function fechar(){$("#rfora").hidden=true;$("#sheet").classList.remove("open");$("#obrigado").hidden=true;$("#revisao").hidden=false;}
 function obrigado(){
-  $("#okcli").textContent=(loja&&loja.n?nomeLoja(loja):fmtCel(cli.cel))+" · Total estimado "+$("#rtot").textContent;
+  $("#okcli").textContent=(loja&&loja.n?nomeTela(loja):fmtCel(cli.cel))+" · Total estimado "+$("#rtot").textContent;
   $("#reenviar").href=$("#send").href;$("#outra2").hidden=lojas.length<2;
   $("#revisao").hidden=true;$("#obrigado").hidden=false;$("#obrigado").scrollTop=0;
 }
