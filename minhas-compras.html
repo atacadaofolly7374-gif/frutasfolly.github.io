@@ -44,6 +44,16 @@ main{max-width:760px;margin:0 auto;padding:16px max(4vw,14px) 40px}
 .msg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
 .msg a{display:inline-block;margin-top:12px;background:#1fa855;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:12px 18px}
 .rod{color:var(--mute);font-size:13px;text-align:center;margin-top:20px}
+.rod button{background:none;border:0;color:var(--leaf);font:600 13px Archivo,sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
+.login{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:420px;margin:0 auto}
+.login h2{font:400 20px "Archivo Black",sans-serif;margin:0 0 4px}.login p{margin:0 0 14px;color:var(--mute);font-size:14.5px}
+.login label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+.login input{width:100%;font:16px Archivo,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.login input:focus{outline:2px solid var(--leaf);border-color:var(--leaf)}
+.login button{width:100%;margin-top:16px;min-height:48px;border:0;border-radius:12px;background:var(--leaf);color:#fff;font:700 16px Archivo,sans-serif;cursor:pointer}
+.login button:disabled{opacity:.6}
+.erro{color:var(--tom);font-weight:600;font-size:14px;margin-top:10px;min-height:1em}
+.ajuda{text-align:center;margin-top:14px;font-size:14px}.ajuda a{color:var(--leaf);font-weight:700}
 </style>
 </head>
 <body>
@@ -70,8 +80,23 @@ let tok=(location.hash.match(/t=([a-f0-9]{20,})/)||[])[1];
 if(tok){store.set("portal",tok);history.replaceState(null,"",location.pathname)}else tok=store.get("portal");
 const stClass=s=>/ENTREGUE|FATURAD|PAGO|FINALIZ/i.test(s||"")?"ok":/CANCEL|DEVOL/i.test(s||"")?"no":"wait";
 const stTexto=s=>{s=(s||"").trim();if(!s)return "Em andamento";return s.charAt(0)+s.slice(1).toLowerCase()};
-function semAcesso(t){$("#nome").textContent="Acesso pessoal";
-  $("#conteudo").innerHTML=`<div class="msg"><b>${esc(t)}</b><p style="margin:8px 0 0;color:var(--mute)">Peça o seu link de acesso à Frutas Folly pelo WhatsApp.</p><a href="https://wa.me/${ZAP}?text=${encodeURIComponent("Olá! Quero o link para ver minhas compras na Frutas Folly.")}">Pedir pelo WhatsApp</a></div>`}
+function semAcesso(t){$("#nome").textContent="Entre com o seu login e senha";$("#rod").textContent="";
+  $("#conteudo").innerHTML=`<form class="login" id="fl" autocomplete="on"><h2>Entrar</h2><p>${esc(t)}</p>
+  <label for="lg">Login (seu nome)</label><input id="lg" name="username" autocomplete="username" autocapitalize="characters" required>
+  <label for="sn">Senha</label><input id="sn" name="password" type="password" inputmode="numeric" autocomplete="current-password" required>
+  <button type="submit" id="be">Entrar</button><div class="erro" id="er" role="alert"></div>
+  <div class="ajuda">Não tem login ou esqueceu? <a href="https://wa.me/${ZAP}?text=${encodeURIComponent("Olá! Quero meu login e senha para ver minhas compras na Frutas Folly.")}">Fale com a gente no WhatsApp</a></div></form>`;
+  const lsv=store.get("login");if(lsv)$("#lg").value=lsv;
+  $("#fl").addEventListener("submit",entrar)}
+async function entrar(e){e.preventDefault();const lg=$("#lg").value.trim(),sn=$("#sn").value.trim(),b=$("#be"),er=$("#er");
+  if(!lg||!sn)return;b.disabled=true;b.textContent="Entrando…";er.textContent="";
+  try{const r=await fetch(SB.u+"/rest/v1/rpc/portal_login",{method:"POST",headers:{"apikey":SB.k,"Content-Type":"application/json"},body:JSON.stringify({login:lg,senha:sn})});
+    const j=await r.json();
+    if(j&&j.ok&&j.token){tok=j.token;store.set("portal",tok);store.set("login",lg);$("#conteudo").innerHTML=`<p class="msg">Carregando suas compras…</p>`;return carrega()}
+    er.textContent=(j&&j.erro)||"Login ou senha não conferem."}
+  catch(x){er.textContent="Não consegui conectar agora. Tente de novo em instantes."}
+  b.disabled=false;b.textContent="Entrar"}
+function sair(){store.del("portal");tok=null;PED=[];semAcesso("Use o login e a senha que a Frutas Folly te passou.")}
 let PED=[],MES="todos";
 function desenha(){const lst=PED.filter(p=>MES==="todos"||String(p.data).slice(0,7)===MES);
   const ativos=lst.filter(p=>stClass(p.status)!=="no");
@@ -88,11 +113,12 @@ function desenha(){const lst=PED.filter(p=>MES==="todos"||String(p.data).slice(0
       <div class="l2"><span class="st ${stClass(p.status)}">${esc(stTexto(p.status))}</span>${p.peso?`<span>${Number(p.peso).toLocaleString("pt-BR")} kg</span>`:""}${PED.some(x=>x.cliente!==p.cliente)?`<span>${esc(p.cliente)}</span>`:""}</div>${nf}</div>`});
   $("#conteudo").innerHTML=h}
 $("#conteudo").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;MES=b.dataset.m;desenha()});
-async function carrega(){if(!tok)return semAcesso("Este é o espaço de compras dos clientes da Frutas Folly.");
+async function carrega(){if(!tok)return semAcesso("Veja seus pedidos, notas fiscais e boletos. Use o login e a senha que a Frutas Folly te passou.");
   try{const r=await fetch(SB.u+"/rest/v1/rpc/portal_minhas_compras",{method:"POST",headers:{"apikey":SB.k,"Content-Type":"application/json"},body:JSON.stringify({token:tok})});
-    if(!r.ok){if(r.status===400||r.status===404){store.del("portal");return semAcesso("Este link não está mais ativo.")}throw new Error("servidor "+r.status)}
+    if(!r.ok){if(r.status===400||r.status===404){store.del("portal");return semAcesso("Seu acesso expirou. Entre de novo com seu login e senha.")}throw new Error("servidor "+r.status)}
     const j=await r.json();PED=j.pedidos||[];$("#nome").textContent=j.nome;
-    $("#rod").textContent=j.atualizado_em?"Atualizado em "+new Date(j.atualizado_em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"America/Sao_Paulo"})+" · compras desde 01/12/2026":"";
+    $("#rod").innerHTML=(j.atualizado_em?esc("Atualizado em "+new Date(j.atualizado_em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"America/Sao_Paulo"})+" · compras desde 11/12/2026")+"<br>":"")+`<button type="button" id="bs">Sair</button>`;
+    $("#bs").addEventListener("click",sair);
     desenha()}
   catch(e){$("#conteudo").innerHTML=`<div class="msg">Não consegui carregar agora. Tente de novo em instantes.</div>`}}
 carrega();
