@@ -95,6 +95,11 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px soli
 .ult summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
 .ult summary::-webkit-details-marker{display:none}.ult summary small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 .ult summary .seta{color:var(--leaf);font-size:14px;white-space:nowrap}.ult summary .seta i{display:inline-block;font-style:normal}.ult[open] summary .seta i{transform:rotate(180deg)}
+.mc{background:var(--card);border:2px solid var(--leaf);border-radius:14px;margin:12px 0 4px;padding:12px 14px}
+.mc .mct{font-size:16px}.mc .mcs{margin:2px 0 10px;color:var(--mute);font-size:14px}.mc .mcs b{color:var(--ink)}
+.mc .mcl{display:flex;gap:8px}.mc input{flex:1;min-width:0;font:16px Archivo,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.mc .btn{width:auto;margin:0;padding:0 18px;min-height:48px;font-size:16px;flex:none}.mc .mcer{color:#c8401a;font-weight:600;font-size:14px;margin-top:8px}.mc .mcer:empty{display:none}
+.mc .mcaj{display:inline-block;margin-top:8px;font-size:13.5px;color:var(--leaf);font-weight:700}
 .ult .ub{padding:0 14px 14px}.ult ul{list-style:none;margin:0;padding:0;font-size:14px}.ult li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 .ult li span{color:var(--mute)}.ult .ut{font-weight:700}.ult .uo{color:var(--mute);font-size:13px;margin:8px 0 0}.ult .btn{margin-top:12px;min-height:46px;font-size:16px}
 
@@ -244,6 +249,7 @@ if(/github\.io$|frutasfolly\.com\.br$/.test(location.hostname)){
       <div class="chips" id="chips" role="toolbar" aria-label="Categorias"></div>
     </div>
     <details class="ult" id="ult" hidden></details>
+    <form class="mc" id="mc" hidden autocomplete="on"><div class="mct">🧾 <b>Acesse seu histórico de compras, notas e boletos</b></div><p class="mcs">Login: <b id="mclog"></b></p><input type="text" name="username" id="mcuser" autocomplete="username" style="display:none" tabindex="-1" aria-hidden="true"><div class="mcl"><input id="mcsen" name="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Digite sua senha" aria-label="Senha"><button class="btn" type="submit" id="mcbt">Entrar</button></div><div class="mcer" id="mcer" role="alert"></div><a class="mcaj" id="mcaj" target="_blank" rel="noopener">Não sabe a senha? Peça no WhatsApp</a></form>
     <div id="lista"></div>
     <p class="sample" id="aviso" hidden>Produtos e preços de exemplo. A tabela real entra aqui todo dia.</p>
   </section>
@@ -430,7 +436,17 @@ function abrir(){
   $("#mecel").textContent=ln?ln:"Celular: "+fmtCel(cli.cel);
   $("#trocaloja").hidden=lojas.length<2;$("#outra").hidden=lojas.length<2;ultimo();
   $("#pick").hidden=true;$("#gate").hidden=true;$("#loja").hidden=false;chips();lista();barra();
+  const temCod=!!(loja&&loja.c);$("#mc").hidden=!temCod;$("#mcer").textContent="";$("#mcsen").value="";
+  if(temCod){$("#mclog").textContent=loja.n||("cód. "+loja.c);$("#mcuser").value=loja.n||loja.c;$("#mcaj").href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent("Olá! Sou "+(loja.n||"cliente")+" e quero a senha para ver minhas compras na Frutas Folly.")}
 }
+/* acesso às compras: o login já vem da loja escolhida, o cliente só digita a senha */
+$("#mc").addEventListener("submit",async e=>{e.preventDefault();const s=$("#mcsen").value.trim(),b=$("#mcbt"),er=$("#mcer");
+  if(!s){er.textContent="Digite sua senha.";return}if(!loja||!loja.c)return;b.disabled=true;b.textContent="…";er.textContent="";
+  try{const r=await fetch(SB.u+"/rest/v1/rpc/portal_login_codigo",{method:"POST",headers:{"apikey":SB.k,"Content-Type":"application/json"},body:JSON.stringify({codigo:loja.c,senha:s})});
+    const j=await r.json();if(j&&j.ok&&j.token){location.href="/minhas-compras.html#t="+j.token;return}
+    er.textContent=(j&&j.erro)||"Senha não confere."}
+  catch(x){er.textContent="Não consegui conectar agora. Tente de novo em instantes."}
+  b.disabled=false;b.textContent="Entrar"});
 function uk(){return "ult_"+cli.cel+"_"+(loja?lk(loja):"x")}
 function salvaUlt(){
   const it=itens();if(!it.length)return;
