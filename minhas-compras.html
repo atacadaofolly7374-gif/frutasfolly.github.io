@@ -67,6 +67,9 @@ details.it summary::-webkit-details-marker{display:none}details.it summary::befo
 .pg.nao b{font:400 clamp(30px,9vw,40px)/1 "Archivo Black",sans-serif;letter-spacing:.06em}
 .pg.nao span{font-size:14.5px;font-weight:600}
 .kpi.pend b{color:var(--tom)}
+.pg.bol{background:light-dark(#fdebd3,#3a2a17);color:light-dark(#7a4205,#f6c58f);flex-direction:column;gap:2px;padding:10px 12px}
+.pg.bol b{font:400 22px/1 "Archivo Black",sans-serif;letter-spacing:.05em}.pg.bol span{font-size:14px;font-weight:600}
+.ped.bol{border:2px solid light-dark(#e9b36f,#6b4a22)}
 </style>
 </head>
 <body>
@@ -95,6 +98,8 @@ const stClass=s=>/ENTREGUE|FATURAD|PAGO|FINALIZ/i.test(s||"")?"ok":/CANCEL|DEVOL
 // Pago pelo jeito de pagar: Dinheiro, Pix, Débito, Cartão e Bonificação = PAGO; Boleto, A prazo, "a confirmar" ou sem pagamento = PENDENTE
 const pago=p=>{const vs=Array.isArray(p.vencimentos)?p.vencimentos:[];if(!vs.length)return false;
   return vs.every(v=>{const f=String(v.f||"").toUpperCase();return !/BOLETO|PRAZO|CONFIRMAR|CHEQUE|FIADO/.test(f)&&/DINHEIRO|PIX|D[EÉ]BITO|CART|CR[EÉ]DITO|BONIFIC/.test(f)})};
+// Boleto: sem baixa no sistema, mostra só BOLETO com o vencimento (nem pago, nem pendente)
+const ehBoleto=p=>{const vs=Array.isArray(p.vencimentos)?p.vencimentos:[];return vs.length>0&&!pago(p)&&vs.every(v=>/BOLETO/i.test(v.f||""))};
 const stTexto=s=>{s=(s||"").trim();if(!s)return "Em andamento";return s.charAt(0)+s.slice(1).toLowerCase()};
 function semAcesso(t){$("#nome").textContent="Entre com o seu login e senha";$("#rod").textContent="";
   $("#conteudo").innerHTML=`<form class="login" id="fl" autocomplete="on"><h2>Entrar</h2><p>${esc(t)}</p>
@@ -116,7 +121,7 @@ function sair(){store.del("portal");tok=null;PED=[];semAcesso("Use o login e a s
 let PED=[],MES="todos";
 function desenha(){const lst=PED.filter(p=>MES==="todos"||String(p.data).slice(0,7)===MES);
   const ativos=lst.filter(p=>stClass(p.status)!=="no");
-  const total=ativos.reduce((t,p)=>t+Number(p.valor||0),0),npend=ativos.filter(p=>!pago(p)).length;
+  const total=ativos.reduce((t,p)=>t+Number(p.valor||0),0),npend=ativos.filter(p=>!pago(p)&&!ehBoleto(p)).length;
   let h=`<div class="resumo"><div class="kpi"><small>Pedidos</small><b>${ativos.length}</b></div><div class="kpi"><small>Total</small><b>${brl(total)}</b></div><div class="kpi${npend?" pend":""}"><small>Pendentes</small><b>${npend}</b></div></div>`;
   const meses=[...new Set(PED.map(p=>String(p.data).slice(0,7)))];
   if(meses.length>1)h+=`<div class="filtros">`+[["todos","Tudo"],...meses.map(m=>[m,new Date(m+"-15T12:00:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"})])].map(([v,t])=>`<button type="button" data-m="${v}" aria-pressed="${v===MES}">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</button>`).join("")+`</div>`;
@@ -129,9 +134,10 @@ function desenha(){const lst=PED.filter(p=>MES==="todos"||String(p.data).slice(0
     const qtd=x=>Number(x||0).toLocaleString("pt-BR",{maximumFractionDigits:3});
     const cancel=stClass(p.status)==="no",ok=!cancel&&pago(p);
     const vb=vs.filter(v=>/BOLETO|PRAZO|CONFIRMAR|CHEQUE|FIADO/i.test(v.f||"")).map(v=>dataBR(v.d));
-    const faixa=cancel?"":ok?`<div class="pg sim">✓ PAGO</div>`:`<div class="pg nao"><b>PENDENTE</b><span>${vb.length?"Vencimento "+esc([...new Set(vb)].join(", ")):"Aguardando pagamento"}</span></div>`;
+    const bol=!cancel&&!ok&&ehBoleto(p);
+    const faixa=cancel?"":ok?`<div class="pg sim">✓ PAGO</div>`:bol?`<div class="pg bol"><b>BOLETO</b><span>Vencimento ${esc([...new Set(vs.map(v=>dataBR(v.d)))].join(", "))}</span></div>`:`<div class="pg nao"><b>PENDENTE</b><span>${vb.length?"Vencimento "+esc([...new Set(vb)].join(", ")):"Aguardando pagamento"}</span></div>`;
     const det=its.length?`<details class="it" open><summary>Itens (${its.length})</summary><table class="itl">${its.map(i=>`<tr><td>${esc(i.p)}<br><small>${qtd(i.q)} ${esc(i.u||"")} × ${brl(i.v)}</small></td><td><b>${brl(i.t)}</b></td></tr>`).join("")}</table>${vs.length?`<div class="venc">${vs.map(v=>`Vencimento <b>${esc(dataBR(v.d))}</b> · ${esc(stTexto(v.f))} · ${brl(v.v)}`).join("<br>")}</div>`:""}</details>`:"";
-    h+=`<div class="ped${cancel?"":ok?" pago":" pend"}">${faixa}<div class="l1"><span class="val">${brl(p.valor)}</span><span class="num">Pedido ${esc(String(p.pedido||"").replace(/^0+/,""))}</span></div>
+    h+=`<div class="ped${cancel?"":ok?" pago":bol?" bol":" pend"}">${faixa}<div class="l1"><span class="val">${brl(p.valor)}</span><span class="num">Pedido ${esc(String(p.pedido||"").replace(/^0+/,""))}</span></div>
       <div class="l2"><span class="st ${stClass(p.status)}">${esc(stTexto(p.status))}</span>${p.peso?`<span>${Number(p.peso).toLocaleString("pt-BR")} kg</span>`:""}${PED.some(x=>x.cliente!==p.cliente)?`<span>${esc(p.cliente)}</span>`:""}</div>${det}${nf}</div>`});
   $("#conteudo").innerHTML=h}
 $("#conteudo").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;MES=b.dataset.m;desenha()});
