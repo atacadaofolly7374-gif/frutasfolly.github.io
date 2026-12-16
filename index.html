@@ -436,13 +436,13 @@ function abrir(){
   $("#mecel").textContent=ln?ln:"Celular: "+fmtCel(cli.cel);
   $("#trocaloja").hidden=lojas.length<2;$("#outra").hidden=lojas.length<2;ultimo();
   $("#pick").hidden=true;$("#gate").hidden=true;$("#loja").hidden=false;chips();lista();barra();
-  const temCod=!!(loja&&loja.c);$("#mc").hidden=!temCod;$("#mcer").textContent="";$("#mcsen").value="";
+  const temCod=!!(loja&&(loja.c||loja.n));$("#mc").hidden=!temCod;$("#mcer").textContent="";$("#mcsen").value="";
   if(temCod){$("#mclog").textContent=loja.n||("cód. "+loja.c);$("#mcuser").value=loja.n||loja.c;$("#mcaj").href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent("Olá! Sou "+(loja.n||"cliente")+" e quero a senha para ver minhas compras na Frutas Folly.")}
 }
 /* acesso às compras: o login já vem da loja escolhida, o cliente só digita a senha */
 $("#mc").addEventListener("submit",async e=>{e.preventDefault();const s=$("#mcsen").value.trim(),b=$("#mcbt"),er=$("#mcer");
-  if(!s){er.textContent="Digite sua senha.";return}if(!loja||!loja.c)return;b.disabled=true;b.textContent="…";er.textContent="";
-  try{const r=await fetch(SB.u+"/rest/v1/rpc/portal_login_codigo",{method:"POST",headers:{"apikey":SB.k,"Content-Type":"application/json"},body:JSON.stringify({codigo:loja.c,senha:s})});
+  if(!s){er.textContent="Digite sua senha.";return}if(!loja)return;b.disabled=true;b.textContent="…";er.textContent="";
+  try{const r=await fetch(SB.u+"/rest/v1/rpc/portal_login_loja",{method:"POST",headers:{"apikey":SB.k,"Content-Type":"application/json"},body:JSON.stringify({codigo:loja.c||"",nome:loja.n||"",senha:s})});
     const j=await r.json();if(j&&j.ok&&j.token){location.href="/minhas-compras.html#t="+j.token;return}
     er.textContent=(j&&j.erro)||"Senha não confere."}
   catch(x){er.textContent="Não consegui conectar agora. Tente de novo em instantes."}
