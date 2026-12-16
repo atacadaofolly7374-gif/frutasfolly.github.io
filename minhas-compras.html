@@ -53,6 +53,12 @@ main{max-width:760px;margin:0 auto;padding:16px max(4vw,14px) 40px}
 .login button{width:100%;margin-top:16px;min-height:48px;border:0;border-radius:12px;background:var(--leaf);color:#fff;font:700 16px Archivo,sans-serif;cursor:pointer}
 .login button:disabled{opacity:.6}
 .erro{color:var(--tom);font-weight:600;font-size:14px;margin-top:10px;min-height:1em}
+details.it{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+details.it summary{cursor:pointer;font-weight:700;color:var(--leaf);font-size:14.5px;padding:4px 0;list-style:none}
+details.it summary::-webkit-details-marker{display:none}details.it summary::before{content:"▸ "}details.it[open] summary::before{content:"▾ "}
+.itl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.itl td{padding:6px 2px;border-bottom:1px solid var(--line);vertical-align:top}
+.itl td:nth-child(n+2){text-align:right;white-space:nowrap}.itl small{color:var(--mute)}
+.venc{font-size:13.5px;color:var(--mute);margin-top:8px}.venc b{color:var(--ink)}
 .ajuda{text-align:center;margin-top:14px;font-size:14px}.ajuda a{color:var(--leaf);font-weight:700}
 </style>
 </head>
@@ -109,8 +115,11 @@ function desenha(){const lst=PED.filter(p=>MES==="todos"||String(p.data).slice(0
     const bNF=p.nf_url?`<a class="nf" href="${esc(p.nf_url)}" target="_blank" rel="noopener noreferrer">📄 Nota ${p.nf?"nº "+esc(p.nf):"fiscal"}</a>`:"";
     const bBol=p.boleto_url?`<a class="nf bol" href="${esc(p.boleto_url)}" target="_blank" rel="noopener noreferrer">💳 Boleto</a>`:"";
     const nf=(bNF||bBol)?`<div class="bts">${bNF}${bBol}</div>`:(stClass(p.status)==="no"?"":`<div class="nf off">Nota fiscal ainda não emitida</div>`);
+    const its=Array.isArray(p.itens)?p.itens:[],vs=Array.isArray(p.vencimentos)?p.vencimentos:[];
+    const qtd=x=>Number(x||0).toLocaleString("pt-BR",{maximumFractionDigits:3});
+    const det=its.length?`<details class="it"><summary>Ver itens (${its.length})</summary><table class="itl">${its.map(i=>`<tr><td>${esc(i.p)}<br><small>${qtd(i.q)} ${esc(i.u||"")} × ${brl(i.v)}</small></td><td><b>${brl(i.t)}</b></td></tr>`).join("")}</table>${vs.length?`<div class="venc">${vs.map(v=>`Vencimento <b>${esc(dataBR(v.d))}</b> · ${esc(stTexto(v.f))} · ${brl(v.v)}`).join("<br>")}</div>`:""}</details>`:"";
     h+=`<div class="ped"><div class="l1"><span class="val">${brl(p.valor)}</span><span class="num">Pedido ${esc(String(p.pedido||"").replace(/^0+/,""))}</span></div>
-      <div class="l2"><span class="st ${stClass(p.status)}">${esc(stTexto(p.status))}</span>${p.peso?`<span>${Number(p.peso).toLocaleString("pt-BR")} kg</span>`:""}${PED.some(x=>x.cliente!==p.cliente)?`<span>${esc(p.cliente)}</span>`:""}</div>${nf}</div>`});
+      <div class="l2"><span class="st ${stClass(p.status)}">${esc(stTexto(p.status))}</span>${p.peso?`<span>${Number(p.peso).toLocaleString("pt-BR")} kg</span>`:""}${PED.some(x=>x.cliente!==p.cliente)?`<span>${esc(p.cliente)}</span>`:""}</div>${det}${nf}</div>`});
   $("#conteudo").innerHTML=h}
 $("#conteudo").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;MES=b.dataset.m;desenha()});
 async function carrega(){if(!tok)return semAcesso("Veja seus pedidos, notas fiscais e boletos. Use o login e a senha que a Frutas Folly te passou.");
