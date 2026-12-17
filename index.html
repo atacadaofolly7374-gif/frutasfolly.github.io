@@ -419,7 +419,8 @@ $("#fgate").addEventListener("submit",async e=>{
 const SB={u:"https://wdolrryhorrhkjjttqdv.supabase.co",k:"sb_publishable_VTQI62QROEpWNXeBOtUUWA_vY7n91us"};
 function reg(modo,ls,cel){try{let ap=store.get("ap");if(!ap){ap=Math.random().toString(36).slice(2,10)+Date.now().toString(36);store.set("ap",ap)}
 const body={celular:cel||cli.cel,lojas:(ls||[]).map(l=>l&&l.n?l.n+(l.c?" ("+l.c+")":""):"").filter(Boolean).join("; ").slice(0,300),modo:modo,aparelho:ap,navegador:(navigator.userAgent||"").slice(0,250),tabela_data:CONFIG.data};
-fetch(SB.u+"/rest/v1/acessos_tabela",{method:"POST",keepalive:true,headers:{"apikey":SB.k,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(body)}).catch(function(){})}catch(e){}}
+const go=function(){fetch(SB.u+"/rest/v1/acessos_tabela",{method:"POST",keepalive:true,headers:{"apikey":SB.k,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(body)}).catch(function(){})};
+const uad=navigator.userAgentData;if(uad&&uad.getHighEntropyValues){Promise.race([uad.getHighEntropyValues(["model","platformVersion"]).then(function(v){const m=[v.model,v.platform?(v.platform+" "+(v.platformVersion||"")).trim():""].filter(Boolean).join(" · ");if(m)body.modelo=m.slice(0,100)}),new Promise(function(r){setTimeout(r,800)})]).catch(function(){}).then(go)}else go()}catch(e){}}
 function entrar(ls){lojas=ls||[];$("#navcadli").hidden=true;$("#gate").hidden=true;if(lojas.length>1){escolher()}else{loja=lojas[0]||null;abrir()}}
 const nomeLoja=l=>l&&l.n?l.n+(l.c?" (cód. "+l.c+")":""):""; /* com código: só no texto do pedido que vai para o WhatsApp da Folly */
 const nomeTela=l=>l&&l.n?l.n:""; /* sem código: o que aparece na tela */
