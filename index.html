@@ -538,7 +538,9 @@ function revisar(){
 }
 function link(){$("#send").href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg());}
 $("#obs").addEventListener("input",link);$("#placa").addEventListener("input",link);$("#local").addEventListener("input",link);
-$("#send").addEventListener("click",()=>{setTimeout(obrigado,400);store.set("ent_"+(loja?lk(loja):"x"),{l:$("#local").value.trim(),p:$("#placa").value.trim().toUpperCase()});if(loja){feitos.add(lk(loja));store.set("feitos_"+CONFIG.data,[...feitos]);}salvaUlt();});
+/* grava o pedido no banco do site para o robô lançar no iCeasa (o WhatsApp continua igual) */
+function gravaPedido(){try{const it=itens();if(!it.length)return;const body={p:{celular:cli.cel,loja_nome:loja&&loja.n||"",loja_cod:loja&&loja.c||"",tabela_data:CONFIG.data,itens:it.map(x=>({cod:x.cod!=null?String(x.cod):"",nome:x.nome,un:x.un,q:x.q,preco:x.preco})),local:$("#local").value.trim(),placa:$("#placa").value.trim().toUpperCase(),obs:$("#obs").value.trim(),aparelho:store.get("ap")||"",texto:msg()}};fetch(SB.u+"/rest/v1/rpc/site_pedido_enviar",{method:"POST",keepalive:true,headers:{"apikey":SB.k,"Content-Type":"application/json"},body:JSON.stringify(body)}).catch(function(){})}catch(e){}}
+$("#send").addEventListener("click",()=>{gravaPedido();setTimeout(obrigado,400);store.set("ent_"+(loja?lk(loja):"x"),{l:$("#local").value.trim(),p:$("#placa").value.trim().toUpperCase()});if(loja){feitos.add(lk(loja));store.set("feitos_"+CONFIG.data,[...feitos]);}salvaUlt();});
 $("#brev").addEventListener("click",revisar);
 function fechar(){$("#rfora").hidden=true;$("#sheet").classList.remove("open");$("#obrigado").hidden=true;$("#revisao").hidden=false;}
 function obrigado(){

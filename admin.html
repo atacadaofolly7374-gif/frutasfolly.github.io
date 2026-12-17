@@ -93,6 +93,7 @@ a.btn{text-decoration:none}
     <button role="tab" aria-selected="false" data-t="tab-aviso">🔔 Aviso</button>
     <button role="tab" aria-selected="false" data-t="tab-acessos">👀 Acessos</button>
     <button role="tab" aria-selected="false" data-t="tab-compras">🧾 Compras</button>
+    <button role="tab" aria-selected="false" data-t="tab-pedsite">📥 Pedidos</button>
   </div>
 
   <div id="tab-tabela">
@@ -192,6 +193,16 @@ a.btn{text-decoration:none}
       <h2>Links pessoais antigos</h2>
       <p class="hint">Links criados antes dos logins. Pode desativar quando quiser.</p>
       <div id="k-links"><p class="hint">Carregando…</p></div>
+    </div>
+  </div>
+
+  <div id="tab-pedsite" hidden>
+    <div class="card">
+      <h2>Pedidos do site → iCeasa</h2>
+      <p class="hint">Todo pedido enviado pelo site fica aqui. O Claude lança no iCeasa como Orçamento e marca o número do pedido. Os com erro voltam para a fila quando você toca em <b>Tentar de novo</b>.</p>
+      <div class="row"><div><select id="ps-dias"><option value="1">Hoje</option><option value="3" selected>Últimos 3 dias</option><option value="7">7 dias</option><option value="30">30 dias</option></select></div><button type="button" class="btn ghost" id="ps-atu" style="margin:0">Atualizar</button></div>
+      <div id="ps-msg"></div>
+      <div id="ps-lista" style="margin-top:8px"><p class="hint">Carregando…</p></div>
     </div>
   </div>
 </section>
@@ -504,6 +515,12 @@ function desenhaKLista(){const a=KC.acessos||[];
 $("#k-q").oninput=desenhaContas;
 $("#k-f").onclick=e=>{const b=e.target.closest("button[data-f]");if(!b)return;KF=b.dataset.f;$("#k-f").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));desenhaContas()};
 document.querySelector('[data-t="tab-compras"]').addEventListener("click",carregaCompras);
+/* ---------- pedidos do site → iCeasa ---------- */
+const PS_ST={aguardando:["⏳ Na fila","var(--mute)"],lancando:["⚙️ Lançando","var(--leaf)"],lancado:["✅ Lançado","var(--leaf)"],erro:["⚠️ Erro","var(--red)"],ignorado:["🚫 Ignorado","var(--mute)"]};
+async function carregaPedSite(){const el=$("#ps-lista");el.innerHTML='<p class="hint">Carregando…</p>';try{const rows=await rpc("site_pedidos_admin",{chave:await chaveAcessos(),dias:Number($("#ps-dias").value)})||[];const c={};rows.forEach(r=>c[r.status]=(c[r.status]||0)+1);let h=`<p class="hint">${rows.length} pedido(s) · ${c.aguardando||0} na fila · ${c.lancado||0} lançados · ${c.erro||0} com erro</p>`;h+=rows.length?rows.map(r=>{const st=PS_ST[r.status]||[r.status,"var(--mute)"];const its=(r.itens||[]).map(x=>`${xesc(String(x.q).replace(".",","))} × ${xesc(x.nome)} (${xesc(x.un)}) R$ ${fmt(x.preco)}`).join("<br>");const bt=r.status==="erro"||r.status==="ignorado"?`<button type="button" data-ps="${r.id}|aguardando">Tentar de novo</button>`:r.status==="aguardando"?`<button type="button" data-ps="${r.id}|ignorado">Não lançar</button>`:"";return `<details style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px"><summary><b style="color:${st[1]}">${st[0]}</b>${r.pedido_iceasa?" nº "+xesc(r.pedido_iceasa):""} · ${xesc(r.loja_nome||xcel(r.celular))} · R$ ${fmt(r.total||0)} <small>${xhora(r.criado_em)}</small></summary><p class="hint" style="margin:6px 0">${xesc(r.loja_nome||"")}${r.loja_cod?" (cód. "+xesc(r.loja_cod)+")":""} · ${xcel(r.celular)}${r.tabela_data?" · tabela "+xesc(String(r.tabela_data).split("-").reverse().join("/")):""}</p><div style="font-size:14px">${its}</div>${r.local||r.placa||r.obs?`<p class="hint">${r.local?"Local: "+xesc(r.local)+" ":""}${r.placa?"Placa: "+xesc(r.placa)+" ":""}${r.obs?"Obs: "+xesc(r.obs):""}</p>`:""}${r.erro?`<div class="msg err">${xesc(r.erro)}</div>`:""}${r.lancado_em?`<p class="hint">Lançado ${xhora(r.lancado_em)}</p>`:""}${bt}</details>`}).join(""):'<p class="hint">Nenhum pedido pelo site nesse período.</p>';el.innerHTML=h}catch(e){el.innerHTML='<div class="msg err">Não consegui carregar: '+xesc(e.message)+'</div>'}}
+document.querySelector('[data-t="tab-pedsite"]').addEventListener("click",carregaPedSite);$("#ps-atu").onclick=carregaPedSite;$("#ps-dias").onchange=carregaPedSite;
+$("#ps-lista").addEventListener("click",async e=>{const b=e.target.closest("button[data-ps]");if(!b)return;const [id,st]=b.dataset.ps.split("|");b.disabled=true;try{await rpc("site_pedido_marcar",{chave:await chaveAcessos(),pid:Number(id),novo_status:st});carregaPedSite()}catch(x){$("#ps-msg").innerHTML='<div class="msg err">Não foi: '+xesc(x.message)+'</div>';b.disabled=false}});
+
 $("#k-lista").onclick=async e=>{const b=e.target.closest("button[data-c]");if(!b)return;const ac=b.dataset.a,x=KCT.find(y=>y.id==b.dataset.c);
   const t={destravar:"Destravar o acesso de "+x.login+"?",desativar:"Desativar o login de "+x.login+"? Ele não vai mais conseguir entrar.",ativar:"Ativar de novo o login de "+x.login+"?"}[ac];
   if(!confirm(t))return;b.disabled=true;
