@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedido Frutas Folly</title>
+   <meta property="og:title" content="Frutas Folly – Tabela de preços do dia"><meta property="og:description" content="Mamão Formosa, Papaya e Uvas · Ceasa Londrina. Faça seu pedido pelo celular."><meta property="og:image" content="https://frutasfolly.com.br/f1-mamao.jpg"><meta property="og:url" content="https://frutasfolly.com.br/"><meta property="og:type" content="website"><meta name="description" content="Mamão Formosa, Papaya e Uvas · Ceasa Londrina. Faça seu pedido pelo celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: atacado de hortifruti profissional — direto, preço grande, marca forte.
+   IDEA: a caixa de papelão da Folly: verde-escuro, laranja e verde-limão, etiqueta em cada fruta.
+   PICTURE: vitrine no topo com vídeos curtos (lavoura, caixas, embalagem) passando sozinhos; depois a tabela.
+   COLOUR and TYPE: verde Folly dominante, laranja da caixa como apoio, verde-limão de destaque; Archivo Black nos preços.
+   LAYOUT: coluna única de celular; vitrine de ponta a ponta, busca e categorias fixas, placas em grade, barra do pedido embaixo. */
+:root{color-scheme:light dark;--navh:78px;scroll-padding-top:var(--navh);
+--bg:light-dark(#f6f1e7,#0f1a13);--card:light-dark(#fffdf8,#17251b);--ink:light-dark(#1b2a1f,#eef3ea);--mute:light-dark(#5f6b60,#9fb0a2);
+--leaf:light-dark(#1d5a3c,#2a7a52);--leafd:light-dark(#174a31,#1d5a3c);--kraft:#f28c28;--lime:#8dc63f;--tom:#e2531f;--line:light-dark(#e4dccb,#26382b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2,.pr,.big{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400}
+header{position:relative;color:#fff;background:#173f2c;height:clamp(340px,72vw,560px);overflow:hidden}
+.slides{position:absolute;inset:0}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+.slide.on{opacity:1}
+.slide video,.slide img{width:100%;height:100%;object-fit:cover;display:block}
+.slide img.kb{animation:kb 6s ease-out both}
+@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+header::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,30,20,.55) 0,rgba(10,30,20,0) 32%,rgba(10,30,20,0) 45%,rgba(12,38,26,.92) 100%);pointer-events:none}
+.brand{position:absolute;z-index:2;top:14px;left:max(4vw,14px);right:max(4vw,14px);display:flex;align-items:center;gap:10px}
+.brand{justify-content:space-between;align-items:flex-start}
+.badge{background:#fff;border-radius:14px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.3);flex:none}
+.logo{height:clamp(58px,14vw,84px);width:auto;display:block}
+.since{font-size:12.5px;line-height:1.35;text-align:right;opacity:.92;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.hero{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:0 max(4vw,14px) 18px}
+.hero .wrap{padding:0}
+.pill{display:inline-block;background:var(--kraft);color:#fff;font:700 13px Archivo,sans-serif;padding:5px 11px;border-radius:20px}
+h1{font-size:clamp(28px,6.5vw,48px);line-height:1.05;margin:10px 0 6px;text-wrap:balance;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+header p{margin:0;font-size:15px;opacity:.95}
+.dots{display:flex;gap:6px;margin-top:14px}
+.dots button{width:28px;height:28px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.dots button i{display:block;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.dots button i b{display:block;height:100%;width:0;background:var(--lime)}
+.dots button.on i b{animation:fill var(--d,6s) linear forwards}
+.dots button.done i b{width:100%}
+@keyframes fill{to{width:100%}}
+.trust{display:flex;gap:8px 18px;flex-wrap:wrap;background:var(--leafd);color:#fff;padding:12px max(4vw,14px);font-size:14px}
+.trust span{display:flex;align-items:center;gap:6px;white-space:nowrap}.trust i{width:8px;height:8px;border-radius:50%;background:var(--lime);flex:none}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,14px)}
+.gate{max-width:460px;margin:22px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.gate h2{font-size:22px;margin:0 0 6px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,textarea{width:100%;font:16px Archivo,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--leaf);color:#fff;font:700 17px Archivo,sans-serif;cursor:pointer;text-decoration:none;margin-top:16px}
+.btn.wa{background:#1fa855}.btn.or{background:var(--kraft)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.err{color:var(--tom);font-size:14px;margin:8px 0 0;min-height:1em}
+.tools{position:sticky;top:var(--navh);z-index:5;background:var(--bg);padding:12px 0 8px;border-bottom:1px solid var(--line)}
+.me{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute);margin-bottom:8px}
+.me button{background:none;border:0;color:var(--leaf);font:700 14px Archivo,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 4px}
+.lojas{display:grid;gap:10px;margin-top:16px}
+.lojas button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 17px Archivo,sans-serif;cursor:pointer;text-align:left}
+.lojas button small{font:600 13px Archivo,sans-serif;color:var(--mute)}
+.lojas button.feito{border-color:var(--leaf)}.lojas button.feito small{color:var(--leaf)}
+.ok{width:64px;height:64px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;font:700 34px Archivo,sans-serif;margin:6px auto 12px}
+#obrigado{text-align:center}#obrigado h2{margin-bottom:6px}#obrigado p{margin:8px 0}.okc{font-weight:700;color:var(--leaf)}
+.duo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Archivo,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.cat{font-size:20px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:grid;gap:10px;position:relative;overflow:hidden}
+.item::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--kraft);z-index:1}
+.item .ft{flex:none;width:58px;height:44px;object-fit:contain;margin:-4px 0 0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+.item .top .nmw{flex:1;min-width:0}
+.item.out .ft{filter:grayscale(1);opacity:.6}
+.item.on{border-color:var(--leaf);box-shadow:0 0 0 2px var(--leaf) inset}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding-top:2px}
+.top>div:first-child{flex:1 1 auto;min-width:0}.pr{flex:none}
+.nm{font-weight:700;font-size:17px;line-height:1.25}.un{color:var(--mute);font-size:14px}
+.pr{font-size:26px;line-height:1;white-space:nowrap;color:var(--leafd)}
+:root[data-theme=dark] .pr{color:#7fd497}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pr{color:#7fd497}}
+.pr small{font:600 13px Archivo,sans-serif;display:block;text-align:right;color:var(--mute);margin-top:4px}
+.step{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center}
+.step button{height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 24px Archivo,sans-serif;cursor:pointer}
+.step button.add{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.step input{text-align:center;font-weight:700;font-size:19px;padding:10px 4px}
+.out{opacity:.55}.out .pr{text-decoration:line-through}
+.tag{display:inline-block;background:var(--tom);color:#fff;font:700 13px Archivo,sans-serif;padding:6px 10px;border-radius:8px}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+.ult{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 0 4px;overflow:hidden}
+.ult summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.ult summary::-webkit-details-marker{display:none}.ult summary small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.ult summary .seta{color:var(--leaf);font-size:14px;white-space:nowrap}.ult summary .seta i{display:inline-block;font-style:normal}.ult[open] summary .seta i{transform:rotate(180deg)}
+.mc{background:var(--card);border:2px solid var(--leaf);border-radius:14px;margin:12px 0 4px;padding:12px 14px}
+.mc .mct{font-size:16px}.mc .mcs{margin:2px 0 10px;color:var(--mute);font-size:14px}.mc .mcs b{color:var(--ink)}
+.mc .mcl{display:flex;gap:8px}.mc input{flex:1;min-width:0;font:16px Archivo,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.mc .btn{width:auto;margin:0;padding:0 18px;min-height:48px;font-size:16px;flex:none}.mc .mcer{color:#c8401a;font-weight:600;font-size:14px;margin-top:8px}.mc .mcer:empty{display:none}
+.mc .mcaj{display:inline-block;margin-top:8px;font-size:13.5px;color:var(--leaf);font-weight:700}
+.ult .ub{padding:0 14px 14px}.ult ul{list-style:none;margin:0;padding:0;font-size:14px}.ult li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.ult li span{color:var(--mute)}.ult .ut{font-weight:700}.ult .uo{color:var(--mute);font-size:13px;margin:8px 0 0}.ult .btn{margin-top:12px;min-height:46px;font-size:16px}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--ink);color:var(--bg);padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between;transform:translateY(110%);transition:transform .25s}
+.bar.show{transform:none}
+body[data-v]:not([data-v=tabela]) .bar{display:none}
+.bar .big{font-size:22px;white-space:nowrap}.bar .n{font-size:14px;opacity:.8}
+.bar .btn{width:auto;margin:0;padding:0 22px;flex:none}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.panel{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px max(4vw,16px) calc(20px + env(safe-area-inset-bottom))}
+.panel h2{font-size:24px;margin:0 0 4px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r{text-align:right;white-space:nowrap}
+tfoot td{font-weight:700;font-size:17px;border:0}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.sample{background:light-dark(#fde6cf,#3a2a17);color:light-dark(#6a3a0c,#f6d2ad);font-size:13px;padding:8px 12px;border-radius:8px;margin-top:14px}
+@media(prefers-reduced-motion:reduce){.bar,.slide{transition:none}.slide img.kb{animation:none}}
+@media(max-width:600px){.pr{font-size:23px}}
+.topnav{position:sticky;top:0;z-index:15;height:var(--navh);background:#123a27;box-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.topnav ul{list-style:none;margin:0 auto;width:100%;max-width:1000px;height:50px;flex:none;padding:0 max(2vw,4px);display:flex;align-items:center;gap:1px;overflow-x:auto;scrollbar-width:none}
+.topnav ul::-webkit-scrollbar{display:none}
+.topnav li{flex:none}.topnav li.end{margin-left:auto}
+.topnav ul a i{font-style:normal;display:none}
+.topnav ul a{display:flex;align-items:center;height:36px;padding:0 6px;border-radius:18px;color:#fff;text-decoration:none;font:600 13.5px Archivo,sans-serif;white-space:nowrap;opacity:.9}
+.topnav ul a:hover,.topnav ul a[aria-current=true]{background:rgba(255,255,255,.12);opacity:1}
+.topnav ul a.cad{background:var(--kraft);opacity:1;padding:0 10px}
+.ende{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;background:#0d2c1d;color:#fff;text-decoration:none;font:600 12.5px Archivo,sans-serif;padding:0 10px;white-space:nowrap;overflow:hidden}
+.ende span{overflow:hidden;text-overflow:ellipsis;opacity:.92}.ende i{font-style:normal}@media(max-width:479px){.ende .cl{display:none}}.ende b{color:var(--lime);flex:none}
+@media(min-width:560px){.ende{font-size:14px}}
+.topnav .lg{display:none}@media(min-width:640px){.topnav ul{height:56px}.topnav ul a{font-size:15px;padding:0 12px;gap:7px;height:42px}.topnav ul a i{display:block;line-height:0}.topnav ul a i svg,.topnav ul a i img{width:24px;height:24px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}:root{--navh:84px}.topnav .lg{display:inline}.topnav .sm{display:none}}
+@media(max-width:639px){.topnav ul{height:56px;padding:0 2px;gap:0}.topnav li{flex:1 1 0}.topnav li.end{margin-left:0}
+.topnav ul a{flex-direction:column;justify-content:center;gap:1px;height:50px;padding:0 1px;border-radius:12px;font-size:11px;line-height:1.1;text-align:center}
+.topnav ul a i{display:block;height:26px;line-height:0}.topnav ul a i svg,.topnav ul a i img{width:26px;height:26px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}.topnav ul a.cad{padding:0 1px;margin:0 1px;font-size:10px;letter-spacing:-.3px}:root{--navh:84px}}
+.sec{margin:34px auto 0}.sec h2{font-size:22px;margin:0 0 6px}.sec .sub{margin:0 0 14px;color:var(--mute);font-size:15px}
+.quem p{margin:0 0 12px;font-size:16.5px;line-height:1.6}.quem .slogan{margin-top:18px;padding:14px 16px;border-left:5px solid var(--kraft);background:var(--card);border-radius:0 12px 12px 0;font-size:17px;color:var(--leaf)}
+.sec.view{margin:22px auto 40px}
+.vt h3{font:400 20px "Archivo Black",Archivo,sans-serif;margin:26px 0 10px}
+.vt .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.vt .pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;position:relative;overflow:hidden}
+.vt .pc::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--kraft)}
+.vt .pc img{width:100%;height:110px;object-fit:contain;display:block;margin:6px 0 8px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.vt .pc .ph0{height:110px;display:grid;place-items:center;font-size:44px}
+.vt .pc b{display:block;font-size:15.5px;line-height:1.25}.vt .pc span{font-size:13px;color:var(--mute)}.quem .fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.quem .fx div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.quem .fx b{display:block;font:400 22px "Archivo Black",Archivo,sans-serif;color:var(--leaf)}.quem .fx span{font-size:14px;color:var(--mute)}
+.alt{text-align:center;margin:14px 0 0;font-size:15px;color:var(--mute)}.alt button{background:none;border:0;color:var(--leaf);font:700 15px Archivo,sans-serif;text-decoration:underline;cursor:pointer;padding:6px 2px}
+.emp{background:var(--bg);border:1.5px solid var(--leaf);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}.emp b{display:block;font-size:16px}.emp span{display:block;color:var(--mute);font-size:14px}
+.emp.bad{border-color:var(--tom)}
+</style>
+<script>
+if(/github\.io$|frutasfolly\.com\.br$/.test(location.hostname)){
+  var sc=document.createElement('script');sc.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';sc.defer=true;document.head.appendChild(sc);
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  OneSignalDeferred.push(async function(OneSignal){
+    var base=location.pathname.replace(/[^/]*$/,'');
+    await OneSignal.init({appId:"23871e0f-ddb6-417c-97c9-5133364944ce",serviceWorkerPath:base.slice(1)+"OneSignalSDKWorker.js",serviceWorkerParam:{scope:base}});
+    window.__os=OneSignal;
+    function upd(){var b=document.getElementById('sino');if(!b)return;
+      if(!OneSignal.Notifications.isPushSupported()){b.hidden=true;return}
+      var on=OneSignal.User.PushSubscription.optedIn;b.hidden=false;
+      b.textContent=on?'🔔 Avisos ligados – você recebe quando a tabela mudar':'🔔 Receber aviso quando a tabela mudar';b.disabled=!!on;}
+    upd();OneSignal.User.PushSubscription.addEventListener('change',function(){upd();window.avisoSync&&avisoSync()});window.avisoSync&&avisoSync();
+  });
+}
+</script>
+<style>.sino{display:block;width:100%;margin:14px 0 0;padding:12px;border:1.5px solid var(--leaf);border-radius:12px;background:transparent;color:var(--leaf);font:600 15px Archivo,sans-serif;cursor:pointer}.sino:disabled{opacity:.75;cursor:default}.contato{margin:34px auto 0}
+.contato h2{font-size:20px;margin:0 0 4px}
+.contato .sub{margin:0 0 14px;color:var(--mute);font-size:14px}
+.cts{display:grid;gap:10px}
+.ct{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid light-dark(#e3e5de,#33372f);border-radius:14px;text-decoration:none;color:inherit;background:light-dark(#fff,#1f221c)}
+.ct .ic{flex:none;width:42px;height:42px;border-radius:50%;background:#25d366;display:grid;place-items:center}
+.ct b{display:block;font-size:16px}.ct span{font-size:14px;color:var(--mute)}
+.ct .go{margin-left:auto;font-weight:700;color:#1f9a3a;font-size:14px}
+.mapa{margin-top:16px;border-radius:14px;overflow:hidden;border:1px solid light-dark(#e3e5de,#33372f)}
+.mapa iframe{display:block;width:100%;height:260px;border:0}
+.mapa a{display:block;padding:12px 14px;font-weight:700;color:#1f9a3a;text-decoration:none;background:light-dark(#fff,#1f221c)}
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Menu"><ul>
+  <li><a href="#produtos"><i aria-hidden="true"><img src="fotos/ic-mamao.webp" alt="" width="26" height="26"></i>Produtos</a></li>
+  <li><a href="#tabela"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="3.5" y="3" width="17" height="20" rx="2.2" fill="#b07a45"/><rect x="5.5" y="5.5" width="13" height="15.5" rx="1" fill="#fff"/><rect x="8" y="1.5" width="8" height="4.5" rx="1.3" fill="#9aa3ad"/><rect x="9.5" y="2.6" width="5" height="1.6" rx=".8" fill="#5f6871"/><path d="M8 10h8M8 13h8M8 16h5.5" stroke="#9aa3ad" stroke-width="1.4" stroke-linecap="round"/></svg></i>Tabela</a></li>
+  <li><a href="#quem"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 22V12" stroke="#3f9b2f" stroke-width="2.2" stroke-linecap="round"/><path d="M12 13C12 7 8 4 2.5 4.5 2.5 10 6 13.5 12 13z" fill="#5cc53a"/><path d="M12 11.5c0-4.5 3-7.5 9.5-7 0 5.5-3.5 8-9.5 7z" fill="#7fd84f"/><path d="M12 13C9 10 6 8 4 6.5M12 11.5c2-2.6 4.6-4.6 7.5-5.5" stroke="#3f9b2f" stroke-width=".9" fill="none" stroke-linecap="round"/></svg></i>Quem somos</a></li>
+  <li><a href="#contato"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 3C6.5 3 2.5 6.5 2.5 11c0 2.4 1.2 4.6 3.1 6.1L4.7 21l4.3-2.2c.9.2 2 .3 3 .3 5.5 0 9.5-3.5 9.5-8S17.5 3 12 3z" fill="#eef1f4"/><circle cx="7.8" cy="11" r="1.4" fill="#8a929b"/><circle cx="12" cy="11" r="1.4" fill="#8a929b"/><circle cx="16.2" cy="11" r="1.4" fill="#8a929b"/></svg></i>Contato</a></li>
+  <li><a href="#localizacao"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 11.5v11" stroke="#9aa3ad" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7" r="5.5" fill="#e5352b"/><circle cx="10.2" cy="5.2" r="1.6" fill="#ff8f86"/></svg></i><span class="lg">Localização</span><span class="sm">Local</span></a></li>
+  <li><a href="/minhas-compras.html"><i aria-hidden="true" style="font-size:20px;line-height:1">🧾</i><span class="lg">Minhas compras</span><span class="sm">Compras</span></a></li>
+  <li class="end" id="navcadli"><a href="#cadastro" class="cad" id="navcad"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="3" y="4" width="14" height="17" rx="1.8" fill="#fff"/><path d="M6 9h8M6 12h8M6 15h5" stroke="#c9ced4" stroke-width="1.3" stroke-linecap="round"/><g transform="rotate(40 16 13)"><rect x="14.3" y="2.5" width="3.6" height="15" rx=".6" fill="#ffc83d"/><rect x="14.3" y="2.5" width="3.6" height="2.4" rx=".6" fill="#f08a9b"/><path d="M14.3 17.5h3.6L16.1 21z" fill="#f4d9b0"/><path d="M15.6 19.9h1l-.5 1.1z" fill="#3b3b3b"/></g></svg></i>Cadastre-se</a></li>
+</ul>
+<a class="ende" href="https://www.google.com/maps/dir/?api=1&destination=Ceasa%20Londrina%20Av.%20Bras%C3%ADlia%2010000%20Londrina%20PR" target="_blank" rel="noopener"><span>📍 <i class="cl">Ceasa Londrina · </i>Box 73-74 · Av. Brasília, 10.000</span><b>Como chegar →</b></a>
+</nav>
+<header>
+  <div class="slides" id="slides">
+    <div class="slide on" data-d="7"><video src="v1-lavoura.mp4" poster="v1-lavoura.jpg" muted playsinline preload="auto"></video></div>
+    <div class="slide" data-d="7"><video src="v2-caixas.mp4" poster="v2-caixas.jpg" muted playsinline preload="metadata"></video></div>
+    <div class="slide" data-d="5"><img src="f1-mamao.jpg" alt="Caixas de mamão formosa Folly com etiqueta em cada fruta"></div>
+    <div class="slide" data-d="7"><video src="v3-embalagem.mp4" poster="v3-embalagem.jpg" muted playsinline preload="metadata"></video></div>
+    <div class="slide" data-d="7"><video src="v4-pilha.mp4" poster="v4-pilha.jpg" muted playsinline preload="metadata"></video></div>
+    <div class="slide" data-d="5"><img src="f2-campo.jpg" alt="Caixa de mamão Folly com lavoura ao fundo"></div>
+  </div>
+  <div class="brand">
+<div class="badge"><svg class="logo" role="img" aria-label="Frutas Folly" xmlns="http://www.w3.org/2000/svg" viewBox="72.5 12.8 492.5 327.2"><path fill="#222320" fill-rule="evenodd" d="M490.12,288.25 L489.50,289.62 L489.62,333.75 L491.00,334.62 L516.75,334.62 L522.62,334.12 L523.12,333.38 L523.25,327.75 L522.38,326.75 L499.88,326.62 L499.12,326.12 L498.88,289.00 L498.12,288.12Z M560.38,288.25 L553.38,288.12 L550.50,289.12 L547.12,293.38 L538.38,307.00 L537.00,306.50 L525.38,289.00 L520.25,288.12 L515.12,288.38 L515.12,290.12 L517.00,293.38 L521.00,298.50 L531.88,315.00 L533.00,318.50 L533.00,334.00 L533.38,334.62 L541.62,334.38 L541.88,319.88 L542.88,315.62 L560.62,289.88 L560.88,289.00Z M451.75,288.38 L451.00,290.00 L451.25,333.88 L454.25,334.62 L484.12,334.50 L485.25,334.12 L485.75,328.12 L485.25,326.88 L461.62,326.50 L461.00,325.88 L460.88,288.88 L459.88,288.00Z M394.38,288.12 L362.50,288.12 L361.50,288.75 L361.00,310.25 L361.00,333.12 L361.50,334.12 L362.88,334.62 L368.75,334.50 L369.75,333.88 L370.00,318.75 L370.88,316.25 L390.00,316.00 L391.88,315.25 L391.88,308.75 L391.12,308.00 L370.75,307.88 L370.00,306.38 L370.50,296.38 L371.38,295.88 L394.25,295.88 L394.88,295.25 L394.88,288.88Z M418.00,287.00 L413.25,288.12 L408.38,290.38 L404.75,292.75 L401.25,296.38 L398.00,302.62 L398.00,305.25 L397.00,307.25 L397.00,315.50 L398.00,317.50 L398.12,319.75 L401.38,325.88 L405.62,330.00 L409.62,332.62 L415.00,334.75 L419.62,335.88 L425.38,335.88 L428.25,334.88 L430.62,334.75 L435.62,332.50 L441.12,328.62 L444.50,324.75 L447.88,317.25 L447.88,313.12 L448.50,311.25 L447.88,304.62 L443.50,296.12 L440.75,293.25 L436.38,290.25 L431.62,288.12 L427.00,287.00Z M420.50,294.88 L424.62,294.88 L430.12,297.00 L433.38,299.12 L436.88,303.38 L439.00,309.62 L439.00,313.25 L436.62,319.75 L431.75,324.50 L426.25,327.00 L418.25,327.00 L413.38,324.88 L410.50,322.88 L407.88,319.38 L406.12,313.88 L406.00,310.38 L406.88,305.00 L408.62,301.75 L411.62,298.75 L414.12,297.12Z M216.25,62.00 L212.00,67.50 L195.00,94.38 L191.12,99.38 L183.12,113.00 L181.00,120.00 L181.00,134.50 L183.25,140.62 L188.12,148.50 L195.88,159.50 L197.38,162.50 L213.88,187.25 L216.62,190.00 L217.00,189.25 L216.88,62.38Z"/><path fill="#28cb09" fill-rule="evenodd" d="M258.62,289.50 L256.00,293.50 L240.50,327.75 L239.25,331.50 L239.50,333.25 L241.12,334.38 L245.12,334.38 L246.88,333.62 L248.25,332.12 L251.25,326.25 L253.38,325.00 L273.62,324.75 L276.12,325.50 L277.50,326.75 L280.00,332.25 L281.38,333.75 L285.25,334.62 L289.12,333.88 L290.00,332.88 L289.38,330.38 L277.62,305.38 L274.25,296.88 L271.12,291.00 L269.38,289.38 L267.00,288.75 L260.75,288.75Z M263.88,297.88 L264.88,298.12 L265.88,299.25 L271.38,312.12 L272.38,315.38 L272.38,316.50 L271.38,317.25 L258.62,317.50 L257.12,317.25 L255.88,316.25 L256.62,312.62 L262.50,299.50Z M203.88,289.38 L202.75,290.50 L202.12,292.62 L202.38,294.88 L203.62,296.12 L206.25,296.75 L215.50,296.62 L217.12,297.12 L218.38,298.50 L218.88,305.50 L219.00,332.00 L219.50,333.25 L221.25,334.38 L224.62,334.50 L227.12,333.88 L228.25,331.50 L228.25,299.88 L228.62,298.50 L229.50,297.25 L230.62,296.75 L241.12,296.62 L243.75,296.00 L244.88,294.25 L244.38,290.25 L243.50,289.25 L242.00,288.75 L206.12,288.75Z M159.50,289.25 L158.12,291.12 L157.75,294.12 L157.88,316.88 L158.88,323.25 L161.75,328.62 L164.62,331.25 L168.25,333.38 L175.62,335.25 L181.25,335.25 L186.50,334.00 L190.38,332.12 L194.00,329.38 L196.62,325.62 L198.50,318.88 L198.62,292.38 L197.88,289.88 L196.50,289.00 L194.12,288.75 L191.50,289.25 L190.25,290.12 L189.50,294.25 L189.38,315.50 L188.38,320.75 L187.25,322.88 L184.38,325.38 L181.62,326.50 L177.75,326.88 L174.38,326.38 L171.88,325.25 L169.38,323.00 L167.38,319.62 L166.88,316.62 L166.62,291.25 L165.62,289.62 L164.00,288.88 L160.88,288.75Z M113.50,289.50 L112.12,291.75 L111.88,330.62 L112.62,333.50 L114.00,334.25 L117.38,334.50 L120.38,333.25 L121.00,329.50 L121.00,320.25 L121.50,319.00 L123.12,318.00 L126.62,318.75 L133.12,327.12 L137.62,331.50 L140.88,333.62 L144.62,334.50 L154.00,334.25 L155.50,333.50 L156.12,332.12 L156.12,330.00 L154.88,327.75 L152.50,326.88 L148.38,326.88 L144.88,326.00 L141.62,323.75 L138.38,319.75 L138.50,318.75 L139.50,317.88 L147.12,315.00 L149.50,313.00 L151.50,309.75 L152.50,306.88 L152.50,300.50 L151.62,297.25 L149.50,293.75 L144.88,290.38 L137.62,288.88 L116.12,288.75Z M121.25,298.50 L122.50,297.00 L124.38,296.50 L133.38,296.50 L138.50,297.50 L140.88,298.62 L142.62,300.62 L143.25,302.50 L143.12,304.88 L141.75,307.75 L138.62,309.75 L135.12,310.38 L123.00,310.25 L121.38,309.00 L120.88,307.38Z M106.75,289.38 L105.00,288.75 L80.25,288.75 L78.25,289.38 L77.38,290.25 L76.62,293.75 L76.88,332.62 L78.12,334.00 L82.62,334.38 L84.88,333.12 L85.38,331.12 L85.50,320.00 L85.88,318.25 L87.00,316.88 L89.12,316.38 L103.88,316.38 L106.12,315.25 L106.62,313.75 L106.50,311.00 L106.00,309.88 L104.62,308.88 L89.38,308.75 L86.88,308.12 L85.50,306.25 L85.38,300.75 L85.75,298.25 L87.38,296.62 L105.00,296.25 L107.00,295.62 L107.88,294.62 L108.12,292.25 L107.75,290.62Z M327.12,289.50 L325.12,288.88 L311.62,288.12 L305.62,288.50 L298.38,290.75 L294.75,294.00 L292.88,297.75 L292.62,301.12 L293.38,305.12 L294.88,307.75 L297.62,310.12 L303.62,313.25 L314.88,316.25 L318.25,317.75 L320.50,319.75 L321.12,322.50 L320.12,324.38 L318.62,325.75 L314.50,326.88 L295.12,326.75 L293.62,327.88 L292.62,330.25 L292.50,332.38 L293.88,333.88 L295.62,334.50 L319.25,334.12 L324.12,332.75 L327.38,330.62 L329.00,328.75 L331.00,324.12 L331.12,320.12 L330.38,317.38 L328.25,313.88 L324.88,310.88 L320.12,308.62 L306.50,304.75 L304.12,303.38 L302.50,301.12 L302.62,299.12 L303.62,297.88 L306.00,296.50 L308.25,296.00 L315.38,296.00 L324.25,297.25 L326.50,297.12 L327.75,296.12 L328.38,294.25 L328.25,290.88Z M248.12,18.88 L245.25,20.88 L241.38,25.62 L240.38,28.12 L239.62,32.75 L239.62,231.25 L240.50,237.50 L242.12,241.25 L245.38,245.38 L251.00,249.12 L255.38,249.88 L257.38,248.25 L257.75,242.50 L257.75,142.00 L258.75,139.88 L261.75,139.25 L409.00,139.25 L410.50,140.12 L411.12,141.62 L411.12,157.50 L410.38,160.50 L408.50,161.38 L285.25,161.38 L282.62,162.12 L281.50,164.00 L281.25,249.00 L281.62,251.25 L282.50,252.38 L284.12,253.12 L364.50,253.25 L376.25,251.62 L382.25,249.62 L386.25,247.62 L395.38,240.88 L398.38,237.62 L404.12,228.88 L450.12,151.62 L454.25,143.75 L456.75,136.12 L457.12,125.25 L455.25,116.12 L451.12,107.62 L425.12,61.88 L421.38,56.62 L418.00,55.12 L287.25,55.00 L283.38,55.38 L281.88,56.50 L281.25,58.88 L281.25,94.50 L281.62,96.50 L282.75,97.88 L287.50,98.50 L408.75,98.50 L410.62,99.62 L411.12,102.00 L410.75,123.25 L409.62,124.38 L408.38,124.75 L260.12,124.50 L258.25,123.38 L257.75,121.62 L257.75,34.00 L258.12,32.62 L259.12,31.75 L263.25,31.38 L402.38,31.50 L404.88,30.62 L405.75,29.12 L405.38,26.75 L404.00,24.25 L401.38,21.25 L397.75,18.62 L391.12,16.88 L257.25,16.88 L251.50,17.50Z"/></svg></div>
+    <span class="since">Ceasa Londrina<br>desde 1994</span>
+  </div>
+  <div class="hero">
+    <div class="wrap">
+      <span class="pill" id="pill">Pedido rápido pelo WhatsApp</span>
+      <h1 id="titulo">Tabela de preços</h1>
+      <p id="sub">Escolha as quantidades e envie. A gente separa e confirma.</p>
+      <div class="dots" id="dots" role="tablist" aria-label="Fotos e vídeos"></div>
+    </div>
+  </div>
+</header>
+<div class="trust"><span><i></i>Mamão Formosa, Papaya e Uvas</span><span><i></i>Direto da lavoura</span><span><i></i>Qualidade selecionada</span><span><i></i>Box 73-74 · Av. Brasília 10.000</span></div>
+
+<section class="wrap sec view" id="produtos" hidden>
+  <p class="sub">Mamão Formosa, mamão Papaya e uvas selecionadas, com qualidade, frescor e procedência.</p>
+  <a class="btn or" href="#tabela" id="vertab">Ver tabela de preços e fazer pedido</a>
+  <div id="vitrine"></div>
+  <a class="btn or" href="#tabela" id="vertab2">Ver tabela de preços e fazer pedido</a>
+</section>
+<main class="wrap" id="tabela">
+  <button type="button" class="sino" id="sino" hidden onclick="window.__os&&__os.Notifications.requestPermission()">🔔 Receber aviso quando a tabela mudar</button>
+  <section class="gate" id="gate">
+    <h2>Identifique-se</h2>
+    <p style="margin:0;color:var(--mute);font-size:15px">Digite seu celular com DDD para ver a tabela.</p>
+    <form id="fgate" novalidate>
+      <label for="cel">Celular com DDD</label>
+      <input id="cel" inputmode="tel" autocomplete="tel" placeholder="(43) 99999-9999" maxlength="16">
+      <p class="err" id="gerr" role="alert"></p>
+      <button class="btn or" type="submit">Ver tabela de hoje</button>
+      <p class="alt">Ainda não é cliente? <button type="button" class="abrecad">Cadastre-se</button></p>
+    </form>
+  </section>
+
+  <section class="gate" id="pick" hidden>
+    <h2>Para qual loja é o pedido?</h2>
+    <p style="margin:0;color:var(--mute);font-size:15px">Faça um pedido para cada loja. Depois de enviar, é só voltar aqui e escolher a próxima.</p>
+    <div id="lojas" class="lojas"></div>
+    <div class="me" style="margin:14px 0 0"><span></span><button type="button" id="troca2">Trocar número</button></div>
+  </section>
+
+  <section id="loja" hidden>
+    <div class="tools">
+      <div class="me"><span id="mecel"></span><span><button type="button" id="trocaloja" hidden>Trocar loja</button><button type="button" id="troca">Trocar número</button></span></div>
+      <input id="busca" type="search" placeholder="Buscar produto…" aria-label="Buscar produto">
+      <div class="chips" id="chips" role="toolbar" aria-label="Categorias"></div>
+    </div>
+    <details class="ult" id="ult" hidden></details>
+    <form class="mc" id="mc" hidden autocomplete="on"><div class="mct">🧾 <b>Acesse seu histórico de compras, notas e boletos</b></div><p class="mcs">Login: <b id="mclog"></b></p><input type="text" name="username" id="mcuser" autocomplete="username" style="display:none" tabindex="-1" aria-hidden="true"><div class="mcl"><input id="mcsen" name="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Digite sua senha" aria-label="Senha"><button class="btn" type="submit" id="mcbt">Entrar</button></div><div class="mcer" id="mcer" role="alert"></div><a class="mcaj" id="mcaj" target="_blank" rel="noopener">Não sabe a senha? Peça no WhatsApp</a></form>
+    <div id="lista"></div>
+    <p class="sample" id="aviso" hidden>Produtos e preços de exemplo. A tabela real entra aqui todo dia.</p>
+  </section>
+</main>
+  <section class="wrap sec view" id="cadastro" hidden><div class="gate" style="margin-top:0">
+    <div id="cadform">
+      <h2>Cadastre-se</h2>
+      <p style="margin:0;color:var(--mute);font-size:15px">Informe o CNPJ da empresa e o celular com DDD. Depois que a Folly aprovar, você entra com esse celular e vê a tabela.</p>
+      <form id="fcad" novalidate>
+        <label for="ccnpj">CNPJ</label>
+        <input id="ccnpj" inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18" autocomplete="off">
+        <div id="cemp"></div>
+        <div id="cmanual" hidden><label for="crs">Nome da empresa</label><input id="crs" autocomplete="organization"></div>
+        <label for="ccel">Celular com DDD (WhatsApp)</label>
+        <input id="ccel" inputmode="tel" autocomplete="tel" placeholder="(43) 99999-9999" maxlength="16">
+        <label for="cresp">Seu nome</label>
+        <input id="cresp" autocomplete="name" placeholder="Quem faz os pedidos">
+        <p class="err" id="cerr" role="alert"></p>
+        <button class="btn wa" type="submit">Enviar cadastro pelo WhatsApp</button>
+      </form>
+      <p class="alt">Já tem cadastro? <button type="button" id="voltagate">Entrar com o celular</button></p>
+    </div>
+    <div id="cadok" hidden style="text-align:center">
+      <div class="ok" aria-hidden="true">✓</div>
+      <h2>Cadastro enviado!</h2>
+      <p style="color:var(--mute)">Confira no WhatsApp e toque em <b>Enviar</b>. Assim que a Folly aprovar, a gente te avisa e você entra com o celular <b id="cokcel"></b>.</p>
+      <a class="btn wa" id="cadre" href="#" target="_blank" rel="noopener">Abrir o WhatsApp de novo</a>
+    </div>
+  </div></section>
+<section class="wrap sec quem view" id="quem" hidden>
+  <p>A <b>Frutas Folly</b> é uma empresa especializada na produção, comercialização e distribuição de frutas, com atuação na CEASA de Londrina, no Paraná.</p>
+  <p>Com foco na comercialização de mamão Formosa, mamão Papaya e uvas selecionadas, trabalhamos diariamente para oferecer produtos de qualidade, frescor e procedência aos nossos clientes.</p>
+  <p>Contamos com produção própria, parceria com produtores de diferentes regiões do Brasil, frota própria e uma estrutura operacional preparada para atender supermercados, frutarias, distribuidores e comerciantes.</p>
+  <p>Investimos constantemente em tecnologia, rastreabilidade, embalagens diferenciadas e logística, buscando inovação em todas as etapas do processo, desde o campo até o cliente.</p>
+  <p>Acreditamos que bons negócios são construídos com honestidade, responsabilidade, respeito e compromisso. Mais do que comercializar frutas, buscamos construir parcerias duradouras e crescer junto com nossos clientes e fornecedores.</p>
+  <p>Temos orgulho das nossas raízes, da nossa equipe e de cada pessoa que faz parte da nossa história.</p>
+  <p class="slogan"><b>Frutas Folly</b> — Qualidade que nasce no campo, confiança que chega até você.</p>
+</section>
+<section class="wrap contato sec view" id="contato" hidden>
+  <p class="sub">Dúvidas, pedidos especiais ou combinar entrega.</p>
+  <div class="cts">
+    <a class="ct" href="https://wa.me/5543999190834" target="_blank" rel="noopener"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.1-1.2z"/></svg></div><div><b>Guilherme</b><span>(43) 99919-0834</span></div><span class="go">WhatsApp →</span></a>
+    <a class="ct" href="https://wa.me/5543996611509" target="_blank" rel="noopener"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.1-1.2z"/></svg></div><div><b>Layana</b><span>(43) 99661-1509</span></div><span class="go">WhatsApp →</span></a>
+    <a class="ct" href="https://wa.me/5543991137374" target="_blank" rel="noopener"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.1-1.2z"/></svg></div><div><b>Thiago</b><span>(43) 99113-7374</span></div><span class="go">WhatsApp →</span></a>
+  </div>
+  </section>
+<section class="wrap sec view" id="localizacao" hidden>
+  <p class="sub">Ceasa Londrina · Box 73-74 · Av. Brasília, 10.000</p>
+  <div class="mapa" style="margin-top:0">
+    <iframe title="Mapa do box Frutas Folly no Ceasa Londrina" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Ceasa%20Londrina%2C%20Av.%20Bras%C3%ADlia%2C%2010000%2C%20Londrina%20-%20PR&z=15&output=embed"></iframe>
+    <a href="https://www.google.com/maps/search/?api=1&query=Ceasa%20Londrina%20Av.%20Bras%C3%ADlia%2010000%20Londrina%20PR" target="_blank" rel="noopener">📍 Ceasa Londrina · Box 73-74 · Av. Brasília, 10.000 — Como chegar →</a>
+  </div>
+</section>
+
+<div class="bar" id="bar" aria-live="polite">
+  <div><div class="big" id="btot">R$ 0,00</div><div class="n" id="bn">0 itens</div></div>
+  <button class="btn wa" id="brev" type="button">Revisar pedido</button>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rt">
+  <div class="panel" id="obrigado" hidden>
+    <div class="ok" aria-hidden="true">✓</div>
+    <h2>Obrigado pela preferência!</h2>
+    <p id="okcli" class="okc"></p>
+    <p>Seu pedido abriu no WhatsApp. <b>Confira e toque em Enviar</b> pra ele chegar até a gente. Assim que recebermos, a Folly confirma e separa a mercadoria.</p>
+    <p class="note">Frutas Folly · Ceasa Londrina · Box 73-74 · desde 1994</p>
+    <a class="btn wa" id="reenviar" href="#" target="_blank" rel="noopener">Abrir o WhatsApp de novo</a>
+    <button class="btn" id="novo" type="button">Fazer outro pedido</button>
+    <button class="btn ghost" id="outra2" type="button" hidden>Pedido para outra loja</button>
+  </div>
+  <div class="panel" id="revisao">
+    <h2 id="rt">Seu pedido</h2>
+    <div class="n" id="rcli" style="color:var(--mute);font-size:14px"></div>
+    <p class="note" id="rfora" style="color:var(--tom);margin:6px 0 0" hidden></p>
+    <table><tbody id="rbody"></tbody><tfoot><tr><td>Total estimado</td><td class="r" id="rtot"></td></tr></tfoot></table>
+    <div class="duo"><div><label for="local">Local de entrega</label><input id="local" autocomplete="off" placeholder="Ex.: Box 12, loja centro"></div><div><label for="placa">Placa</label><input id="placa" autocomplete="off" placeholder="ABC1D23" maxlength="10" style="text-transform:uppercase"></div></div>
+    <label for="obs">Observação (opcional)</label>
+    <textarea id="obs" rows="2" placeholder="Ex.: entregar até 7h, tomate mais verde…"></textarea>
+    <a class="btn wa" id="send" href="#" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
+    <button class="btn ghost" id="close" type="button">Continuar escolhendo</button>
+    <button class="btn ghost" id="outra" type="button" hidden>Fazer pedido de outra loja</button>
+    <p class="note">O pedido vai para o WhatsApp da Folly: <span id="wnum"></span>. O valor final pode variar conforme peso e disponibilidade na hora da separação.</p>
+  </div>
+</div>
+
+<script>
+{
+/* ====== DADOS DO DIA — atualizado pelo Claude a cada tabela nova ====== */
+const CONFIG = {
+  whatsapp: "5543999190834",
+  exemplo: false,
+  data: "2026-12-17",
+  // chave = SHA-256(DDD + últimos 8 dígitos); valor = lojas do cliente criptografadas (AES-GCM) com o próprio número. Vazio = qualquer número entra.
+  clientes: {"0c0a66c78d7d11a417f18d81079143242dbaceaa98b5785860fffeac8b6d42e8":"eFldTSzWZv7Xm3NQgw71KMUGV86H6Eo/g9RE/NM6ICp7itmXTuLgeFEHebHth4ZMDb4lU8A=","fa4d0e48c45348d01fe1ff2b7f6d515b7d4d0835b8483655eb6f3caa949728ca":"str3tVuTEX0ojWX7PXoMbG8svgi5SPQDwfUHIiT8eLgK70qtKlVhd9E0KkmqT5yGlYvwlNzaPKSJqHUv55Z1BnH97yOkg+0=","cd8aa75f246bf15c343b88dcb2869522cfaab1e10c66fdab7697df529ecd73c5":"2e8gAW7KuRpxPNe61RkW44rD4MQo5XbLEKyKQPbMj7GfR6Td5nljRaUD2cSHnxPiHtWCUOGKboaqHe8=","59d574acd1c6aa6a2c41cb1f01df4380aa47b6b52b7e0311322351abd6bc24ec":"2JKZXORO3ExwraWmoBxs2ZQb/J3h4NJQnpDtUOYdMFH/vSDP27xDaQYYIESGxwQE9PPpLzxkoX+Uyq/aDw0deBmntAiDJIG4XMH9P2yZizaDFZPVW4CmkydY+nVRVTfy8FtDAw+FTuCQSMHPYkjmAccaXQ3ks+hb+7/FjoyGwejOeMIu8pAURh5PWVj78FtluXvoJjah9kuFyPaRzYf9owsT0TIh9EkrAW2BKjoVCpbBotS/MIK5fBr0AAGyZwEVzvxfUaBGqPTvsg==","9b031498656694425b3b2eedc10aca4fd4a23da5b77f70e29d76dc57d44211f0":"kiYGmjT2qYQdtEFaq0xuYW13wV4RKwanHQ8Fn9MPfT+59jwNDy2WB1kzuAW48ID7cpUtlMDp4KSEe0RrBytbIii5CsubnQ==","2403478f2bd11adec70665c7f92539322ffdf724901bf4e0712a49f8d15c6d09":"HpIiYClXiJ4FF0WhIFZT93SEiPbafVcvEUXzJF5QG+IFreKtNxKoxkOQYP10kDGGgrHSQyXZqwvkHdik/pxBebzY","5faecbd51781b50870a9d5ed5f03b5203ef4495c4ba9ce7f5539d5d7d9c028f8":"tIDg7LYBgB9PS46jpPl8v6VbYRdEERwuyKyloi1UMOZ86wSKrv2BIJbgBAz0N6cCd2NfxfCMaA+1fT3Sq5ZC6djFUn3j3Tv+GlJlWJUz","15b63a023bdf10e4689846fd2596e38633af48be16c641e0b99d8ae6475ec27e":"6cQ3Hep252LqPVgkEE0LNtJtiPbHHba/dJz4wQqn+mfOr4pgzsDI0e6f0jjBF0GVfL5BImZCCcQNR7AvWA/xcx8=","ccba1c76bbd7c49d3880da3fbae38e20b69637c66333742429dc50eeab1f129d":"YtwCLb2iVX41HrooHt1svEsV/EMOIKtEHXO4KR9oT1vAhEXNB5hClhcX6gNUAPPTr47qx+jxk/tpo5cOrEE14Io=","732a233ef6cf6c7d7e8c6ccb8d97a9e65143bfb385412d56f3f32cd5e1dbd2e0":"NkRsHgBPOhdoeKcVuTh2+sB4d68DZ7ckv1GV0wLBgho5+e+IYlGI4uYYJbtFr72C4trEPg6eqP+TIT2lFtgIys3hhAkKW/1FSsfJqEDP2/g6ts74neipsxLFip5TEKXO1Lr0IgWw","4f777e33990257816166124b96236e1f95cfedfc45e617fac57f4d0ebd1e0abc":"GWTstr1UVQUeFUhW4ZgKwW9T9JJkENjd8T7yi6GOY2t56yXZL6y/pSyOqxcbmI0ysIsI2XPuh5nG/5Z22zNI","54562851e84261fc9967e06cd05ba20848c7f6329cc1074e3b40b72ee5531fb7":"YEetrxx6pMrVJfrWowKoCrjxmhhN1jMRQDps8biwceTQuwh6EgLdSoGOYRbIuXdKh/ADCqJEO5XN/g==","8fcc703da8c9832557ca2ffe21355ecbfbecf2f268dc299d3d2f23a385b87c64":"MQvTL3xw9nGoohe9+/G/T3ebPA5+92iciI5BR07i2NUV+wH8ApJa42nXwyHBikbo20ZuMGU1WtxP0jqc1zSB9Q==","390958e38f2578441201704ef5210ada31515cf35c7f1f91b2cca842388dd08b":"ibwX8a+F+2qDKv9FNWxTMXKFzqCU4nbJWQRskBp/NpuF7T+8juPsdUdeM2j5JBR2V4TeRkyVPA==","9f5fadd30c1466221d7e0aeaf8e4cce68446921e04c575fca120bcca5117934c":"Z9cEUPTg2btmkH6ipBCTLjo3uZpL8ZRga6xTUedQV7CWGNPwFwW1uAa9a5ga1hEBWZHSutmVICE0g3MrQlp9Bw==","648488ee28a45f02cae63bd174fb3a21a3d60f34f64944b3a77ecf5abbec481b":"vuYQx5crQhI2Fnpcg+clWv1ELBCFiQEqTl3yG0EqhEdzv1GXEZS/ZDUO+z0cPUfeESdfSxSkxyaBOuO45o4=","8437ab4e8b88bbdc5f91b0fe230bbc11c83992b0506c667cef003d76a73fa5fa":"U3Wk1AoPD34/VUqVExbKulUOnotbPfPgnWGn54D6YQ6XbjgjhfPIq+hnHr3r7ZknbmTIP1x/hg8=","f6cf18743714ae9b02aeb7ed371da000461c705f3ce65467ed3ebd5bc1257051":"VSHVNzv5q2kXSU0bcnh6lfpyqQiYCb+y83b7f7pKbiq6YKtquyRJ5yAssYb3wwvEzpG2lBqOuwJshp5nFomLrK8=","ed19a6cf27d032a8d958b374259f9c860ed5d907a60b7dc141c8837bc3aad6b6":"LoWy0UjaKM32lGUbyFaItMF34m07zZe3fBsx/8UrmZTwUYT8srp3mEPRiVz6u3azWqYynwZxlldX804N6u6Chw==","567aa1f5848c1fdfb86ac264f3287db3d17abfc1894d2849ed4ea5b1b1ebf56b":"lwEVBxxHMcVz8ZzHmGUatmXVV/KOMqFufwnc4E5rxRFBtxEpBCdDjdlk85hngteSG0eUlXLin2fVqhLWhA+Dn8pqayAZEl1RwnngHU4NZLZ33GAZkQY7cmJ4ON8yIkhFl0KwhvB0OYzMZeHvbdX65X6WY5+PlvbJ11rdcFfrTxCqRlIslHq2bvQLXnTZpfm8vBHrgNgycYmFf2Sq47VgHCaE0djdp34mieS8LwVthc2GHFKeccS++n9NVnP93hXqIcRu2w2KJ5OIfHVe77fMNIJx6x3MSp65kwm0ZFhXEi+08aBuTfd7xlJauiXBPDBKmMfY2POe2s5ThOzGOw0gbSNyxc5X2zfgSRkOfdGUrxuNv4AETs3PcxBIH4rYFaoJLqdSUDQfbbMtmWEOOB2nLqs5idAkHm2z1PiFHs021khyL1HV2100JndtGIqCWb8kRLCjRrjCMRZiigG9e+rcsTH1G7dJp2xMyuJDbFP2JeogkOm83O8gxJFm7/oAyfIkYMFAjcALdlT5lP/zop2WeEkeBpz7djCdW0cdZrtUDRKGBm4XcJnL7uU8VZmwiBfYY5V5VzxXKP46uc+SkS+2+Zry3W+arwT2CWfvTHpzy6eOM8VIU2Wp2j3OzoInTjHkDStGwWIKTgGbdHQNDzqEu/m/fjjjOmDoHQiKyNIND3EX+AYpU+5wh6P7sJmTf6wyoKqZaZ4eWTYgHEwt3yQKW5qQiRe2+9Njchtrzy9Mk3suvUQ8UM2pa2jzj+bC7gQj9ZVB0LRlzpX488ZtVJ9t0KuyuzrZ94W3Us/ciV8wKwbtwEwXhSoHHyMb4NCbQqncVJ4Vs6gIt2kuFAVM1PTiiGAdElwaAlselAftrx4I11TX4zTnVO/fOCKo1ikMEvv4mJ1xgbKY8da8+1yzJsbKHEb/k78DnVdQCGHvzxBeHvZATq8aevs8+WT8WeEEvhybkZKmicuw7HVfq/NX9bP41WGeoGtY0N8HCCZ4mwE3VM9y1+XbPkrx0JuchAG7dsdAjkH6FuVt58i8rhaKpSftMeRL2HFtI+hbl0wbz/xAjLY7D4ELB2TfQJv0Zs7555vDJu8OLDUnfK0KUd1KtVAPMK8T8mN51Sq+DNYTYcmGNNwysUJ59049nsjkcpG0etCKjdvh6EC9ydPQlZO3M+sbJVC1f4aHnZ9z22dyqDYCe7OVZ0etZZO0wQKzgz4Oiwuw4GN7R297Y1QYPCwXktZbGxMCs200/gOncHPMwoDjr7wF9Ri96gDSXnmJkRewo2XZkdd9Uw==","589a2e5092dde908ec36a8f4875d463580ad6475f7e064d17641f2dd495773aa":"sLG+XIOIXyu0kdYqTCVsjqeFzjd0I2oFnvdpDfKC8gMI2SEfr6NCx83CdroWVdGsPjSRFn5Jw/WkIonApr/9mZY=","1c95a5d44448e979534d9379ddcb62dd3dcaa288e8057583d7add1de893a8412":"P8H8LSTwUSimBxzofhoob1wuZ7XBGwUZaiAudo0wL0YeWUc/MlITBlWTw5AiR4pnY2tjk4srau9MIgA+q2vn","81aba9baced0780d41bc8f2d85f801eab5701f6b18b4e854dd1119a1aca5b8bd":"WU2Nh6NmAF6uQSq4FwYY+rHL8uElZbpS2twj/AKFAro9Sr2oGxNaeuiv6FmePrZulv0rLrz6J6vwWAIRXlGbWMzkbiuSbXwala9MRUbqVWw=","f83c2b76afc62176feb6becdc821c534546ed6c10f8eb2224eb9523904c24666":"K9F47zq4O2xuyTImxOpQ3wyxJZn3o5c8ImAxaNAKowBCzWvoG4TRnoq9bEWYHxqCl8wrhOTX6E62cEB/1eg=","63846fd2f103f440336094dae86892e3a4e5738341230608362cde5d88b449b7":"+aoSEh32SlJtfWUIV0oi2sZiCJGeD2TQFsEkrvPTst6d3NgIPMweEEnUNN2vkd1dIbzoK6sFIAu5zA==","104a38bc87d291210e024028c5134e15b21cdbe514baf26e089c0aacb19fc64a":"CBCBrMjC1QMIoVwcrisiRwos6jMb5XU+Ia79bW61/odYq08gCuw8bX/bGNANmcdQ5H0At4xyIGryhq26ituB7Dao2TwB","399bcbea787f10c856f9919ad3be72b3ed0710b7d84f4f09f9cdd90015c2e462":"GiKYkYOalpVlyDZrt07BmDBjimnjaTO2ywgavswF2ry92Ciflmiq0q0zxUeZVLgVLoiERjYKKiOo1CEykSUrlypFbjIN6vL9EyfTT5Jy5rjytSx07O8wYW4NrZJ0sltSLmI4UoHOIRVwdw==","e1b042b9125e2a84da96c5d3a9b0880917f2ac2fd9bd40cc37fedc6b42615320":"mb7DfUewfJ8WAQsHB4KEzgi8/Ea1FoakX/VrRFRD4iFHwu9gl94jcYFtfQteXTjMeoV5Jm29wtaKKgAp0Nc=","310ba2ee2cfc412a37a16f4114c2452a0b6f88172224f4d783fd6012fd74e6ad":"VgiT1OgnVhMeK4hyHEURHX7joK+15va9j7Z+UZNNNJp3eZBG3ZJjFOAgVXylEXPCtz0syiUx6QGH27VwI9LqPtax","ce5e8464fcd8cca4e22eec1e6c5dfac129d7b73683c7bc25930db1eba1cc8980":"LRYegFaKkQfnZAs9aBemJgjBfsu4NKe92Ju6DjR13oKp72a77nflF2JQnBnCoRn8NN3lqTI864DjgpjdpDGvLkUN9jQ=","3d40a92eb26f3865b568cb90050e83f6327c56bc2424a24d8e9ad720d7db3867":"F5BofIVyE1ZnhKgir5lQc2ZcPr//Zm3VsEGvAgUVl0EXmZdIZYhPet14nFxFE0N0n1nlwc4j15gjNLVQxn1BgY+z","086b43ac7e3772e4d0d142f749f4d6a96a308b1297bf85d637bb5635993deb78":"xEivQAPHeE+avxeRn/EroX4cv5dPiIDQz5kGJXFP/sDFx+0ov50mh+E/b6/BlgH98KpkiY8Y6XuwmB0gr8tEQg==","1aca898729f34aec4754924cd902e6fd4af700458ff8d9f1e730f09d2a4b0085":"Y7mIFY+PlKz2KXJBxz1tajBYku9aB1aKzaguRGb4vXbfUDt7I+awBmGaoFfPqVeesujwB4JPFv8tKeNi1Lna","baecd0b84b864bd732779839f374022aa8242cfe603b8fb4bfc0d71d7d719398":"BItX0pWY9F36F4K1HKfZO3SOheZoAufeu6fV/9U2pteFegVkpMgrKTy8sI+/07Xxtnpp7zR1rKpiaId+9wVOumI/m1I54AYqt209","b2ba9f06b27a1c5fca50cc2c082745ec3a65c09fa3f2e881c6c30180c8d2d12b":"d5hNRiNyfo2bXRXV8jaKP8UnfG50CYxyJ0A2cx7qQKcIwQsQbEqqfRbjkiTh8drxT81oXJUh2rs=","fd1f0d01ccef75ae1aae451d51fdaf79e204d4ad6264d414bc6d0481b298c8ca":"M4Vlm/1LpabQsO4iEr88zLA56baIuRNpa3xwBIZzuVisAJt0DqUtJLaCZffioDggBz6BfoCQKYRx5A==","074d1bc00a8b574e5172270cb16fc718c10c49dc18a26b8bdcdbc60f66350e93":"UuvLdZprw4BA8/0xfyRKqhy+c6dsMihvAy/j7sWCypOVu8xa5Ba4E5YIKx4J6fRgpEkv","669a9ab87430af0fb16bf6d1d463118ae3751163d5cf10dcce3b2eea23d33fc7":"Efx0zxhV/sWrqt+EZilIQu6slzeJoJ2W4WxMTIYwg2sCXpV5AD85/lyTjvquynY8Eyg6f7iSlkFIi3Li/vhZRo+7ZXITKqZNPQ==","6b94f1b743354ae5d1b9db6316a653b7427f907048711398569f7b37e2dbf3ba":"ZGPlna5HJW9CzdGjk8dwmxOPIEetBL5vU5QmfZuyUeT1Fr2EMA/Wkk/oYJM0RN2WNCX9hcUeT2b7YGA5GAFbgypv4Q==","e07c963dcc5b375f3506a0d4cc8f39839197bac76139256a7a72284275964817":"se0IkCH+aYvD2z2OEVkwvYM3j2Xs6mhg6u/17bRh6Q5Mj0Sfb46OV6diEUPFlgwv6U32PcT6ViTvA4+SxJ+k","5ae1cf3d05067939ac1cd5f2775571eeb10c69e2645fd29ff1c9c336b25e3a70":"DLLuei3c9kv/3hsJDijNmURbqA9J74IMWA7VozcqzY4rpQRU/0oJKR/eovik3DfJiQpahuUrkny1Q9ug0Y11Qq5AWO0weSpr37HLn7LdUTLY9soiSkuZUfvywBoMP+bvliu7hUQMqv9CzpwLCwWArIL1T+Owo3fnAHNcXZF1yPh77D2opKxuaO/Zss06VoakkH00eGlbvpFTmMsMoqIiw+cc2VqQO5dGjuhHgnZ4RNHyr9FjXclc8eNcP/8ety07","0cd9a49237a140d46f10da9fa3c8165388a4a4f7275388bc6a307f9769a31522":"VfmAwkCqrME9vSs5xHnPyYez3nKhmqMQRC9udiXbe85UZkD5qG+pBOUzIR34BgxmrHAgXrB8XY6J9lg2mhTcOrMuPnk=","9308e0ee0b6e185716938ed9ec91f4cdadbcbdb99392a3c51f21af1df3037b44":"YAOwR01FDtMh61CGR3zVi8lPrq/e8/XeJnFZUUyO4cHGbVcLsmIdsmjLEJVniTBFoHycESMCBLxEj/EDAKr4xn8=","80387bd7fbd71775a9c6521af9b73f9683d4035817702c90de6ba8bda9b15f62":"2ggtFhqcG+UTmTUiVrA7JeMmMxejF0JNDOFClb0YSRj5GpEv4GHlEcIZIaQBRLv4iSI2j1HJiZMbsyw=","51d291b8f491df42b0e32178fcb4a08ee6fb0f7e41470a00599e7a32f7c4cc92":"cQQii2/jD/jCg8S5QUR/7I4y7tKeGITKkwsMClm/NP/NF9/c9ok5lxglimFme/vzbrT3mVuBcMd/fA==","97d591f5b1b5919de62b381480fd845f3d716fd9e5ac83d6d35c0f22a9d78b1b":"0zTpV3kBicZOtw2NvFhtYOhT93++rQWd18ukQWI0nnqeyI36dZGLxNHOhRNpeQX41LQJpyo5CZpnb0VI5JTFURmS3xfcNgTEt+VldC+BZ4QxS0RH3s6NmgFtNf+PLzVv7P+UIyOH9z5v/lh415lO71nSikbxV8NXny5cEtGmVn/afGcPxiRo6ClEm/J82B8b7zldL1nDMUqLepEIMlw=","75e368c9d5d7b93d3867842707da2695851d39a18a07b433562abee8276f61b7":"vyqLYGJ3eMctgmrDQ/65tnun/fN8lUoRb0yL7cXoAYl4hYUjWZP+4L51WtzyVavbmpXzszgqx+wlkuEhFW0=","0fbed9a2ce7736ca079c9512fd662a3d2cb8edfaa16b586b71cc95952ad5fd4d":"FkJkfb18NqQKRk2eZt/yRTqjBUOjebMTXh4qedX/qxDkO2RlGun9zxeeOwqFBfmgUR3yhRt2wd+nFbJ+paQ1acs=","e9d37d095409cfc8826705ad66acb0d8522ecbe5a78654bdd9df89249c54f531":"WO8b+dLY233HXMBOCmxD72Uk9RO78KeT9dsnamlCUcIZoxtQeD++XF0NZ1NKPABS3zGVEMHHN3t+kkLTUnF1h/s/cw==","6a04451ec9623015f5b56de95d6505d2d6f375fbef97a2745e850e4d936653c8":"7ebJ9KDUP7i4ZL8DDwNMhMFRQjw14L/H2PP4bzu5IUia0nns+Z6UEhtj0fljnyE5KhCCyHzCYgqHq0hcumEhqMw=","aa5e96ba62b188395f6577c3de4a7bee69f3e579f809ccbfe892c2ca0405335f":"cq6q5/LWjVYLN0G4gkRNTPTVwy2Jf7Pe2VczvL20soS+aUdT8mk9xjSG11hbMYG0tVrkKqCUy3tLJaR7Wjk=","5082861bf03d69177c5a061eefc6772994ed064f9b6474bff30aaac2e7fc17ed":"UQeBgky4abyOa1VRqiFnX+B5/62VSYoAwoPuC/7ezO6qXuSs8AihxfWjSvUcIokOdGG3pMNqPQUw4cXkW3xG","ca93ace208877424c091e1bd6a5f47e790c5239dce458df5bd859de1cdc64bae":"R9As9wFX2J+O/jwvpCCsMSwhflmdjfSq2PRKhbQLfLpZ5CAdjnfV+y0Ze933PE7yzTRK/5s+27oQSDw=","0deec03be0d250dd50ccf6f69452fd0375da0ef2f5aac794e65d4289fa2bbc87":"8MXJ5QIjN4MoycxGD8xkO/VB86azBpPKeXXPwMIoZEZn5OiQ6J0u8GGOPnGYtk1mHAuym1+J2Wvdbg==","afa33b8e21c26e2d78f072f3b7e6e33a4a8766af628acb54809664ad4050d80f":"MoU2tV+2DO4pwJ0MIoM9qcybXBv+zzD7X43LnaLto6pjo/COibXJbYZAmUF0Wcrz7E2IP0CDWtrPOZwU0k4BuR5MiTfmJvMg2CLEc70YTU5/kAgOER8I4iqh8T1pWNWQVmi2k5Pb","4ce4e1ab1f6dececf09784f2a558bb547b659ec018f05393009b0c5ce4595144":"QXZ3ZwY7okrMy9uODbgjooRYcn+OzdOyA3uGkKFNMo6JbzTbgo+u3ktoWUGcDjVOmTzXiFX3wAg/pMzMQFE1+WQVefDgyxC9a0KtFIwIXk+BtXDKZmI=","8709588a3e0a547e5b5c55dcdb2c81613d397fbb8ee57f3bd47781e395e4ac21":"3S9lF3aP8GRmuWrc51Zh08A83pknqJikXTSxYpSKy1IQiVVWUH5zpI7TPtg5mt7ulQTWzl5kGLLl","9951918f44d80ca39874d56db4cad0de06b4de58389823a20fd6da21e0ffdccf":"+SrBkaG2WOCueRMTiJ18f7qkze3dlxq9NGAAi2vUrj4FmuCFRD5P0eu9gMPKDqE/gXMB6+YAOSYlkqAn5CbUuxzDb5T93rahDVUOWQ=="}
+};
+const PRODUTOS = [
+  {id:"for-select14",cod:229,cat:"Mamão Formosa",nome:"Formosa Select",un:"Caixa 14 kg",preco:67,est:true,foto:"fotos/for-select14.webp?v=3"},
+  {id:"for-expmon10",cod:36,cat:"Mamão Formosa",nome:"Formosa Exportação Mônica",un:"Caixa 10 kg",preco:72,est:false,foto:"fotos/for-expmon.webp?v=1"},
+  {id:"for-bahia",cod:33,cat:"Mamão Formosa",nome:"Formosa Bahia",un:"kg",preco:3.95,est:true,foto:"fotos/for-bahia.webp?v=1"},
+  {id:"for-bola",cod:1,cat:"Mamão Formosa",nome:"Formosa Bola",un:"kg",preco:3,est:false,foto:"fotos/for-bola.webp?v=1"},
+  {id:"pap-orig15",cod:35,cat:"Mamão Papaya",nome:"Papaya Original T15",un:"Caixa",preco:78,est:true,foto:"fotos/pap-caixa.webp?v=1"},
+  {id:"pap-orig18",cod:35,cat:"Mamão Papaya",nome:"Papaya Original T18",un:"Caixa",preco:78,est:true,foto:"fotos/pap-caixa.webp?v=1"},
+  {id:"pap-12",cod:5,cat:"Mamão Papaya",nome:"Papaya T12",un:"Caixa",preco:66,est:false,foto:"fotos/pap-caixa.webp?v=1"},
+  {id:"pap-28",cod:55,cat:"Mamão Papaya",nome:"Papaya T28",un:"Caixa",preco:55,est:true,foto:"fotos/pap-caixa.webp?v=1"},
+  {id:"pap-gal15",cod:39,cat:"Mamão Papaya",nome:"Papaya Galinha T15",un:"Caixa",preco:0,est:false,foto:"fotos/pap-galinha.webp?v=1"},
+  {id:"pap-gal18",cod:39,cat:"Mamão Papaya",nome:"Papaya Galinha T18",un:"Caixa",preco:0,est:false,foto:"fotos/pap-galinha.webp?v=1"},
+  {id:"pap-mon15",cod:2,cat:"Mamão Papaya",nome:"Papaya Mônica T15",un:"Caixa",preco:84,est:true,foto:"fotos/pap-monica.webp?v=1"},
+  {id:"pap-mon18",cod:2,cat:"Mamão Papaya",nome:"Papaya Mônica T18",un:"Caixa",preco:96,est:false,foto:"fotos/pap-monica.webp?v=1"},
+  {id:"uva-ver",cod:11,cat:"Uvas",nome:"Uva Verde",un:"Caixa",preco:78,est:true,foto:"fotos/uva-ver.webp?v=1"},
+  {id:"uva-vit",cod:37,cat:"Uvas",nome:"Uva Vitória",un:"Caixa",preco:71,est:true,foto:"fotos/uva-vit.webp?v=1"},
+  {id:"uva-isis",cod:14,cat:"Uvas",nome:"Uva Vermelha",un:"Caixa",preco:58,est:false,foto:"fotos/uva-isis.jpg?v=1796474849411"},
+  {id:"papaya-monica-t20",cod:2,cat:"Mamão Papaya",nome:"Papaya Mônica T20",un:"Caixa",preco:84,est:true,foto:"fotos/pap-monica.webp?v=1"}
+];
+/* ====================================================================== */
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const qtyFmt=n=>Number.isInteger(n)?String(n):n.toLocaleString("pt-BR");
+const digits=s=>(s||"").replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,"");
+const fmtCel=d=>d.length>=10?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d;
+const store={get(k){try{return JSON.parse(localStorage.getItem("folly_"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("folly_"+k,JSON.stringify(v))}catch(e){}}};
+
+const dia=new Date(CONFIG.data+"T12:00:00");
+$("#titulo").textContent="Tabela de "+dia.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit"}).replace(/^./,c=>c.toUpperCase());
+$("#aviso").hidden=!CONFIG.exemplo;
+$("#wnum").textContent=fmtCel(CONFIG.whatsapp.slice(2));
+
+PRODUTOS.forEach(p=>p.base=p.preco);
+let cli=store.get("cli")||{cel:""};
+let lojas=[], loja=null, cart={};
+const lk=l=>(l.c||"")+"|"+(l.n||"");
+const ck=()=>"cart_"+CONFIG.data+"_"+(loja?lk(loja):"x");
+const feitos=new Set(store.get("feitos_"+CONFIG.data)||[]);
+let cat="Todos", q="";
+
+async function sha(t){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return null}}
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function liberado(d){
+  const k8=d.slice(0,2)+d.slice(-8);
+  const keys=Object.keys(CONFIG.clientes);
+  if(!keys.length) return [{c:"",n:""}];
+  const h=await sha(k8); if(!h) return null;
+  const enc=CONFIG.clientes[h]; if(!enc) return null;
+  try{
+    const raw=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("folly-loja:"+k8));
+    const key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+    const buf=b64(enc);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }catch(e){return [{c:"",n:""}]}
+}
+
+$("#cel").value=cli.cel?fmtCel(cli.cel):"";
+$("#cel").addEventListener("input",e=>{const d=digits(e.target.value).slice(0,11);e.target.value=d.length>=10?fmtCel(d):d;});
+
+$("#fgate").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const d=digits($("#cel").value);
+  const er=$("#gerr");
+  if(d.length<10||d.length>11){er.textContent="Confira o celular: DDD + número.";return}
+  const ls=await liberado(d);
+  if(!ls){reg("negado",[],d);er.textContent="Número não cadastrado. Toque em Cadastre-se aqui embaixo.";return}
+  er.textContent=""; cli={cel:d}; store.set("cli",cli); reg("digitou",ls); entrar(ls);
+});
+
+/* registro de acessos (Supabase) — nunca bloqueia a tabela */
+const SB={u:"https://wdolrryhorrhkjjttqdv.supabase.co",k:"sb_publishable_VTQI62QROEpWNXeBOtUUWA_vY7n91us"};
+function reg(modo,ls,cel){try{let ap=store.get("ap");if(!ap){ap=Math.random().toString(36).slice(2,10)+Date.now().toString(36);store.set("ap",ap)}
+const body={celular:cel||cli.cel,lojas:(ls||[]).map(l=>l&&l.n?l.n+(l.c?" ("+l.c+")":""):"").filter(Boolean).join("; ").slice(0,300),modo:modo,aparelho:ap,navegador:(navigator.userAgent||"").slice(0,250),tabela_data:CONFIG.data};
+const go=function(){fetch(SB.u+"/rest/v1/acessos_tabela",{method:"POST",keepalive:true,headers:{"apikey":SB.k,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(body)}).catch(function(){})};
+const uad=navigator.userAgentData;if(uad&&uad.getHighEntropyValues){Promise.race([uad.getHighEntropyValues(["model","platformVersion"]).then(function(v){const m=[v.model,v.platform?(v.platform+" "+(v.platformVersion||"")).trim():""].filter(Boolean).join(" · ");if(m)body.modelo=m.slice(0,100)}),new Promise(function(r){setTimeout(r,800)})]).catch(function(){}).then(go)}else go()}catch(e){}}
+/* liga o aviso do aparelho ao cliente (admin ve quem esta com aviso ligado) */ window.avisoSync=function(){try{const OS=window.__os;if(!OS||!cli.cel||!lojas.length)return;const ps=OS.User.PushSubscription,id=ps.id;if(!id)return;const ln=lojas.map(l=>l&&l.n?l.n+(l.c?" ("+l.c+")":""):"").filter(Boolean).join("; ").slice(0,300),on=!!ps.optedIn,k=[id,on,cli.cel,ln].join("|");if(window.__avk===k)return;window.__avk=k;fetch(SB.u+"/rest/v1/rpc/aviso_registrar",{method:"POST",keepalive:true,headers:{"apikey":SB.k,"Content-Type":"application/json"},body:JSON.stringify({sub_id:id,celular:cli.cel,lojas:ln,aparelho:store.get("ap")||"",navegador:(navigator.userAgent||"").slice(0,250),modelo:null,ligado:on})}).catch(function(){window.__avk=""})}catch(e){}}; function entrar(ls){lojas=ls||[];setTimeout(function(){window.avisoSync&&avisoSync()},0);$("#navcadli").hidden=true;$("#gate").hidden=true;if(lojas.length>1){escolher()}else{loja=lojas[0]||null;abrir()}}
+const nomeLoja=l=>l&&l.n?l.n+(l.c?" (cód. "+l.c+")":""):""; /* com código: só no texto do pedido que vai para o WhatsApp da Folly */
+const nomeTela=l=>l&&l.n?l.n:""; /* sem código: o que aparece na tela */
+function escolher(){
+  $("#loja").hidden=true;$("#bar").classList.remove("show");$("#sheet").classList.remove("open");$("#pick").hidden=false;
+  $("#lojas").innerHTML=lojas.map((l,i)=>{const f=feitos.has(lk(l));return `<button type="button" data-i="${i}" class="${f?"feito":""}"><span>${esc(l.n)}</span><small>${f?"pedido enviado":""}</small></button>`}).join("");
+  $("#pick").scrollIntoView({behavior:"smooth"});
+}
+$("#lojas").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;loja=lojas[+b.dataset.i];abrir();});
+function abrir(){
+  PRODUTOS.forEach(p=>{const e=loja&&loja.p&&loja.p[p.id];p.preco=e!=null?e:p.base});
+  cart=store.get(ck())||{};
+  $("#local").value="";$("#placa").value="";
+  const ln=nomeTela(loja);
+  $("#mecel").textContent=ln?ln:"Celular: "+fmtCel(cli.cel);
+  $("#trocaloja").hidden=lojas.length<2;$("#outra").hidden=lojas.length<2;ultimo();
+  $("#pick").hidden=true;$("#gate").hidden=true;$("#loja").hidden=false;chips();lista();barra();
+  const temCod=!!(loja&&(loja.c||loja.n));$("#mc").hidden=!temCod;$("#mcer").textContent="";$("#mcsen").value="";
+  if(temCod){$("#mclog").textContent=loja.n||"sua loja";$("#mcuser").value=loja.n||"";$("#mcaj").href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent("Olá! Sou "+(loja.n||"cliente")+" e quero a senha para ver minhas compras na Frutas Folly.")}
+}
+/* acesso às compras: o login já vem da loja escolhida, o cliente só digita a senha */
+$("#mc").addEventListener("submit",async e=>{e.preventDefault();const s=$("#mcsen").value.trim(),b=$("#mcbt"),er=$("#mcer");
+  if(!s){er.textContent="Digite sua senha.";return}if(!loja)return;b.disabled=true;b.textContent="…";er.textContent="";
+  try{const r=await fetch(SB.u+"/rest/v1/rpc/portal_login_loja",{method:"POST",headers:{"apikey":SB.k,"Content-Type":"application/json"},body:JSON.stringify({codigo:loja.c||"",nome:loja.n||"",senha:s})});
+    const j=await r.json();if(j&&j.ok&&j.token){location.href="/minhas-compras.html#t="+j.token;return}
+    er.textContent=(j&&j.erro)||"Senha não confere."}
+  catch(x){er.textContent="Não consegui conectar agora. Tente de novo em instantes."}
+  b.disabled=false;b.textContent="Entrar"});
+function uk(){return "ult_"+cli.cel+"_"+(loja?lk(loja):"x")}
+function salvaUlt(){
+  const it=itens();if(!it.length)return;
+  store.set(uk(),{d:CONFIG.data,em:Date.now(),it:it.map(x=>({id:x.id,nome:x.nome,un:x.un,q:x.q,preco:x.preco})),tot:it.reduce((s,x)=>s+x.t,0),l:$("#local").value.trim(),p:$("#placa").value.trim().toUpperCase(),o:$("#obs").value.trim()});
+  ultimo();
+}
+function ultimo(){
+  const u=store.get(uk()),el=$("#ult");
+  if(!u||!u.it||!u.it.length){el.hidden=true;el.innerHTML="";return}
+  const quando=new Date(u.em).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+new Date(u.em).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  el.innerHTML=`<summary><div>Seu último pedido<small>${esc(quando)} · ${u.it.length} ${u.it.length===1?"item":"itens"} · ${brl(u.tot)}</small></div><span class="seta">ver <i>▾</i></span></summary>
+  <div class="ub"><ul>${u.it.map(x=>`<li><div>${esc(qtyFmt(x.q))} × ${esc(x.nome)}<br><span>${esc(x.un)} · ${brl(x.preco)}</span></div><b>${brl(x.q*x.preco)}</b></li>`).join("")}
+  <li class="ut"><div>Total</div><div>${brl(u.tot)}</div></li></ul>
+  ${u.l||u.p?`<p class="uo">${u.l?"Local: "+esc(u.l):""}${u.l&&u.p?" · ":""}${u.p?"Placa: "+esc(u.p):""}</p>`:""}${u.o?`<p class="uo">Obs: ${esc(u.o)}</p>`:""}
+  <button class="btn" type="button" id="repetir">Repetir este pedido com o preço de hoje</button></div>`;
+  el.hidden=false;
+}
+$("#ult").addEventListener("click",e=>{
+  if(!e.target.closest("#repetir"))return;
+  const u=store.get(uk());if(!u)return;const fora=[];
+  u.it.forEach(x=>{const p=PRODUTOS.find(y=>y.id===x.id);if(p&&p.est){cart[p.id]=x.q}else fora.push(x.nome)});
+  store.set(ck(),cart);lista();barra();$("#ult").open=false;
+  if(itens().length){revisar();const rf=$("#rfora");rf.textContent=fora.length?"Fora da tabela de hoje: "+fora.join(", ")+".":"";rf.hidden=!fora.length;}
+  else{const rf=$("#rfora");rf.hidden=true;}
+});
+$("#trocaloja").addEventListener("click",escolher);
+$("#troca2").addEventListener("click",()=>$("#troca").click());
+$("#outra").addEventListener("click",escolher);
+
+function chips(){
+  const cats=["Todos",...new Set(PRODUTOS.filter(p=>p.est).map(p=>p.cat))];
+  $("#chips").innerHTML=cats.map(c=>`<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
+}
+$("#troca").addEventListener("click",()=>{$("#navcadli").hidden=false;cli={cel:""};lojas=[];loja=null;store.set("cli",cli);$("#cel").value="";$("#loja").hidden=true;$("#pick").hidden=true;$("#gate").hidden=false;$("#bar").classList.remove("show");$("#gate").scrollIntoView({behavior:"smooth"});$("#cel").focus();});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;chips();lista();});
+$("#busca").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();lista();});
+
+function card(p){
+  const n=cart[p.id]||0;
+  const ft=p.foto?`<img class="ft" src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy">`:"";
+  if(!p.est) return `<article class="item out"><div class="top">${ft}<div class="nmw"><div class="nm">${esc(p.nome)}</div><div class="un">${esc(p.un)}${p.preco!==p.base?' · <b style="color:var(--tom)">preço especial</b>':""}</div></div><div class="pr">${brl(p.preco)}</div></div><div><span class="tag">Sem estoque hoje</span></div></article>`;
+  return `<article class="item${n?" on":""}" data-id="${esc(p.id)}"><div class="top">${ft}<div class="nmw"><div class="nm">${esc(p.nome)}</div><div class="un">${esc(p.un)}${p.preco!==p.base?' · <b style="color:var(--tom)">preço especial</b>':""}</div></div><div class="pr">${brl(p.preco)}${n?`<small>${brl(n*p.preco)}</small>`:""}</div></div>
+  <div class="step"><button type="button" data-a="-" aria-label="Diminuir ${esc(p.nome)}">−</button><input inputmode="decimal" value="${n?qtyFmt(n):""}" placeholder="0" aria-label="Quantidade de ${esc(p.nome)}"><button type="button" class="add" data-a="+" aria-label="Aumentar ${esc(p.nome)}">+</button></div></article>`;
+}
+function lista(){
+  const vis=PRODUTOS.filter(p=>p.est&&(cat==="Todos"||p.cat===cat)&&(!q||p.nome.toLowerCase().includes(q)));
+  if(!vis.length){$("#lista").innerHTML=`<p class="empty">Nenhum produto encontrado.</p>`;return}
+  const cats=[...new Set(vis.map(p=>p.cat))];
+  $("#lista").innerHTML=cats.map(c=>`<h2 class="cat">${esc(c)}</h2><div class="grid">${vis.filter(p=>p.cat===c).sort((a,b)=>b.est-a.est).map(card).join("")}</div>`).join("");
+}
+function setQ(id,v){
+  v=Math.max(0,Math.round(v*100)/100);
+  if(v) cart[id]=v; else delete cart[id];
+  store.set(ck(),cart);
+  const p=PRODUTOS.find(x=>x.id===id), el=document.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
+  if(el){el.classList.toggle("on",!!v);const inp=el.querySelector("input");if(document.activeElement!==inp)inp.value=v?qtyFmt(v):"";
+    const pr=el.querySelector(".pr");pr.innerHTML=brl(p.preco)+(v?`<small>${brl(v*p.preco)}</small>`:"");}
+  barra();
+}
+$("#lista").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const id=b.closest(".item").dataset.id;setQ(id,(cart[id]||0)+(b.dataset.a==="+"?1:-1));});
+$("#lista").addEventListener("input",e=>{if(e.target.tagName!=="INPUT")return;const id=e.target.closest(".item").dataset.id;setQ(id,parseFloat(e.target.value.replace(",","."))||0);});
+
+function itens(){return PRODUTOS.filter(p=>p.est&&cart[p.id]).map(p=>({...p,q:cart[p.id],t:cart[p.id]*p.preco}))}
+function barra(){
+  const it=itens(), tot=it.reduce((s,x)=>s+x.t,0);
+  $("#btot").textContent=brl(tot); $("#bn").textContent=it.length+(it.length===1?" item":" itens");
+  $("#bar").classList.toggle("show",it.length>0);
+}
+
+function msg(){
+  const it=itens(), tot=it.reduce((s,x)=>s+x.t,0);
+  const l=[`*PEDIDO – Frutas Folly*`,...(loja&&loja.n?[`Cliente: ${nomeLoja(loja)}`]:[]),`Celular: ${fmtCel(cli.cel)}`,`Tabela: ${dia.toLocaleDateString("pt-BR")}`,``];
+  it.forEach(x=>l.push(`• ${qtyFmt(x.q)} × ${x.nome}${x.cod!=null?" ["+x.cod+"]":""} (${x.un}) – ${brl(x.preco)} = ${brl(x.t)}`));
+  l.push(``,`*Total estimado: ${brl(tot)}*`);
+  const lc=$("#local").value.trim(), pl=$("#placa").value.trim().toUpperCase();
+  if(lc) l.push(`Local: ${lc}`); if(pl) l.push(`Placa: ${pl}`);
+  const o=$("#obs").value.trim(); if(o) l.push(`Obs: ${o}`);
+  return l.join("\n");
+}
+function revisar(){
+  const ex=store.get("ent_"+(loja?lk(loja):"x"))||{};if(!$("#local").value)$("#local").value=ex.l||"";if(!$("#placa").value)$("#placa").value=ex.p||"";
+  const it=itens(), tot=it.reduce((s,x)=>s+x.t,0);
+  $("#rcli").textContent=(loja&&loja.n?nomeTela(loja)+" · ":"")+fmtCel(cli.cel);
+  $("#rbody").innerHTML=it.map(x=>`<tr><td>${esc(qtyFmt(x.q))} × ${esc(x.nome)}<br><span style="color:var(--mute);font-size:13px">${esc(x.un)} · ${brl(x.preco)}</span></td><td class="r">${brl(x.t)}</td></tr>`).join("");
+  $("#rtot").textContent=brl(tot);
+  link(); $("#sheet").classList.add("open"); $("#obs").focus();
+}
+function link(){$("#send").href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg());}
+$("#obs").addEventListener("input",link);$("#placa").addEventListener("input",link);$("#local").addEventListener("input",link);
+$("#send").addEventListener("click",()=>{setTimeout(obrigado,400);store.set("ent_"+(loja?lk(loja):"x"),{l:$("#local").value.trim(),p:$("#placa").value.trim().toUpperCase()});if(loja){feitos.add(lk(loja));store.set("feitos_"+CONFIG.data,[...feitos]);}salvaUlt();});
+$("#brev").addEventListener("click",revisar);
+function fechar(){$("#rfora").hidden=true;$("#sheet").classList.remove("open");$("#obrigado").hidden=true;$("#revisao").hidden=false;}
+function obrigado(){
+  $("#okcli").textContent=(loja&&loja.n?nomeTela(loja):fmtCel(cli.cel))+" · Total estimado "+$("#rtot").textContent;
+  $("#reenviar").href=$("#send").href;$("#outra2").hidden=lojas.length<2;
+  $("#revisao").hidden=true;$("#obrigado").hidden=false;$("#obrigado").scrollTop=0;
+}
+$("#novo").addEventListener("click",()=>{cart={};store.set(ck(),cart);$("#obs").value="";fechar();lista();barra();window.scrollTo({top:0,behavior:"smooth"});});
+$("#outra2").addEventListener("click",()=>{fechar();escolher();});
+$("#close").addEventListener("click",fechar);
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")fechar()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")fechar()});
+
+/* cadastro de cliente novo */
+const ADMIN_URL="https://frutasfolly.com.br/admin.html";
+const soNum=s=>(s||"").replace(/\D/g,"");
+const cnpjMask=d=>{let r=d.slice(0,2);if(d.length>2)r+="."+d.slice(2,5);if(d.length>5)r+="."+d.slice(5,8);if(d.length>8)r+="/"+d.slice(8,12);if(d.length>12)r+="-"+d.slice(12,14);return r};
+function cnpjOk(d){if(!/^\d{14}$/.test(d)||/^(\d)\1+$/.test(d))return false;
+  const dv=n=>{let s=0,w=n-7;for(let i=0;i<n;i++){s+=+d[i]*w--;if(w<2)w=9}const r=s%11;return r<2?0:11-r};
+  return dv(12)===+d[12]&&dv(13)===+d[13]}
+let emp=null,empCnpj="";
+function abreCad(semHist){if(!semHist&&location.hash!=="#cadastro")history.pushState(null,"","#cadastro");view("cadastro");$("#cadform").hidden=false;$("#cadok").hidden=true;$("#cerr").textContent="";
+  if(!$("#ccel").value&&$("#cel").value)$("#ccel").value=$("#cel").value;
+  setTimeout(()=>$("#ccnpj").focus({preventScroll:true}),450)}
+document.querySelectorAll(".abrecad").forEach(b=>b.addEventListener("click",abreCad));
+$("#voltagate").addEventListener("click",()=>{history.pushState(null,"","#tabela");view("tabela");if(!$("#gate").hidden)setTimeout(()=>$("#cel").focus({preventScroll:true}),450)});
+$("#ccel").addEventListener("input",e=>{const d=digits(e.target.value).slice(0,11);e.target.value=d.length>=10?fmtCel(d):d;});
+function mostraEmp(){const el=$("#cemp");
+  if(!emp){el.innerHTML="";return}
+  const ativa=!emp.sit||/ATIVA/i.test(emp.sit);
+  el.innerHTML=`<div class="emp${ativa?"":" bad"}"><b>${esc(emp.fa||emp.rs)}</b>${emp.fa?`<span>${esc(emp.rs)}</span>`:""}<span>${esc([emp.end,emp.bai].filter(Boolean).join(" – "))}</span><span>${esc([emp.cid,emp.uf].filter(Boolean).join("/"))}</span>${ativa?"":`<span style="color:var(--tom)">Situação na Receita: ${esc(emp.sit)}</span>`}</div>`}
+async function buscaCnpj(d){
+  emp=null;empCnpj=d;$("#cmanual").hidden=true;
+  if(!cnpjOk(d)){$("#cemp").innerHTML=`<div class="emp bad"><span>CNPJ inválido. Confira os números.</span></div>`;return}
+  $("#cemp").innerHTML=`<div class="emp"><span>Buscando a empresa na Receita…</span></div>`;
+  let e=null;
+  try{const r=await fetch("https://brasilapi.com.br/api/cnpj/v1/"+d);if(r.ok){const j=await r.json();
+    e={rs:j.razao_social,fa:j.nome_fantasia||"",cid:j.municipio,uf:j.uf,sit:j.descricao_situacao_cadastral,end:[j.descricao_tipo_de_logradouro,j.logradouro,j.numero].filter(Boolean).join(" "),bai:j.bairro}}}catch(x){}
+  if(!e){try{const r=await fetch("https://publica.cnpj.ws/cnpj/"+d);if(r.ok){const j=await r.json(),t=j.estabelecimento||{};
+    e={rs:j.razao_social,fa:t.nome_fantasia||"",cid:t.cidade&&t.cidade.nome,uf:t.estado&&t.estado.sigla,sit:t.situacao_cadastral,end:[t.tipo_logradouro,t.logradouro,t.numero].filter(Boolean).join(" "),bai:t.bairro}}}catch(x){}}
+  if(empCnpj!==d)return;
+  if(e&&e.rs){emp=e;mostraEmp()}
+  else{$("#cemp").innerHTML=`<div class="emp"><span>Não consegui buscar agora. Digite o nome da empresa.</span></div>`;$("#cmanual").hidden=false}
+}
+$("#ccnpj").addEventListener("input",e=>{const d=soNum(e.target.value).slice(0,14);e.target.value=cnpjMask(d);
+  if(d.length===14){if(d!==empCnpj)buscaCnpj(d)}else{emp=null;empCnpj="";$("#cemp").innerHTML="";$("#cmanual").hidden=true}});
+$("#fcad").addEventListener("submit",async e=>{
+  e.preventDefault();const er=$("#cerr");
+  const d=soNum($("#ccnpj").value),cel=digits($("#ccel").value),resp=$("#cresp").value.trim();
+  if(!cnpjOk(d)){er.textContent="Confira o CNPJ.";return}
+  if(cel.length<10||cel.length>11){er.textContent="Confira o celular: DDD + número.";return}
+  const rs=emp?emp.rs:$("#crs").value.trim();
+  if(!rs){er.textContent=$("#cmanual").hidden?"Aguarde a busca da empresa.":"Digite o nome da empresa.";return}
+  if(await liberado(cel)){er.textContent="Esse celular já tem acesso. Toque em Entrar com o celular.";return}
+  er.textContent="";
+  const x=emp||{rs,fa:"",cid:"",uf:"",end:"",bai:""};
+  const dados={cnpj:d,rs:x.rs,fa:x.fa,cid:x.cid,uf:x.uf,end:x.end,bai:x.bai,cel,resp,em:Date.now()};
+  const tok=btoa(unescape(encodeURIComponent(JSON.stringify(dados)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const l=["*CADASTRO NOVO – site Frutas Folly*",`Empresa: ${x.fa||x.rs}`,...(x.fa?[`Razão social: ${x.rs}`]:[]),`CNPJ: ${cnpjMask(d)}`,
+    ...(x.cid?[`Cidade: ${x.cid}/${x.uf}`]:[]),...(x.end?[`Endereço: ${[x.end,x.bai].filter(Boolean).join(" – ")}`]:[]),`Celular: ${fmtCel(cel)}`,...(resp?[`Responsável: ${resp}`]:[]),
+    ``,`Para autorizar o acesso: ${ADMIN_URL}#cad=${tok}`];
+  const href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(l.join("\n"));
+  window.open(href,"_blank","noopener");
+  $("#cadre").href=href;$("#cokcel").textContent=fmtCel(cel);$("#cadform").hidden=true;$("#cadok").hidden=false;
+  if(!cli.cel)$("#cel").value=fmtCel(cel);
+});
+/* vitrine de produtos (sem preço) */
+{const ps=PRODUTOS.filter(p=>p.est),cs=[...new Set(ps.map(p=>p.cat))];
+ $("#vitrine").innerHTML=`<div class="vt">${cs.map(c=>`<h3>${esc(c)}</h3><div class="g">${ps.filter(p=>p.cat===c).map(p=>`<div class="pc">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy">`:`<div class="ph0" aria-hidden="true">🍈</div>`}<b>${esc(p.nome)}</b><span>${p.un==="kg"?"Vendido por kg":esc(p.un)}</span></div>`).join("")}</div>`).join("")}</div>`}
+/* menu: cada botão mostra só a sua parte */
+const VIEWS=["produtos","tabela","quem","contato","localizacao","cadastro"];
+const navs=[...document.querySelectorAll(".topnav a[href^='#']")];
+const TIT_TAB=$("#titulo").textContent,SUB_TAB=$("#sub").textContent;
+const TOPO={produtos:["Nossos produtos","Mamão Formosa, mamão Papaya e uvas selecionadas.",""],
+  tabela:[TIT_TAB,SUB_TAB,"Pedido rápido pelo WhatsApp"],
+  quem:["Quem somos","Qualidade que nasce no campo, confiança que chega até você.",""],
+  contato:["Contato","Fale com a nossa equipe pelo WhatsApp.",""],
+  localizacao:["Localização","Ceasa Londrina · Box 73-74 · Av. Brasília, 10.000",""],
+  cadastro:["Cadastre-se","Informe o CNPJ e o celular para ter acesso à tabela.",""]};
+function view(v,rolar){if(!VIEWS.includes(v))v="produtos";
+  const t=TOPO[v];$("#titulo").textContent=t[0];$("#sub").textContent=t[1];$("#pill").textContent=t[2];$("#pill").hidden=!t[2];
+  VIEWS.forEach(x=>{document.getElementById(x).hidden=x!==v});
+  document.body.dataset.v=v;navs.forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+v));
+  if(rolar!==false){const y=document.querySelector("header").offsetHeight;window.scrollTo({top:Math.max(0,y-4),behavior:"smooth"})}}
+navs.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const v=a.getAttribute("href").slice(1);
+  if(v==="cadastro"){abreCad();return}
+  if(location.hash!=="#"+v)history.pushState(null,"","#"+v);view(v)}));
+["#vertab","#vertab2"].forEach(i=>$(i).addEventListener("click",e=>{e.preventDefault();history.pushState(null,"","#tabela");view("tabela")}));
+addEventListener("popstate",()=>{const v=location.hash.slice(1)||"produtos";if(v==="cadastro")abreCad(true);else view(v)});
+
+const h=new Date(), hoje=`${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,"0")}-${String(h.getDate()).padStart(2,"0")}`;
+/* vitrine */
+const sl=[...document.querySelectorAll(".slide")];let cur=0,tm=null;
+$("#dots").innerHTML=sl.map((s,i)=>`<button type="button" aria-label="Mostrar ${i+1} de ${sl.length}"><i><b></b></i></button>`).join("");
+const dts=[...document.querySelectorAll("#dots button")];
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function show(i){
+  clearTimeout(tm);
+  sl.forEach((s,k)=>{const v=s.querySelector("video");s.classList.toggle("on",k===i);if(v&&k!==i){v.pause();}});
+  dts.forEach((d,k)=>{d.classList.remove("on","done");if(k<i)d.classList.add("done")});
+  cur=i;const s=sl[i],v=s.querySelector("video"),img=s.querySelector("img"),d=+s.dataset.d*1000;
+  void dts[i].offsetWidth;dts[i].style.setProperty("--d",d+"ms");dts[i].classList.add("on");
+  if(img){img.classList.remove("kb");void img.offsetWidth;img.classList.add("kb");}
+  if(v){try{v.currentTime=0;const pp=v.play();if(pp)pp.catch(()=>{})}catch(e){}}
+  const nx=sl[(i+1)%sl.length].querySelector("video");if(nx)nx.preload="auto";
+  if(!calm) tm=setTimeout(()=>show((cur+1)%sl.length),d);
+}
+$("#dots").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(dts.indexOf(b))});
+document.addEventListener("visibilitychange",()=>{const v=sl[cur].querySelector("video");if(document.hidden){clearTimeout(tm);v&&v.pause()}else show(cur)});
+show(0);
+
+{const v0=location.hash.slice(1);if(v0==="cadastro")abreCad(true);else view(v0,false)}
+/* validade a partir da 0h do dia da tabela (horário de Brasília): terça e quinta 30 h, sábado 48 h, demais dias 24 h */
+const ini=new Date(CONFIG.data+"T00:00:00-03:00");const dw=new Date(CONFIG.data+"T12:00:00-03:00").getUTCDay();
+const horas=dw===6?48:(dw===2||dw===4)?30:24;
+if(Date.now()>=ini.getTime()+horas*3600e3){
+  $("#gate").innerHTML=`<h2>Tabela vencida</h2><p style="margin:0;color:var(--mute)">Esta tabela era de ${esc(dia.toLocaleDateString("pt-BR"))}. Os preços mudam todo dia: peça o link de hoje no WhatsApp ${esc(fmtCel(CONFIG.whatsapp.slice(2)))}.</p><a class="btn wa" href="https://wa.me/${esc(CONFIG.whatsapp)}?text=${encodeURIComponent("Olá! Pode me mandar a tabela de hoje?")}" target="_blank" rel="noopener">Pedir tabela de hoje</a>`;
+} else if(cli.cel){liberado(cli.cel).then(ls=>{if(ls){reg("automatico",ls);entrar(ls)}})}
+}
+</script>
+</body>
+</html>
