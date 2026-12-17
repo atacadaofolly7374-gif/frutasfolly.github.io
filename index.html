@@ -431,7 +431,7 @@ function escolher(){
 }
 $("#lojas").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;loja=lojas[+b.dataset.i];abrir();});
 function abrir(){
-  PRODUTOS.forEach(p=>{const e=loja&&loja.p&&loja.p[p.id];p.preco=e!=null?e:p.base});
+  PRODUTOS.forEach(p=>{const e=loja&&loja.p&&loja.p[p.id];p.preco=(e&&typeof e==="object"&&e.d===CONFIG.data&&e.v>0)?e.v:p.base}); /* preço especial vale só na tabela do dia em que foi dado */
   cart=store.get(ck())||{};
   $("#local").value="";$("#placa").value="";
   const ln=nomeTela(loja);
