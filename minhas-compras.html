@@ -99,7 +99,7 @@ const stClass=s=>/ENTREGUE|FATURAD|PAGO|FINALIZ/i.test(s||"")?"ok":/CANCEL|DEVOL
 const pago=p=>{const vs=Array.isArray(p.vencimentos)?p.vencimentos:[];if(!vs.length)return false;
   return vs.every(v=>{const f=String(v.f||"").toUpperCase();return !/BOLETO|PRAZO|CONFIRMAR|CHEQUE|FIADO/.test(f)&&/DINHEIRO|PIX|D[EÉ]BITO|CART|CR[EÉ]DITO|BONIFIC/.test(f)})};
 // Boleto: sem baixa no sistema, mostra só BOLETO com o vencimento (nem pago, nem pendente)
-const ehBoleto=p=>{const vs=Array.isArray(p.vencimentos)?p.vencimentos:[];return vs.length>0&&!pago(p)&&vs.every(v=>/BOLETO/i.test(v.f||""))};
+const ehBoleto=p=>{const vs=Array.isArray(p.vencimentos)?p.vencimentos:[];if(!vs.length)return !!p.boleto_url; /* tem boleto gerado mas a forma de pagamento nao veio: mostra BOLETO */return !pago(p)&&vs.every(v=>/BOLETO/i.test(v.f||""))};
 const stTexto=s=>{s=(s||"").trim();if(!s)return "Em andamento";return s.charAt(0)+s.slice(1).toLowerCase()};
 function semAcesso(t){$("#nome").textContent="Entre com o seu login e senha";$("#rod").textContent="";
   $("#conteudo").innerHTML=`<form class="login" id="fl" autocomplete="on"><h2>Entrar</h2><p>${esc(t)}</p>
