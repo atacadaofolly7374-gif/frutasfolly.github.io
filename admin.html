@@ -199,7 +199,7 @@ a.btn{text-decoration:none}
   <div id="tab-pedsite" hidden>
     <div class="card">
       <h2>Pedidos do site → iCeasa</h2>
-      <p class="hint">Todo pedido enviado pelo site chega aqui <b>aguardando sua aprovação</b>. Confira, mude quantidade ou preço se precisar e toque em <b>Aprovar e lançar</b>. Só os aprovados o Claude lança no iCeasa (como Orçamento, de hora em hora).</p>
+      <p class="hint">Todo pedido enviado pelo site chega aqui <b>aguardando sua aprovação</b>. Confira, mude quantidade ou preço se precisar e toque em <b>Aprovar e lançar</b>. Depois de aprovar, peça ao Claude para lançar no iCeasa (como Orçamento).</p>
       <div class="row"><div><select id="ps-dias"><option value="1">Hoje</option><option value="3" selected>Últimos 3 dias</option><option value="7">7 dias</option><option value="30">30 dias</option></select></div><button type="button" class="btn ghost" id="ps-atu" style="margin:0">Atualizar</button></div>
       <div id="ps-msg"></div>
       <div id="ps-lista" style="margin-top:8px"><p class="hint">Carregando…</p></div>
@@ -540,7 +540,7 @@ $("#ps-lista").addEventListener("click",async e=>{
     if(bad)return $("#ps-msg").innerHTML='<div class="msg err">Confira a quantidade e o preço de '+xesc(bad)+'.</div>';
     if(!its.length)return $("#ps-msg").innerHTML='<div class="msg err">O pedido ficou sem itens. Use "Não lançar".</div>';
     const tot=its.reduce((s,x)=>s+x.q*x.preco,0);if(!confirm("Aprovar o pedido de "+(r.loja_nome||xcel(r.celular))+" — R$ "+fmt(tot)+"? Ele vai para a fila de lançamento no iCeasa."))return;
-    ap.disabled=true;try{await rpc("site_pedido_aprovar",{chave:await chaveAcessos(),pid:r.id,itens:its,placa:card.querySelector(".ps-placa").value.trim(),obs:card.querySelector(".ps-obs").value.trim()});$("#ps-msg").innerHTML='<div class="msg ok">✅ Aprovado. Entra no iCeasa na próxima rodada (de hora em hora).</div>';carregaPedSite()}catch(x){$("#ps-msg").innerHTML='<div class="msg err">Não foi: '+xesc(x.message)+'</div>';ap.disabled=false}return}
+    ap.disabled=true;try{await rpc("site_pedido_aprovar",{chave:await chaveAcessos(),pid:r.id,itens:its,placa:card.querySelector(".ps-placa").value.trim(),obs:card.querySelector(".ps-obs").value.trim()});$("#ps-msg").innerHTML='<div class="msg ok">✅ Aprovado. Agora peça ao Claude para lançar.</div>';carregaPedSite()}catch(x){$("#ps-msg").innerHTML='<div class="msg err">Não foi: '+xesc(x.message)+'</div>';ap.disabled=false}return}
   const b=e.target.closest("button[data-ps]");if(!b)return;const [id,st]=b.dataset.ps.split("|");if(st==="ignorado"&&!confirm("Não lançar este pedido no iCeasa? (ele fica guardado, não é apagado)"))return;b.disabled=true;try{await rpc("site_pedido_marcar",{chave:await chaveAcessos(),pid:Number(id),novo_status:st});carregaPedSite()}catch(x){$("#ps-msg").innerHTML='<div class="msg err">Não foi: '+xesc(x.message)+'</div>';b.disabled=false}});
 (async()=>{try{const rows=await rpc("site_pedidos_admin",{chave:await chaveAcessos(),dias:1})||[];const n=rows.filter(r=>r.status==="pendente").length;const b=document.querySelector('[data-t="tab-pedsite"]');if(b&&n)b.textContent="📥 Pedidos ("+n+")"}catch(e){}})();
 
