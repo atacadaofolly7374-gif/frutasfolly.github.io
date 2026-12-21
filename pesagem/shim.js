@@ -73,13 +73,13 @@ if(ehTablet&&!jaMig)pinPronto.then(function(){return rpc('pes_ler',{p_cols:['mig
 // no site ninguém abre os ajustes (taras, balança, impressora, funcionários)
 (function(){var st=document.createElement('style');st.textContent='#bCfg{display:none!important}';(document.head||document.documentElement).appendChild(st);
  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bCfg')){e.stopImmediatePropagation();e.preventDefault()}},true)})();
-// perfil "caixas": só a aba CAIXAS
+// perfil "caixas": só as abas CAIXAS e INVENTÁRIO
 var stPerf=null;function aplicaPerfil(pf){try{localStorage.setItem('follyPerfil',pf||'')}catch(e){}
- if(pf==='caixas'){if(!stPerf){stPerf=document.createElement('style');stPerf.textContent='header .tab:not(#tCx),.passos{display:none!important}';(document.head||document.documentElement).appendChild(stPerf)}
+ if(pf==='caixas'){if(!stPerf){stPerf=document.createElement('style');stPerf.textContent='header .tab:not(#tCx):not(#tCam),.passos{display:none!important}';(document.head||document.documentElement).appendChild(stPerf)}
   var vai=function(){var b=document.getElementById('tCx');if(b)b.click()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(vai,50)});else setTimeout(vai,50)}
  else if(stPerf){stPerf.remove();stPerf=null}}
 try{aplicaPerfil(localStorage.getItem('follyPerfil')||'')}catch(e){}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('header .tab');if(t&&t.id!=='tCx'&&stPerf){e.stopImmediatePropagation();e.preventDefault()}},true);
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('header .tab');if(t&&t.id!=='tCx'&&t.id!=='tCam'&&stPerf){e.stopImmediatePropagation();e.preventDefault()}},true);
 pinPronto.then(function(){return rpc('pes_perfil',{})}).then(function(pf){aplicaPerfil(pf)}).catch(function(){});
 window.claude={site:true,use:function(n){return n==='db'?Promise.resolve(db):n==='downloads'?Promise.resolve(downloads):Promise.resolve(null)}};
 })();
