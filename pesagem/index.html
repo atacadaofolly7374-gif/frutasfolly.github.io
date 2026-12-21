@@ -1945,7 +1945,8 @@ async function imprimeSobra(btn,soGravar){const kg=kgSob(),cods=await novosCodig
  if(!soGravar){const {c,rect,qr}=await desenhaSob({...emb,ts,cod,kgFix:kg});const r=FollyBalanca.imprimir(b64(tspl(bmpTspl(c,rect||null),qr,n)));if(r&&r!=='enviando'){follyImpressao(false,r);return}}
  gravaPal({cod,ts,tipo:'kg',sobra:true,prod:emb.sobProd||'formosa',kg,qtd:emb.qc||0,ct:emb.sobModo==='man'?'':(emb.sobCt||'normal'),mat:'',pesoModo:emb.sobModo==='man'?'manual':'balança',cli:cli?cli.nome:'',cliCod:cli?(cli.cod||0):0,criado:new Date(ts).toISOString(),d:dataCod(new Date(ts)),status:'impresso'});
  if(emb.sobModo==='man'){emb.sobKg='';salvaEmb()}
- if(!soGravar)esperaImp();toast((soGravar?'💾 Gravado sem etiqueta: pallet ':'🖨 Sobra ')+cod+' · '+fmt(kg)+' kg'+(cli?' · '+cli.nome:'')+(soGravar?'. No inventário, digite o número '+cod.replace(/^S0*/,'')+'.':'. Entra no estoque quando for contada no inventário.'));if(tela===11)telaCam();if(tela===8)setTimeout(()=>telaTam(),300)}
+ if(soGravar){try{const r=window.__itemDoPal(cod);if(r&&!cnt.some(x=>x.id===r.id)){addCnt(r)}}catch(x){}}
+ if(!soGravar)esperaImp();toast((soGravar?'💾 Gravado sem etiqueta: pallet ':'🖨 Sobra ')+cod+' · '+fmt(kg)+' kg'+(cli?' · '+cli.nome:'')+(soGravar?'. Já entrou no inventário de hoje.':'. Entra no estoque quando for contada no inventário.'));if(tela===11)telaCam();if(tela===8)setTimeout(()=>telaTam(),300)}
 async function imprimeCli(btn){const n=Math.max(1,Math.min(50,emb.cop|0||1)),cods=await novosCodigos(n),ts=Date.now(),partes=[],cli=emb.cli;
  for(const cod of cods){const {c,rect,qr}=await desenhaCli({...emb,ts,cod});partes.push(tspl(bmpTspl(c,rect||null),qr,1))}
  const all=new Uint8Array(partes.reduce((a,b)=>a+b.length,0));let o=0;partes.forEach(b=>{all.set(b,o);o+=b.length});
