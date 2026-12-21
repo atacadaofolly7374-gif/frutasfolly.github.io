@@ -1,7 +1,8 @@
 // Pesagem Folly no site: imita o window.claude.use('db') do app antigo, guardando tudo no Supabase (com PIN).
 (function(){
 var SB='https://wdolrryhorrhkjjttqdv.supabase.co',KEY='sb_publishable_VTQI62QROEpWNXeBOtUUWA_vY7n91us';
-var PIN='';try{PIN=localStorage.getItem('follyPin')||''}catch(e){}
+var PIN='';try{PIN=localStorage.getItem('follyPin')||''}catch(e){}if(PIN&&PIN.indexOf('\n')<0)PIN='';
+window.follyUsuario=function(){return PIN.split('\n')[0]};
 function rpc(fn,args){return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({p_pin:PIN},args||{}))})
  .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){var m=(j&&(j.message||j.hint))||('erro '+r.status);if(/senha errada/.test(m))pedePin(true);var er=new Error(m);er.code=r.status;throw er}return j})})}
 window.sbRpc=rpc;
@@ -13,18 +14,18 @@ function mostraPin(errado){
  var o=document.getElementById('pinTela');
  if(!o){o=document.createElement('div');o.id='pinTela';
   o.innerHTML='<form style="background:#fff;color:#111;border-radius:18px;padding:22px;width:min(92vw,360px);display:grid;gap:12px;font-family:system-ui,sans-serif">'+
-  '<b style="font-size:22px">Pesagem Folly</b><span style="font-size:16px">Digite a senha da equipe</span>'+
+  '<b style="font-size:22px">Pesagem Folly</b><label style="display:grid;gap:4px;font-size:16px">Nome<input id="pinNome" autocomplete="username" autocapitalize="words" style="font-size:24px;padding:10px 12px;border:2px solid #f26b1d;border-radius:12px"></label><span style="font-size:16px">Senha</span>'+
   '<input id="pinIn" type="password" inputmode="numeric" autocomplete="current-password" style="font-size:28px;padding:10px 12px;border:2px solid #f26b1d;border-radius:12px">'+
   '<span id="pinMsg" style="color:#c0262d;font-weight:700;min-height:20px"></span>'+
   '<button style="background:#f26b1d;color:#fff;font-size:22px;font-weight:800;border:0;border-radius:12px;min-height:60px">ENTRAR</button></form>';
   o.style.cssText='position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:9999';
   document.body.appendChild(o);
-  o.querySelector('form').onsubmit=function(e){e.preventDefault();var v=document.getElementById('pinIn').value.trim();if(!v)return;
-   PIN=v;fetch(SB+'/rest/v1/rpc/contagem_pin_ok',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:v})})
-   .then(function(r){return r.json()}).then(function(ok){if(ok===true){try{localStorage.setItem('follyPin',v)}catch(x){}o.remove();pinRes();todos.forEach(function(c){carga(c,true)})}else{document.getElementById('pinMsg').textContent='Senha errada'}})
+  o.querySelector('form').onsubmit=function(e){e.preventDefault();var nm=document.getElementById('pinNome').value.trim(),sh=document.getElementById('pinIn').value.trim();if(!nm||!sh)return;var v=nm+'\n'+sh;
+   PIN=v;fetch(SB+'/rest/v1/rpc/pes_login',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:v})})
+   .then(function(r){return r.json()}).then(function(ok){if(ok===true){try{localStorage.setItem('follyPin',v)}catch(x){}o.remove();pinRes();todos.forEach(function(c){carga(c,true)})}else{document.getElementById('pinMsg').textContent='Nome ou senha errados'}})
    .catch(function(){document.getElementById('pinMsg').textContent='Sem internet. Tente de novo.'})}}
- document.getElementById('pinMsg').textContent=errado?'Senha errada ou trocada. Digite de novo.':'';
- setTimeout(function(){var i=document.getElementById('pinIn');if(i)i.focus()},50)}
+ document.getElementById('pinMsg').textContent=errado?'Acesso não liberado ou senha trocada. Entre de novo.':'';
+ setTimeout(function(){var i=document.getElementById('pinNome');if(i)i.focus()},50)}
 function iniciaPin(){if(PIN)pinRes();else mostraPin(false)}
 if(document.body)iniciaPin();else document.addEventListener('DOMContentLoaded',iniciaPin);
 
