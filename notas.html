@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notas e boletos · Frutas Folly</title><meta name="robots" content="noindex"><meta name="theme-color" content="#123a27">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f3f4ef;color:#15180f;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#123a27;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
+header a{color:#fff;text-decoration:none;font-size:22px}header b{font-size:20px}header span{margin-left:auto;font-size:14px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:12px;display:grid;gap:10px}
+.bus{display:grid;grid-template-columns:1fr auto;gap:8px}
+input,select{font:inherit;font-size:18px;min-height:50px;border-radius:12px;border:1px solid #d3d5d9;background:#fff;padding:0 12px;width:100%}
+.note{color:#5b5f66;font-size:14px;margin:0}
+.msg{font-weight:700;margin:0}.ruim{color:#d81e1e}
+h3{font-size:15px;margin:10px 0 0;color:#5b5f66}
+.p{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:grid;gap:8px}
+.p .t{display:flex;gap:8px;align-items:baseline}.p .t b{font-size:16px}.p .t .v{margin-left:auto;font-weight:800;white-space:nowrap}
+.p small{color:#5b5f66;font-size:13px}
+.bt{display:flex;gap:8px;flex-wrap:wrap}
+.bt a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px}
+.nf{background:#e7f3ea;color:#14632f}.bol{background:#fff1e6;color:#a34400}
+.tag{font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px;background:#eef0f2;color:#444}
+.tag.pg{background:#14853b;color:#fff}
+</style></head><body>
+<header><a href="/interno.html" aria-label="Voltar">←</a><b>Notas e boletos</b><span id="quem"></span></header>
+<main>
+<div class="bus"><input id="q" type="search" placeholder="Cliente, código, nº do pedido ou da nota" autocomplete="off"><select id="dias" aria-label="Período"><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option><option value="120">120 dias</option></select></div>
+<p class="note" id="info"></p>
+<p class="msg" id="msg"></p>
+<div id="lista" style="display:grid;gap:8px"></div>
+</main>
+<script>
+{
+const SB='https://wdolrryhorrhkjjttqdv.supabase.co',KEY='sb_publishable_VTQI62QROEpWNXeBOtUUWA_vY7n91us';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dBR=s=>{s=String(s||'');return s.length>=10?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):s};
+const url=u=>/^https:\/\//i.test(String(u||''))?u:'';
+let ses=null;try{ses=JSON.parse(localStorage.getItem('fcSes')||'null')}catch(e){}
+if(!ses||!ses.pin){location.replace('/interno.html')}
+$('quem').textContent=ses?ses.nome:'';
+async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||('erro '+r.status));return j}
+function venc(p){const v=Array.isArray(p.vencimentos)?p.vencimentos:[];return v.map(x=>[x.f,x.d?'venc. '+dBR(x.d):'',x.v?brl(x.v):''].filter(Boolean).join(' ')).filter(Boolean).join(' · ')}
+function card(p){const nf=url(p.nf_url),bo=url(p.boleto_url),vc=venc(p);
+ return `<div class="p"><div class="t"><b>${esc(p.cliente)}</b><span class="v">${brl(p.valor)}</span></div>
+ <small>Pedido ${esc(p.pedido)}${p.codigo?' · cód. '+esc(String(p.codigo).replace(/^0+/,'')):''}${p.nf?' · NF '+esc(p.nf):''}${p.status?' · <span class="tag'+(/pago|entregue/i.test(p.status)?' pg':'')+'">'+esc(p.status)+'</span>':''}${vc?'<br>'+esc(vc):''}</small>
+ <div class="bt">${nf?`<a class="nf" href="${esc(nf)}" target="_blank" rel="noopener noreferrer">📄 Nota fiscal</a>`:''}${bo?`<a class="bol" href="${esc(bo)}" target="_blank" rel="noopener noreferrer">💳 Boleto</a>`:''}</div></div>`}
+let seq=0,tmr=0;
+async function carrega(){const n=++seq;$('msg').textContent='Carregando…';$('msg').className='msg';
+ try{const r=await rpc('interno_notas',{p_nome:ses.nome,p_pin:ses.pin,p_busca:$('q').value.trim(),p_dias:+$('dias').value});if(n!==seq)return;
+  const l=(r&&r.pedidos)||[];$('msg').textContent='';
+  $('info').textContent=l.length+' pedido'+(l.length===1?'':'s')+' com nota ou boleto'+(r&&r.atualizado_em?' · atualizado em '+new Date(r.atualizado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');
+  let dAnt='';$('lista').innerHTML=l.length?l.map(p=>{const d=dBR(p.data),h=d!==dAnt?`<h3>${esc(d)}</h3>`:'';dAnt=d;return h+card(p)}).join(''):'<p class="note">Nada encontrado nesse período.</p>'}
+ catch(x){if(n!==seq)return;$('lista').innerHTML='';$('info').textContent='';$('msg').className='msg ruim';
+  $('msg').textContent=/sem acesso/i.test(x.message)?'Seu usuário não tem acesso às notas e boletos.':'Não consegui carregar. Confira a internet e tente de novo.'}}
+$('q').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(carrega,400)});
+$('dias').onchange=carrega;
+if(ses&&ses.pin)carrega();
+}
+</script>
+</body></html>
