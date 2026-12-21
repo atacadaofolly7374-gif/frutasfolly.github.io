@@ -3,7 +3,7 @@
 var SB='https://wdolrryhorrhkjjttqdv.supabase.co',KEY='sb_publishable_VTQI62QROEpWNXeBOtUUWA_vY7n91us';
 var PIN='';try{PIN=localStorage.getItem('follyPin')||''}catch(e){}if(PIN&&PIN.indexOf('\n')<0)PIN='';
 // já entrou pelo Acesso interno (frutasfolly.com.br/interno.html): usa o mesmo login
-if(!PIN){try{var ses=JSON.parse(localStorage.getItem('fcSes')||'null');if(ses&&ses.nome&&ses.pin&&(ses.perm||[]).indexOf('pesagem')>=0){PIN=ses.nome+'\n'+ses.pin;localStorage.setItem('follyPin',PIN)}}catch(e){}}
+{try{var ses=JSON.parse(localStorage.getItem('fcSes')||'null');if(ses&&ses.nome&&ses.pin&&((ses.perm||[]).indexOf('pesagem')>=0||(ses.perm||[]).indexOf('caixas')>=0)){PIN=ses.nome+'\n'+ses.pin;localStorage.setItem('follyPin',PIN)}}catch(e){}}
 window.follyUsuario=function(){return PIN.split('\n')[0]};
 function rpc(fn,args){return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({p_pin:PIN},args||{}))})
  .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){var m=(j&&(j.message||j.hint))||('erro '+r.status);if(/senha errada/.test(m))pedePin(true);var er=new Error(m);er.code=r.status;throw er}return j})})}
@@ -73,5 +73,13 @@ if(ehTablet&&!jaMig)pinPronto.then(function(){return rpc('pes_ler',{p_cols:['mig
 // no site ninguém abre os ajustes (taras, balança, impressora, funcionários)
 (function(){var st=document.createElement('style');st.textContent='#bCfg{display:none!important}';(document.head||document.documentElement).appendChild(st);
  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bCfg')){e.stopImmediatePropagation();e.preventDefault()}},true)})();
+// perfil "caixas": só a aba CAIXAS
+var stPerf=null;function aplicaPerfil(pf){try{localStorage.setItem('follyPerfil',pf||'')}catch(e){}
+ if(pf==='caixas'){if(!stPerf){stPerf=document.createElement('style');stPerf.textContent='header .tab:not(#tCx),.passos{display:none!important}';(document.head||document.documentElement).appendChild(stPerf)}
+  var vai=function(){var b=document.getElementById('tCx');if(b)b.click()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(vai,50)});else setTimeout(vai,50)}
+ else if(stPerf){stPerf.remove();stPerf=null}}
+try{aplicaPerfil(localStorage.getItem('follyPerfil')||'')}catch(e){}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('header .tab');if(t&&t.id!=='tCx'&&stPerf){e.stopImmediatePropagation();e.preventDefault()}},true);
+pinPronto.then(function(){return rpc('pes_perfil',{})}).then(function(pf){aplicaPerfil(pf)}).catch(function(){});
 window.claude={site:true,use:function(n){return n==='db'?Promise.resolve(db):n==='downloads'?Promise.resolve(downloads):Promise.resolve(null)}};
 })();
