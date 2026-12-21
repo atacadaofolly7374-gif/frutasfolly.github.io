@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tabela do dia · Equipe Folly</title><meta name="robots" content="noindex"><meta name="theme-color" content="#123a27">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f3f4ef;color:#15180f;font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#123a27;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+header a{color:#fff;text-decoration:none;font-size:22px}header b{font-size:20px}header span{margin-left:auto;font-size:14px;opacity:.85}
+main{max-width:560px;margin:0 auto;padding:12px 12px 32px;display:grid;gap:10px}
+.dt{font-size:15px;color:#5b5f66;margin:0}.dt b{color:#15180f}
+.venc{background:#fde8e8;color:#a31616;border-radius:12px;padding:10px 12px;font-weight:700;margin:0}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:#1f6a3d;margin:10px 0 0}
+.g{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.r{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:baseline;padding:11px 14px;border-top:1px solid #eceee8}
+.r:first-child{border-top:0}
+.r b{font-size:17px}.r small{display:block;color:#5b5f66;font-size:13px}
+.r .v{font-weight:800;font-size:19px;white-space:nowrap}
+.r.out{opacity:.5}.r.out .v{font-size:14px;font-weight:700}
+.msg{color:#d81e1e;font-weight:700;margin:0}
+.bt{display:block;text-align:center;background:#123a27;color:#fff;border-radius:14px;padding:14px;font-weight:800;text-decoration:none;font-size:17px}
+</style></head><body>
+<header><a href="/interno.html" aria-label="Voltar">←</a><b>Tabela do dia</b><span id="quem"></span></header>
+<main>
+<p class="dt" id="dt">Carregando…</p>
+<div id="lista"></div>
+<p class="msg" id="msg"></p>
+<button class="bt" id="att" type="button" style="border:0;width:100%;font:inherit;font-weight:800">↻ Atualizar</button>
+</main>
+<script>
+{
+const SB='https://wdolrryhorrhkjjttqdv.supabase.co',KEY='sb_publishable_VTQI62QROEpWNXeBOtUUWA_vY7n91us';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let ses=null;try{ses=JSON.parse(localStorage.getItem('fcSes')||'null')}catch(e){}
+if(!ses||!ses.pin)location.replace('/interno.html');
+$('quem').textContent=ses?ses.nome:'';
+async function pode(){const r=await fetch(SB+'/rest/v1/rpc/interno_login',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_nome:ses.nome,p_pin:ses.pin})});const j=await r.json();return j&&j.ok&&(j.permissoes||[]).includes('tabela')}
+function pega(html,ini){const i=html.indexOf(ini);if(i<0)return null;let a=html.indexOf('[',i),n=0;for(let k=a;k<html.length;k++){const c=html[k];if(c==='[')n++;else if(c===']'){n--;if(!n)return html.slice(a,k+1)}}return null}
+async function carrega(){$('msg').textContent='';
+ try{if(!(await pode())){$('dt').textContent='';$('lista').innerHTML='';$('msg').textContent='Seu usuário não tem acesso à tabela.';return}
+  const html=await (await fetch('/index.html?t='+Date.now(),{cache:'no-store'})).text();
+  const arr=pega(html,'const PRODUTOS');const dm=html.match(/data:\s*"(\d{4}-\d{2}-\d{2})"/);
+  if(!arr)throw new Error('tabela');
+  const P=(new Function('return '+arr))();
+  if(dm){const d=new Date(dm[1]+'T12:00:00'),dw=d.getDay(),ini=new Date(dm[1]+'T00:00:00-03:00'),h=dw===6?48:(dw===2||dw===4)?30:24,venc=Date.now()>=ini.getTime()+h*3600e3;
+   $('dt').innerHTML='Tabela de <b>'+esc(d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'}))+'</b>'+(venc?'<p class="venc">Esta tabela já venceu. A de hoje ainda não foi publicada.</p>':'')}
+  const cats=[];P.forEach(p=>{if(!cats.includes(p.cat))cats.push(p.cat)});
+  $('lista').innerHTML=cats.map(c=>{const l=P.filter(p=>p.cat===c).sort((a,b)=>(b.est?1:0)-(a.est?1:0));
+   return `<h2>${esc(c)}</h2><div class="g">${l.map(p=>`<div class="r${p.est?'':' out'}"><div><b>${esc(p.nome)}</b><small>${esc(p.un)}${p.cod!=null?' · cód. '+esc(p.cod):''}</small></div><div class="v">${p.est&&p.preco?brl(p.preco):'sem estoque'}</div></div>`).join('')}</div>`}).join('')}
+ catch(x){$('msg').textContent='Não consegui carregar a tabela. Confira a internet e toque em Atualizar.'}}
+$('att').onclick=carrega;
+if(ses&&ses.pin)carrega();
+}
+</script>
+</body></html>
