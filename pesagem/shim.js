@@ -68,5 +68,8 @@ if(ehTablet&&!jaMig)pinPronto.then(function(){return rpc('pes_ler',{p_cols:['mig
  Object.keys(t.data.ls).forEach(function(k){if(k==='follyPin'||k==='follyMigrado'||/^follyDb:/.test(k))return;try{localStorage.setItem(k,t.data.ls[k])}catch(e){}});
  var pals={};try{pals=JSON.parse(t.data.ls.pesPals||'{}')||{}}catch(e){}
  return carga('pallets').catch(function(){}).then(function(){var ps=Object.keys(pals).map(function(c){var p=pals[c],d=col('pallets').get(c);if(d&&(d.mod||0)>=(p.mod||0))return null;return rpc('pes_gravar',{p_col:'pallets',p_id:c,p_data:p,p_apagar:false}).catch(function(){})});return Promise.all(ps)}).then(function(){location.reload()})}).catch(function(){});
+// no site ninguém abre os ajustes (taras, balança, impressora, funcionários)
+(function(){var st=document.createElement('style');st.textContent='#bCfg{display:none!important}';(document.head||document.documentElement).appendChild(st);
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bCfg')){e.stopImmediatePropagation();e.preventDefault()}},true)})();
 window.claude={site:true,use:function(n){return n==='db'?Promise.resolve(db):n==='downloads'?Promise.resolve(downloads):Promise.resolve(null)}};
 })();
