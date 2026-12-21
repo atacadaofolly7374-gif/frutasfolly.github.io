@@ -31,6 +31,7 @@ input{font:inherit;font-size:20px;min-height:54px;border-radius:12px;border:1px 
 <section id="vOps" hidden style="display:grid;gap:12px">
   <a class="op" id="opCont" href="/contagem.html" hidden><i aria-hidden="true">📦</i><div><b>Contagem de estoque</b><span>Inventário do fim do dia: ler o QR ou digitar o nº do pallet</span></div><em aria-hidden="true">›</em></a>
   <a class="op" id="opNotas" href="/notas.html" hidden><i aria-hidden="true">🧾</i><div><b>Notas e boletos</b><span>Notas fiscais e boletos dos clientes</span></div><em aria-hidden="true">›</em></a>
+  <a class="op" id="opTab" href="/#tabela" hidden><i aria-hidden="true">📋</i><div><b>Tabela de preços</b><span>Ver a tabela do dia</span></div><em aria-hidden="true">›</em></a>
   <p id="nada" hidden>Seu usuário ainda não tem nenhuma opção liberada.</p>
 </section>
 </main>
@@ -42,7 +43,7 @@ const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.
 async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||('erro '+r.status));return j}
 let ses=LS.get('fcSes',null);
 function mostra(){const ok=!!(ses&&ses.perm);$('vLogin').hidden=ok;$('vOps').hidden=!ok;$('sair').hidden=!ok;$('quem').textContent=ok?ses.nome:'';
- if(ok){const p=ses.perm||[];$('opCont').hidden=!p.includes('contagem');$('opNotas').hidden=!p.includes('notas');$('nada').hidden=p.length>0}}
+ if(ok){const p=ses.perm||[];$('opCont').hidden=!p.includes('contagem');$('opNotas').hidden=!p.includes('notas');$('opTab').hidden=!p.includes('tabela');$('nada').hidden=p.length>0}}
 async function confere(){if(!ses||!ses.pin)return;try{const r=await rpc('interno_login',{p_nome:ses.nome,p_pin:ses.pin});if(r&&r.ok){ses={nome:r.nome,pin:ses.pin,perm:r.permissoes||[]};LS.set('fcSes',ses)}else{ses=null;LS.set('fcSes',null)}mostra()}catch(e){}}
 $('lEntrar').onclick=async()=>{const nome=$('lNome').value.trim(),pin=$('lPin').value.trim();if(!nome||!pin){$('lMsg').textContent='Preencha o nome e a senha.';return}
  $('lMsg').textContent='';try{const r=await rpc('interno_login',{p_nome:nome,p_pin:pin});if(!r||!r.ok){$('lMsg').textContent='Nome ou senha errados.';return}

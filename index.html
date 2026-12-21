@@ -661,7 +661,15 @@ const ini=new Date(CONFIG.data+"T00:00:00-03:00");const dw=new Date(CONFIG.data+
 const horas=dw===6?48:(dw===2||dw===4)?30:24;
 if(Date.now()>=ini.getTime()+horas*3600e3){
   $("#gate").innerHTML=`<h2>Tabela vencida</h2><p style="margin:0;color:var(--mute)">Esta tabela era de ${esc(dia.toLocaleDateString("pt-BR"))}. Os preços mudam todo dia: peça o link de hoje no WhatsApp ${esc(fmtCel(CONFIG.whatsapp.slice(2)))}.</p><a class="btn wa" href="https://wa.me/${esc(CONFIG.whatsapp)}?text=${encodeURIComponent("Olá! Pode me mandar a tabela de hoje?")}" target="_blank" rel="noopener">Pedir tabela de hoje</a>`;
-} else if(cli.cel){liberado(cli.cel).then(ls=>{if(ls){reg("automatico",ls);entrar(ls)}})}
+} else {
+  /* acesso interno (equipe): quem tem a permissão "tabela" entra sem celular */
+  let fs=null;try{fs=JSON.parse(localStorage.getItem("fcSes")||"null")}catch(e){}
+  const pelaCel=()=>{if(cli.cel){liberado(cli.cel).then(ls=>{if(ls){reg("automatico",ls);entrar(ls)}})}};
+  if(fs&&fs.pin&&(fs.perm||[]).includes("tabela")){
+    fetch(SB.u+"/rest/v1/rpc/interno_login",{method:"POST",headers:{"apikey":SB.k,"Content-Type":"application/json"},body:JSON.stringify({p_nome:fs.nome,p_pin:fs.pin})})
+     .then(r=>r.json()).then(r=>{if(r&&r.ok&&(r.permissoes||[]).includes("tabela")){const ls=[{c:"",n:"Equipe · "+r.nome}];entrar(ls)}else pelaCel()}).catch(pelaCel);
+  } else pelaCel();
+}
 }
 </script>
 </body>
