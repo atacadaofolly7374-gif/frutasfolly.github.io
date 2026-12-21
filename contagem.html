@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contagem Folly</title>
+<meta name="theme-color" content="#111111">
+<style>
+:root{--bg:#ececee;--card:#fff;--ink:#111;--mute:#5b5f66;--line:#d3d5d9;--acc:#ff4f00;--grn:#14853b;--red:#d81e1e;--sob:#6b4fd8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select{font:inherit}
+button{border:0;border-radius:14px;cursor:pointer;color:inherit}
+header{background:#111;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+header b{font-size:20px}header span{margin-left:auto;font-size:14px;opacity:.8}
+header button{background:#2a2b2f;color:#fff;padding:0 12px;min-height:40px;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:12px;display:grid;gap:12px}
+.card{background:var(--card);border-radius:16px;padding:14px}
+h1{font-size:26px;margin:0}
+h2{font-size:20px;margin:6px 0 0}
+.note{color:var(--mute);font-size:14px;margin:0}
+label{display:grid;gap:4px;font-weight:600}
+input,select{font-size:20px;min-height:54px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0 12px;width:100%}
+.big{background:var(--acc);color:#fff;font-size:24px;font-weight:800;min-height:72px;width:100%}
+.dark{background:#111;color:#fff;font-size:22px;font-weight:800;min-height:68px;width:100%}
+.cam{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:none}
+.cam.on{display:block}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam i{position:absolute;inset:18% 22%;border:4px solid #fff;border-radius:18px;box-shadow:0 0 0 2000px #0006}
+.msg{font-size:20px;font-weight:800;margin:0;min-height:28px}
+.msg.ok{color:var(--grn)}.msg.ruim{color:var(--red)}
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tot div{background:var(--card);border-radius:14px;padding:10px 12px}
+.tot span{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.tot b{font-size:32px;display:block;line-height:1.1}
+.tot small{font-size:14px;color:var(--mute)}
+.lin{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px}
+.lin small{display:block;color:var(--mute);font-size:14px}
+.lin button{background:var(--bg);font-weight:700;padding:0 12px;min-height:44px}
+.tag{border-radius:6px;padding:0 6px;font-weight:800;font-size:15px}
+.V{background:var(--grn);color:#fff}.M{background:#e8a200;color:#111}.S{background:var(--sob);color:#fff}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dois button{background:var(--bg);font-size:22px;font-weight:800;min-height:64px;border:4px solid transparent}
+.dois button[aria-pressed=true]{border-color:var(--acc);background:#fff1ea}
+#mVerde[aria-pressed=true]{background:var(--grn);color:#fff;border-color:var(--grn)}
+#mMad[aria-pressed=true]{background:#e8a200;border-color:#e8a200}
+details summary{font-weight:800;font-size:18px;cursor:pointer}
+.grid{display:grid;gap:10px;margin-top:10px}
+.hist details{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.hist ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+.pdia{display:grid;gap:6px;margin:6px 0}
+.pdT{font-size:16px}
+.pdL{display:grid;grid-template-columns:86px 1fr;gap:10px;background:var(--card);border-radius:12px;padding:8px 12px;font-size:16px;border-left:6px solid var(--grn)}
+.pdL.velho{border-left-color:var(--red)}
+.pdD b{font-size:20px;display:block}.pdD small{color:var(--mute);font-size:13px}
+.hDia{font-size:17px;margin:10px 0 4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="/interno.html" style="color:#fff;text-decoration:none;font-size:22px" aria-label="Voltar">←</a><b>Contagem Folly</b><span id="quemTop"></span><button id="sair" hidden>Sair</button></header>
+<main>
+<section id="vLogin" class="card grid">
+  <h1>Contagem do estoque</h1>
+  <p class="note">Frutas Folly · Ceasa Londrina. Coloque seu nome e sua senha.</p>
+  <label>Seu nome<input id="lNome" autocomplete="name" placeholder="ex.: Rosana" autocapitalize="words"></label>
+  <label>Senha<input id="lPin" inputmode="numeric" type="password" autocomplete="off" placeholder="sua senha"></label>
+  <button class="big" id="lEntrar">ENTRAR</button>
+  <p class="msg ruim" id="lMsg"></p>
+</section>
+
+<section id="vCont" hidden style="display:grid;gap:12px">
+  <h1>Inventário</h1>
+  <p class="note">No fim do dia, informe só os pallets que SOBRARAM: leia o QR code ou digite o número do pallet (ex.: 12 ou S0012). O site vai somando os quilos e as caixas. No fim, toque em SALVAR INVENTÁRIO. Os pallets informados ficam como lote velho e os outros saem do estoque.</p>
+  <button class="dark" id="bCam">📷 ABRIR CÂMERA</button>
+  <div class="dois"><input id="cDig" autocomplete="off" autocapitalize="characters" placeholder="Nº do pallet" aria-label="Número do pallet"><button class="big" id="cDigOk" style="font-size:18px">ADICIONAR</button></div>
+  <div class="cam" id="cam"><video id="vid" playsinline muted></video><i></i></div>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <div class="tot" id="tot"></div>
+  <div id="porDia"></div>
+  <details class="card" id="manBox" hidden><summary>+ Pallet sem QR code (antigo ou sem etiqueta)</summary>
+    <div class="grid">
+      <div class="dois" id="mProd"><button data-v="formosa" aria-pressed="true">FORMOSA</button><button data-v="bola" aria-pressed="false">BOLA</button></div>
+      <div class="dois" id="mMat"><button id="mVerde" data-m="verde" aria-pressed="false">VERDE</button><button id="mMad" data-m="maduro" aria-pressed="false">MADURO</button></div>
+      <label>Peso líquido (kg)<input id="mKg" inputmode="decimal" autocomplete="off" placeholder="ex.: 462,5"></label>
+      <label>Caixas<input id="mCx" inputmode="numeric" autocomplete="off" placeholder="ex.: 20"></label>
+      <label>Tipo de caixa<select id="mCt"><option value="normal">Normal</option><option value="baixa">Baixa</option><option value="verdona">Verdona</option></select></label>
+      <label>Dia em que foi pesado (se tiver na etiqueta)<input id="mDia" type="date"></label>
+      <button class="big" id="mAdd">ADICIONAR COMO SOBRA</button>
+    </div>
+  </details>
+  <div id="lista" style="display:grid;gap:6px"></div>
+  <div class="dois"><button id="bLimpar" style="font-size:16px">Começar de novo</button><button class="big" id="bSalvar" style="min-height:64px;font-size:20px">SALVAR INVENTÁRIO</button></div>
+  <h2>Contagens salvas</h2>
+  <div class="hist" id="hist"><p class="note">Carregando…</p></div>
+</section>
+</main>
+<script>
+{
+const SB='https://wdolrryhorrhkjjttqdv.supabase.co',KEY='sb_publishable_VTQI62QROEpWNXeBOtUUWA_vY7n91us';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const semAc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const PNOME={formosa:'Mamão Formosa',bola:'Formosa Bola',miudo:'Formosa Miúdo'},CNOME={baixa:'baixa',normal:'normal',verdona:'verdona'};
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let ses=LS.get('fcSes',null),cnt=LS.get('fcCnt',[]);
+async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('erro '+r.status));return j}
+// ---- leitura das etiquetas (mesmo formato do app da balança) ----
+const dCod=s=>{s=String(s||'');return s.length>=12?s.slice(6,8)+'/'+s.slice(4,6)+(s.slice(8,12)==='0000'?'/'+s.slice(0,4):' '+s.slice(8,10)+':'+s.slice(10,12)):''};
+const numBR=v=>parseFloat(String(v||'').replace(/\./g,'').replace(',','.'))||0;
+const PKEY=n=>{n=semAc(n).toLowerCase();return n.includes('bola')?'bola':n.includes('miudo')?'miudo':'formosa'};
+const codEnt=ts=>'E'+Math.floor((+ts||0)/1000).toString(36).toUpperCase().slice(-5);
+function codDig(t){t=String(t||'').trim().toUpperCase().replace(/\s/g,'');if(/^\d{1,6}$/.test(t))return 'S'+t.padStart(4,'0');if(/^[SXE][0-9A-Z]{1,8}$/.test(t))return t;return ''}
+function lerEtq(t){t=String(t||'').trim();const q=t.indexOf('?');if(q<0)return null;let u;try{u=new URLSearchParams(t.slice(q+1))}catch(e){return null}const k=u.get('k'),d=u.get('d')||'';
+ const ic=u.get('i')||'',cod=k==='e'&&/^\d{6,}$/.test(ic)?codEnt(ic):ic.toUpperCase();
+ if(k==='s')return {k:'t',cod,cli:u.get('c')||'',num:u.get('n')||'',id:cod?'c'+cod:'s'+d+'|'+u.get('c')+'|'+u.get('q'),prod:'select',nome:u.get('p')||'',tam:u.get('t')||'',cx:+u.get('q')||0,d};
+ if(k==='e')return {k,cod,id:cod?'c'+cod:'e'+(d+u.get('kg')),prod:u.get('pr')||'formosa',kg:parseFloat(u.get('kg'))||0,cx:+u.get('x')||0,ct:u.get('ct')||'',mat:u.get('m')||'',d};
+ if(k==='t')return {k,cod,id:cod?'c'+cod:'t'+d+'|'+u.get('t')+'|'+u.get('q'),prod:'select',nome:u.get('p')||'MAMÃO FORMOSA SELECT',tam:u.get('t')||'',cx:+u.get('q')||0,d};
+ if(k==='p'){const x=String(u.get('x')||'').split(' ');return {k:'e',sobra:u.get('e')?0:1,cli:u.get('e')?'':(u.get('c')||''),num:u.get('n')||'',id:'p'+d+'|'+(u.get('n')||u.get('c'))+'|'+u.get('kg'),prod:PKEY(u.get('pr')||''),kg:numBR(u.get('kg')),cx:+x[0]||0,ct:x[1]||'',mat:'',d}}
+ return null}
+function totCnt(l){const t={sobra:0,formosa:0,verde:0,maduro:0,semMat:0,bola:0,miudo:0,select:0,tams:{},pallets:l.length};
+ l.forEach(x=>{if(x.k==='c')return;if(x.k==='t'&&x.cli){t.cli=(t.cli||0)+x.cx;const n='Cliente '+x.cli;t.tams[n]=(t.tams[n]||0)+x.cx;return}if(x.k==='t'){t.select+=x.cx;const n=(x.nome&&!/SELECT/i.test(x.nome)?semAc(x.nome).replace(/MAMAO FORMOSA /i,'')+' ':'')+x.tam;t.tams[n]=(t.tams[n]||0)+x.cx;return}
+  if(x.sobra)t.sobra+=x.kg;if(x.prod==='bola')t.bola+=x.kg;else if(x.prod==='miudo')t.miudo+=x.kg;else{t.formosa+=x.kg;if(x.mat==='maduro')t.maduro+=x.kg;else if(x.mat==='verde'||(!x.sobra&&!x.man))t.verde+=x.kg;else t.semMat+=x.kg}});
+ Object.keys(t).forEach(k=>{if(typeof t[k]==='number')t[k]=Math.round(t[k]*10)/10});return t}
+const tag=m=>m==='verde'?'<span class="tag V">VERDE</span>':m==='maduro'?'<span class="tag M">MADURO</span>':'';
+function linha(x){return x.k==='c'?`<b>Pallet ${esc(x.cod)}</b><small>número digitado</small>`:x.k==='t'&&x.cli?`<b>${esc(x.cod||'')} · ${esc(x.cli)}</b> · ${x.cx} caixas<small>${esc(x.nome||'')}${x.d?' · embalado '+dCod(x.d):''}</small>`:x.k==='t'?`<b>${x.cod?esc(x.cod)+' · ':''}Select ${esc(x.tam)}</b> · ${x.cx} caixas<small>${esc(x.nome||'')}${x.d?' · embalado '+dCod(x.d):''}</small>`
+ :`<b>${x.cod?esc(x.cod)+' · ':''}${esc(PNOME[x.prod]||'Mamão Formosa')}</b> ${x.sobra?'<span class="tag S">SOBRA</span> ':''}${tag(x.mat)} · <b>${fmt(x.kg)} kg</b><small>${x.cx} caixas ${esc(CNOME[x.ct]||x.ct||'')}${x.cli?' · era de '+esc(x.cli)+(x.num?' (pedido '+esc(x.num)+')':''):''}${x.man?' · digitado (sem QR)':''}${x.d?' · pesado '+dCod(x.d):''}</small>`}
+// ---- estoque por dia: quantos pallets/caixas de cada dia e de cada tipo (velho x novo) ----
+function idadeTxt(d8){if(!d8)return '';const y=+d8.slice(0,4),m=+d8.slice(4,6)-1,d=+d8.slice(6,8),h=new Date();h.setHours(0,0,0,0);const n=Math.round((h-new Date(y,m,d))/864e5);return n<=0?'hoje':n===1?'ontem':n+' dias'}
+function tipoDe(x){return x.k==='c'?'Pallet digitado':x.k==='t'&&x.cli?'Cliente '+x.cli:x.k==='t'?'Select '+(x.tam||'')+(x.nome&&!/SELECT/i.test(x.nome)?' ('+semAc(x.nome).replace(/MAMAO FORMOSA /i,'')+')':''):(PNOME[x.prod]||'Formosa')+(x.mat?' '+x.mat:'')+(x.sobra?' (sobra)':'')}
+function porDiaHtml(l){if(!l||!l.length)return '';const g={};
+ l.forEach(x=>{const d8=String(x.d||'').slice(0,8),k=d8||'sem data';const G=g[k]=g[k]||{d8,pal:0,t:{}};G.pal++;const tp=tipoDe(x),T=G.t[tp]=G.t[tp]||{pal:0,cx:0,kg:0};T.pal++;T.cx+=x.cx||0;T.kg+=x.kg||0});
+ const ks=Object.keys(g).sort((a,b)=>a==='sem data'?1:b==='sem data'?-1:a.localeCompare(b));
+ return '<div class="pdia"><b class="pdT">Estoque por dia (do mais velho ao mais novo)</b>'+ks.map((k,i)=>{const G=g[k],dt=G.d8?G.d8.slice(6,8)+'/'+G.d8.slice(4,6):'Sem data';
+  return `<div class="pdL${i===0&&ks.length>1&&G.d8?' velho':''}"><div class="pdD"><b>${dt}</b><small>${G.d8?idadeTxt(G.d8):''}</small></div><div>${Object.keys(G.t).sort().map(tp=>{const T=G.t[tp];return `<div>${esc(tp)}: <b>${T.pal} pallet${T.pal>1?'s':''}</b>${T.cx?' · '+T.cx+' cx':''}${T.kg?' · '+fmt(T.kg)+' kg':''}</div>`}).join('')}</div></div>`}).join('')+'</div>'}
+function totHtml(t){return `<div><span>Formosa (kg)</span><b>${fmt(t.formosa)}</b><small>Verde ${fmt(t.verde)} · Maduro ${fmt(t.maduro)}${t.semMat?' · sem info '+fmt(t.semMat):''}${t.sobra?' · sobras '+fmt(t.sobra):''}</small></div><div><span>Formosa Bola (kg)</span><b>${fmt(t.bola)}</b>${t.miudo?`<small>Miúdo ${fmt(t.miudo)} kg</small>`:''}</div><div><span>Select (caixas)</span><b>${t.select}</b><small>${Object.keys(t.tams).map(k=>esc(k)+': '+t.tams[k]).join(' · ')||'—'}</small></div><div><span>Pallets lidos</span><b>${t.pallets}</b></div>`}
+function render(){$('tot').innerHTML=totHtml(totCnt(cnt));$('porDia').innerHTML=porDiaHtml(cnt);
+ $('lista').innerHTML=cnt.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<div class="lin"><div>${linha(x)}</div><button data-x="${i}">✕ Tirar</button></div>`).join('')}
+const salva=()=>LS.set('fcCnt',cnt);
+let actx=null;function bip(ok){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=ok?1500:400;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(ok?.08:.3))}catch(e){}try{navigator.vibrate&&navigator.vibrate(ok?60:[200,100,200])}catch(e){}}
+function msg(t,ok){const m=$('msg');m.textContent=t;m.className='msg '+(ok?'ok':'ruim')}
+let dup=null;
+function add(r){dup=null;cnt.push({...r,lido:Date.now()});salva();render();bip(true);
+ msg('✓ '+(r.k==='c'?'Pallet '+r.cod:(r.sobra?'SOBRA · ':'')+(r.k==='t'?'Select '+r.tam+' · '+r.cx+' caixas':(PNOME[r.prod]||'Formosa')+(r.mat?' '+r.mat.toUpperCase():'')+' · '+fmt(r.kg)+' kg')),true)}
+function processa(txt){const r=lerEtq(txt);
+ if(!r){msg('Esse QR não é etiqueta de pallet da Folly.',false);bip(false);return}
+ if(cnt.some(x=>x.id===r.id)){if(r.k==='t'){dup=r;msg('Essa etiqueta de Select '+r.tam+' já foi lida.',false);$('msg').insertAdjacentHTML('beforeend',' <button id="dupOk" style="background:var(--acc);color:#fff;font-weight:800;padding:0 12px;min-height:48px;font-size:16px">É OUTRO PALLET, CONTAR</button>');bip(false);return}
+  msg('Esse pallet já está na contagem.',false);bip(false);return}
+ add(r)}
+// número digitado: busca o pallet no banco para somar os quilos e as caixas
+function itemDe(c,p){const d=p.d||'';if(p.tipo==='kg')return {k:'e',cod:c,id:'c'+c,prod:p.prod||'formosa',kg:+p.kg||0,cx:+p.qtd||0,ct:p.ct||'',mat:p.mat||'',d,dig:1};
+ return {k:'t',cod:c,id:'c'+c,cli:p.cli||'',num:p.num||'',prod:'select',nome:p.prod||'',tam:p.tam||'',cx:+p.qtd||0,d,dig:1}}
+async function buscaPals(cods){const l=await rpc('pallets_buscar',{p_pin:ses.pin,p_cods:cods});const m={};(l||[]).forEach(r=>{if(r&&r.cod)m[r.cod]=r.dados||{}});return m}
+async function addDig(){const c=codDig($('cDig').value);$('cDig').value='';if(!c){msg('Digite o número do pallet (ex.: 27 ou S0027).',false);bip(false);return}
+ if(cnt.some(x=>x.cod===c)){msg('O pallet '+c+' já está na contagem.',false);bip(false);return}
+ msg('Buscando '+c+'…',true);let m=null;try{m=await buscaPals([c])}catch(e){}
+ if(cnt.some(x=>x.cod===c))return;
+ if(m&&m[c])add(itemDe(c,m[c]));
+ else add({k:'c',cod:c,id:'c'+c})}
+// pallets digitados sem internet: completa quando der
+async function completa(){const fal=cnt.filter(x=>x.k==='c').map(x=>x.cod);if(!fal.length||!ses)return;try{const m=await buscaPals(fal);let mud=0;cnt=cnt.map(x=>x.k==='c'&&m[x.cod]?(mud++,{...itemDe(x.cod,m[x.cod]),lido:x.lido}):x);if(mud){salva();render()}}catch(e){}}
+$('cDigOk').onclick=()=>{addDig();$('cDig').focus()};$('cDig').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addDig()}});
+$('msg').onclick=e=>{if(e.target.id==='dupOk'&&dup)add({...dup,id:dup.id+'|'+Date.now()})};
+$('lista').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;cnt.splice(+b.dataset.x,1);salva();render();msg('Tirado da contagem.',true)};
+// ---- câmera ao vivo ----
+let st=null,tm=0,det=null,jq=null;
+const loadJsQR=()=>window.jsQR?Promise.resolve(window.jsQR):new Promise(r=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=()=>r(window.jsQR||null);s.onerror=()=>r(null);document.head.appendChild(s)});
+function paraCam(){clearTimeout(tm);if(st){st.getTracks().forEach(t=>t.stop());st=null}$('cam').classList.remove('on');$('bCam').textContent='📷 ABRIR CÂMERA'}
+$('bCam').onclick=async()=>{if(st){paraCam();return}
+ try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false})}catch(e){msg('A câmera não abriu. Toque em Permitir quando o celular perguntar, ou libere a câmera para este site nas configurações do Chrome.',false);return}
+ const v=$('vid');v.srcObject=st;$('cam').classList.add('on');$('bCam').textContent='✕ FECHAR CÂMERA';try{await v.play()}catch(e){}
+ if(!det&&'BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['qr_code']})}catch(e){det=null}}
+ if(!det&&!jq)jq=await loadJsQR();
+ if(!det&&!jq){paraCam();msg('Este celular não consegue ler QR pela câmera.',false);return}
+ msg('Aponte para o QR code do pallet',true);
+ const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});let ult='',ultT=0;
+ const tick=async()=>{if(!st)return;try{let txt='';if(v.videoWidth){if(det){const r=await det.detect(v);if(r&&r[0])txt=r[0].rawValue}else{const s=Math.min(1,800/v.videoWidth);cv.width=v.videoWidth*s|0;cv.height=v.videoHeight*s|0;g.drawImage(v,0,0,cv.width,cv.height);const d=g.getImageData(0,0,cv.width,cv.height),r=jq(d.data,cv.width,cv.height,{inversionAttempts:'dontInvert'});if(r)txt=r.data}}
+  if(txt&&!(txt===ult&&Date.now()-ultT<4000)){ult=txt;ultT=Date.now();processa(txt)}}catch(e){}tm=setTimeout(tick,200)};tick()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)paraCam()});
+// ---- pallet sem QR ----
+let man={prod:'formosa',mat:''};
+const manR=()=>{document.querySelectorAll('#mProd button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===man.prod));document.querySelectorAll('#mMat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===man.mat))};
+$('mProd').onclick=e=>{const b=e.target.closest('[data-v]');if(b){man.prod=b.dataset.v;manR()}};
+$('mMat').onclick=e=>{const b=e.target.closest('[data-m]');if(b){man.mat=man.mat===b.dataset.m?'':b.dataset.m;manR()}};
+$('mAdd').onclick=()=>{const kg=numBR($('mKg').value);if(!(kg>0)){msg('Digite o peso do pallet.',false);return}
+ const di=$('mDia').value;add({k:'e',sobra:1,man:1,id:'m'+Date.now(),prod:man.prod,kg,cx:parseInt($('mCx').value,10)||0,ct:$('mCt').value,mat:man.mat,d:di?di.replace(/-/g,'')+'0000':''});
+ ['mKg','mCx','mDia'].forEach(i=>$(i).value='');man.mat='';manR()};
+// ---- confirmar com dois toques ----
+function dois(b,txt,fn){if(b.dataset.arm){delete b.dataset.arm;clearTimeout(b._t);b.textContent=b.dataset.o;fn();return}b.dataset.o=b.textContent;b.dataset.arm=1;b.textContent=txt;b._t=setTimeout(()=>{delete b.dataset.arm;b.textContent=b.dataset.o},5000)}
+$('bLimpar').onclick=e=>{if(!cnt.length)return;dois(e.currentTarget,'Toque de novo para apagar o que leu',()=>{cnt=[];salva();render();msg('',true)})};
+$('bSalvar').onclick=e=>{if(!cnt.length){msg('Nenhum pallet lido ainda.',false);return}dois(e.currentTarget,'TOQUE DE NOVO PARA SALVAR '+cnt.length+' PALLETS',salvar)};
+async function salvar(){const b=$('bSalvar');b.disabled=true;msg('Salvando…',true);
+ try{await rpc('contagem_salvar',{p_pin:ses.pin,p_quem:ses.nome,p_itens:cnt,p_tot:totCnt(cnt)});cnt=[];salva();render();msg('✓ Contagem salva.',true);hist()}
+ catch(x){msg('Não salvou: '+x.message+'. Os pallets continuam aqui; tente de novo.',false)}b.disabled=false}
+async function hist(){try{const l=await rpc('contagem_listar',{p_pin:ses.pin});
+ let dAnt='';$('hist').innerHTML=l&&l.length?l.map((c,ix)=>{const t=c.tot||totCnt(c.itens||[]),d=new Date(c.criado_em),dd=d.toLocaleDateString('pt-BR'),nd=dd!==dAnt;dAnt=dd;return (nd?`<h3 class="hDia">${dd}${ix===0?' · última contagem':''}</h3>`:'')+`<details${ix===0?' open':''}><summary>${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${t.pallets} pallets · Formosa ${fmt(t.formosa||0)} kg · Bola ${fmt(t.bola||0)} kg · Select ${t.select||0} cx</summary><p class="note">Verde ${fmt(t.verde||0)} kg · Maduro ${fmt(t.maduro||0)} kg${t.semMat?' · sem info '+fmt(t.semMat)+' kg':''}${t.sobra?' · sobras '+fmt(t.sobra)+' kg':''}${Object.keys(t.tams||{}).map(k=>' · '+esc(k)+': '+t.tams[k]+' cx').join('')}${c.quem?' · contou: '+esc(c.quem):''}</p>${porDiaHtml(c.itens||[])}<ul>${(c.itens||[]).map(x=>'<li>'+linha(x).replace('<small>',' — ').replace('</small>','')+'</li>').join('')}</ul></details>`}).join(''):'<p class="note">Nenhuma contagem salva ainda.</p>'}
+ catch(x){$('hist').innerHTML='<p class="note">Não consegui carregar as contagens ('+esc(x.message)+').</p>'}}
+// ---- entrar ----
+function abre(){const ok=!!ses;$('vLogin').hidden=ok;$('vCont').hidden=!ok;$('sair').hidden=!ok;$('quemTop').textContent=ok?ses.nome:'';if(ok){render();hist();completa()}}
+$('lEntrar').onclick=async()=>{const nome=$('lNome').value.trim(),pin=$('lPin').value.trim();if(!nome||!pin){$('lMsg').textContent='Preencha o nome e a senha.';return}
+ $('lMsg').textContent='';try{const ok=await rpc('contagem_login',{p_nome:nome,p_pin:pin});if(!ok){$('lMsg').textContent='Nome ou senha errados.';return}ses={nome,pin};LS.set('fcSes',ses);abre()}catch(x){$('lMsg').textContent='Sem conexão. Tente de novo.'}};
+$('lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('lEntrar').click()});
+$('sair').onclick=()=>{paraCam();ses=null;LS.set('fcSes',null);abre()};
+abre();
+}
+</script>
+</body>
+</html>
+
