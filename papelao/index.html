@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estoque de caixas · Frutas Folly</title><meta name="robots" content="noindex"><meta name="theme-color" content="#123a27">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:#f3f4ef;color:#15180f;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#123a27;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
+header a{color:#fff;text-decoration:none;font-size:22px;padding:4px 8px}header b{font-size:19px}header span{margin-left:auto;font-size:14px;opacity:.85}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:14px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);min-width:0}
+h2{margin:0 0 4px;font-size:20px}h3{font-size:16px;margin:18px 0 6px}p{margin:0 0 10px;color:#5b5f66;font-size:14px}
+.tot{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tot div{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tot div:first-child{background:#e2ecdc}.tot span{display:block;font-size:13px;color:#4c5a4f}.tot strong{font-size:27px}
+.topo{display:flex;gap:10px;justify-content:space-between;align-items:start}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:10px 8px;border-bottom:1px solid #e6e8e1;text-align:left;font-size:15px}
+thead th{font-size:12px;color:#4c5a4f}.n{text-align:right}td.n:last-child{font-weight:700}
+.rol{overflow-x:auto}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}label small{font-weight:400;color:#5b5f66}
+input,select{font:inherit;font-size:17px;min-height:48px;border-radius:12px;border:1px solid #c9ccc4;background:#fff;padding:0 12px;width:100%;color:inherit}
+.topo select{width:auto;font-size:15px;min-height:42px}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+button,.bt{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:46px;padding:0 16px;cursor:pointer;background:#e4ebe0;color:#123a27}
+.big{background:#c93f00;color:#fff;font-size:18px;min-height:54px;width:100%;margin-top:12px}button:disabled{opacity:.55}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.msg{min-height:20px;margin:10px 0 0;font-weight:700;font-size:15px}.erro{color:#c01818}.ok{color:#187a2d}
+.mv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid #e6e8e1}.mv strong{font-size:18px;text-align:right}
+.mv small{color:#5b5f66;font-size:13px}.mv button{min-height:36px;padding:0 10px;font-size:13px;background:none;color:#c01818;justify-self:end}
+.bateu{color:#187a2d;font-weight:700}.dif{color:#c01818;font-weight:700}
+[hidden]{display:none!important}:focus-visible{outline:3px solid #ff8a4d;outline-offset:2px}
+@media(min-width:760px){.tot{grid-template-columns:repeat(4,1fr)}.duas{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
+@media(max-width:759px){.duas{display:grid;gap:14px}}
+</style></head><body>
+<header><a href="/interno.html" aria-label="Voltar ao acesso interno">←</a><b>Estoque de caixas</b><span id="quem"></span></header>
+<main id="fora" hidden><section class="card"><h2 id="foraT"></h2><p id="foraP"></p><a class="bt" style="display:inline-flex;align-items:center;text-decoration:none" href="/interno.html">Ir para o Acesso interno</a> <button id="denovo">Tentar de novo</button></section></main>
+<main id="app" hidden>
+<section class="tot" aria-label="Totais"><div><span>Caixas em estoque</span><strong id="tT"></strong></div><div><span>Montadas</span><strong id="tM"></strong></div><div><span>Desmontadas</span><strong id="tD"></strong></div><div><span>Total convertido</span><strong id="tC"></strong></div></section>
+<div class="duas">
+<section class="card"><div class="topo"><div><h2>Saldo por local</h2><p>Quantidades em caixas</p></div><select id="filtro" aria-label="Filtrar por modelo"><option value="">Folly e Parda</option><option>Folly</option><option>Parda</option></select></div>
+<table><thead><tr><th>Local</th><th class="n">Montadas</th><th class="n">Desmont.</th><th class="n">Total</th></tr></thead><tbody id="saldo"></tbody></table>
+<div class="acts"><button data-ir="transferencia">Transferir para caminhão</button><button data-ir="conversao">Registrar conversão</button><button data-ir="conf">Conferir estoque</button></div></section>
+<section class="card" id="lancamento"><h2>Registrar movimentação</h2><form id="f"><div class="g">
+<label>Operação<select id="op"><option value="entrada">Entrada</option><option value="transferencia">Transferência</option><option value="conversao">Conversão</option><option value="quebra">Quebra</option><option value="montagem">Montagem</option><option value="contagem">Contagem para lançar saldo</option></select></label>
+<label>Modelo<select id="modelo"><option>Folly</option><option>Parda</option></select></label>
+<label><span id="lLocal">Local</span><select id="local"></select></label>
+<label id="bDest">Destino<select id="dest"></select></label>
+<label id="bEst"><span id="lEst">Estado</span><select id="est"><option value="montada">Montada</option><option value="desmontada">Desmontada</option></select></label>
+<label><span id="lQtd">Quantidade</span><input id="qtd" type="number" inputmode="numeric" min="0" step="1"></label>
+<label id="bUs">Caixas usadas (entram montadas)<input id="usadas" type="number" inputmode="numeric" min="0" step="1"></label>
+<label id="bNf">Nota fiscal (opcional)<input id="nf" maxlength="40"></label>
+<label>Observação (opcional)<input id="obs" maxlength="200"></label></div>
+<p id="dica" style="margin-top:12px"></p><button class="big" id="salvar">SALVAR LANÇAMENTO</button><div class="msg" id="msg" role="status"></div></form></section></div>
+<section class="card" id="conferencia"><h2>Conferência de estoque</h2><p>Compara o saldo do sistema com o que você contou. Não altera o estoque.</p><form id="fc"><div class="g">
+<label>Local<select id="cLocal"></select></label><label>Modelo<select id="cMod"><option>Folly</option><option>Parda</option></select></label>
+<label>Montadas contadas<input id="cM" type="number" inputmode="numeric" min="0"><small id="sM"></small></label><label>Desmontadas contadas<input id="cD" type="number" inputmode="numeric" min="0"><small id="sD"></small></label></div>
+<div class="acts"><button>Salvar conferência</button></div><div class="msg" id="msgC" role="status"></div></form>
+<h3>Últimas conferências</h3><div id="confs"></div></section>
+<section class="card" id="relatorios"><h2>Relatórios</h2><p>Escolha um período ou deixe as datas em branco para todo o histórico.</p><div class="g"><label>Data inicial<input type="date" id="d1"></label><label>Data final<input type="date" id="d2"></label></div>
+<div class="acts"><button id="pdfD">PDF detalhado</button><button id="pdfR">PDF resumido</button><button id="csv">Baixar CSV</button></div><div class="msg erro" id="msgR" role="status"></div></section>
+<section class="card" id="historico"><h2>Histórico</h2><p>Use Apagar para corrigir um lançamento feito por engano.</p><div id="hist"></div><div class="acts"><button id="mais">Mostrar mais</button></div></section>
+</main>
+<script>
+{
+const SB='https://wdolrryhorrhkjjttqdv.supabase.co',KEY='sb_publishable_VTQI62QROEpWNXeBOtUUWA_vY7n91us';
+const $=i=>document.getElementById(i),LOC=['Barracão','Roça','Scania','Atego','Toco'];
+const OPS={entrada:'Entrada',entrada_usadas:'Entrada de usadas',transferencia:'Transferência',conversao:'Conversão',quebra:'Quebra',montagem:'Montagem',contagem:'Contagem'};
+const N=x=>Number(x).toLocaleString('pt-BR'),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TZ={timeZone:'America/Sao_Paulo'},DH=t=>new Date(t).toLocaleString('pt-BR',{...TZ,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),DIA=t=>new Date(t).toLocaleDateString('en-CA',TZ);
+let ses=null;try{ses=JSON.parse(localStorage.getItem('fcSes'))}catch(e){}
+let D={saldo:[],mov:[],conf:[]},lim=20,ocup=false,refs=null;
+async function rpc(fn,a){let r;try{r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:ses.nome+'\n'+ses.pin,...a})})}catch(e){throw new Error('Sem conexão. Tente de novo.')}
+ const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'Erro '+r.status);return j}
+const sal=(l,m,e)=>D.saldo.filter(s=>(!l||s.local===l)&&(!m||s.modelo===m)&&(!e||s.estado===e)).reduce((a,s)=>a+s.saldo,0);
+const movi=m=>{const u=m.estado+'s';return m.op==='transferencia'?`${m.origem} → ${m.destino} · ${u}`:m.op==='montagem'?`${m.origem} · desmontadas → montadas`:m.op==='contagem'?`${m.origem} · ${u} (ajuste ${m.delta>0?'+':''}${N(m.delta)})`:`${m.origem||m.destino} · ${u}`};
+function pinta(){const f=$('filtro').value;$('tT').textContent=N(sal());$('tM').textContent=N(sal(0,0,'montada'));$('tD').textContent=N(sal(0,0,'desmontada'));$('tC').textContent=N(D.mov.filter(m=>m.op==='conversao').reduce((a,m)=>a+m.qtd,0));
+ $('saldo').innerHTML=LOC.map(l=>`<tr><th scope="row">${l}</th><td class="n">${N(sal(l,f,'montada'))}</td><td class="n">${N(sal(l,f,'desmontada'))}</td><td class="n">${N(sal(l,f))}</td></tr>`).join('');
+ $('hist').innerHTML=D.mov.slice(0,lim).map(m=>`<div class="mv"><b>${OPS[m.op]} · ${m.modelo}</b><strong>${N(m.qtd)}</strong><span>${E(movi(m))}</span><button data-del="${m.id}" aria-label="Apagar ${OPS[m.op]} de ${DH(m.em)}">Apagar</button><small>${DH(m.em)} · ${E(m.quem)}${m.nf?' · NF '+E(m.nf):''}${m.obs?' · '+E(m.obs):''}</small></div>`).join('')||'<p>Nenhum lançamento ainda.</p>';
+ $('mais').hidden=D.mov.length<=lim;
+ const c=(a,b,t)=>a==null?'':`<br>${t}: ${a===b?'<span class="bateu">Bateu</span>':`<span class="dif">${a>b?'Sobra':'Falta'} ${N(Math.abs(a-b))}</span>`} (${N(a)} contadas / ${N(b)} no sistema)`;
+ $('confs').innerHTML=D.conf.slice(0,10).map(x=>`<div class="mv" style="display:block"><b>${x.local} · ${x.modelo}</b> <small>${DH(x.em)} · ${E(x.quem)}</small>${c(x.mont,x.mont_sis,'Montadas')}${c(x.desm,x.desm_sis,'Desmontadas')}</div>`).join('')||'<p>Nenhuma conferência ainda.</p>';
+ campos();confS()}
+const DIC={entrada:'Informe caixas novas, usadas ou as duas.',transferencia:'Move as caixas e mantém o total em estoque.',conversao:'Dá baixa nas caixas que foram usadas para embalar.',quebra:'Dá baixa nas caixas perdidas.',montagem:'Passa caixas de desmontadas para montadas.',contagem:'O saldo do local passa a ser o número que você contou.'};
+function campos(){const o=$('op').value,e=o==='entrada',t=o==='transferencia';$('bDest').hidden=!t;$('bEst').hidden=o==='montagem';$('bUs').hidden=$('bNf').hidden=!e;
+ $('lLocal').textContent=t?'Origem':'Local';$('lEst').textContent=e?'Estado das caixas novas':'Estado da caixa';$('lQtd').textContent=e?'Caixas novas':o==='contagem'?'Quantidade contada':'Quantidade';
+ const d=$('dest').value;$('dest').innerHTML='<option value="">Selecione</option>'+LOC.filter(l=>l!==$('local').value).map(l=>`<option>${l}</option>`).join('');$('dest').value=LOC.includes(d)&&d!==$('local').value?d:'';
+ $('dica').textContent=DIC[o]+(e?'':` Saldo atual: ${N(sal($('local').value,$('modelo').value,o==='montagem'?'desmontada':$('est').value))} caixas.`)}
+function confS(){for(const[i,e]of[['sM','montada'],['sD','desmontada']])$(i).textContent='Saldo no sistema: '+N(sal($('cLocal').value,$('cMod').value,e))}
+const diz=(i,t,ok)=>{$(i).textContent=t;$(i).className='msg '+(ok?'ok':'erro')};
+const int=i=>{const v=$(i).value.trim();if(v==='')return null;const n=Number(v);if(!Number.isInteger(n)||n<0)throw new Error('Use só números inteiros.');return n};
+async function carrega(){D=await rpc('papel_ler',{});pinta()}
+async function trava(m,fn){if(ocup)return;ocup=true;$('salvar').disabled=true;diz(m,'Salvando…',1);try{diz(m,await fn(),1)}catch(e){diz(m,e.message,0)}ocup=false;$('salvar').disabled=false}
+const recar=async t=>{try{await carrega();return t}catch(e){return t+' (a tela não atualizou, recarregue)'}};
+// o ref só muda depois de salvar ou de mexer no formulário: tentar de novo após queda de internet não duplica
+const uid=()=>crypto.randomUUID();
+$('f').oninput=e=>{refs=null;if(e.target.tagName==='SELECT')campos()};
+$('f').onsubmit=e=>{e.preventDefault();trava('msg',async()=>{const o=$('op').value,q=int('qtd'),L=$('local').value,en=o==='entrada',u=en?int('usadas'):null;
+ const b={p_modelo:$('modelo').value,p_origem:en?null:L,p_destino:en?L:o==='transferencia'?$('dest').value||null:null,p_estado:$('est').value,p_nf:en?$('nf').value:null,p_obs:$('obs').value};
+ if(en?!(q||u):(q==null||(q===0&&o!=='contagem')))throw new Error('Informe a quantidade.');if(o==='transferencia'&&!b.p_destino)throw new Error('Escolha o destino.');
+ refs=refs||[uid(),uid()];
+ if(!en||q)await rpc('papel_lancar',{...b,p_ref:refs[0],p_op:o,p_qtd:q});if(u)await rpc('papel_lancar',{...b,p_ref:refs[1],p_op:'entrada_usadas',p_qtd:u});
+ refs=null;for(const i of['qtd','usadas','nf','obs'])$(i).value='';return recar('Lançamento salvo.')})};
+$('fc').onsubmit=e=>{e.preventDefault();trava('msgC',async()=>{const m=int('cM'),d=int('cD');if(m==null&&d==null)throw new Error('Informe a quantidade contada.');
+ await rpc('papel_conferir',{p_local:$('cLocal').value,p_modelo:$('cMod').value,p_mont:m,p_desm:d});$('cM').value=$('cD').value='';return recar('Conferência salva.')})};
+$('fc').onchange=confS;$('filtro').onchange=pinta;$('mais').onclick=()=>{lim+=40;pinta()};
+$('hist').onclick=async e=>{const id=e.target.dataset.del;if(!id||ocup)return;const m=D.mov.find(x=>x.id==id);if(!confirm(`Apagar ${OPS[m.op]} de ${N(m.qtd)} caixas (${DH(m.em)})? O saldo volta como era antes dela.`))return;
+ ocup=true;try{await rpc('papel_apagar',{p_id:m.id});await carrega()}catch(x){alert(x.message)}ocup=false};
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{const v=b.dataset.ir;if(v==='conf'){$('conferencia').scrollIntoView();return}$('op').value=v;$('est').value='montada';refs=null;campos();$('lancamento').scrollIntoView()});
+const per=()=>{const a=$('d1').value,b=$('d2').value;if(a&&b&&a>b)throw new Error('A data inicial é maior que a final.');return D.mov.filter(m=>(!a||DIA(m.em)>=a)&&(!b||DIA(m.em)<=b))};
+const br=d=>d.split('-').reverse().join('/'),titP=()=>{const a=$('d1').value,b=$('d2').value;return a||b?`Período: ${a?br(a):'início'} a ${b?br(b):'hoje'}`:'Todo o histórico'};
+const lin=m=>[DH(m.em),OPS[m.op],m.modelo,movi(m),N(m.qtd),m.nf||'',m.obs||'',m.quem];
+function baixa(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+const js=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('Não consegui carregar o gerador de PDF.'));document.head.append(e)});
+async function pdf(det){$('msgR').textContent='';try{const R=per();if(!window.jspdf){await js('jspdf.js')}if(!window.jspdf.jsPDF.API.autoTable)await js('autotable.js');
+ const d=new jspdf.jsPDF({orientation:det?'landscape':'portrait'}),T=(h,b,y,n)=>{d.autoTable({head:[h],body:b,startY:y,styles:{fontSize:9},headStyles:{fillColor:[18,58,39]},columnStyles:Object.fromEntries(n.map(i=>[i,{halign:'right'}])),didParseCell:c=>{if(c.section==='head'&&n.includes(c.column.index))c.cell.styles.halign='right'}});return d.lastAutoTable.finalY+10};
+ d.setFontSize(16);d.text('Frutas Folly - Estoque de caixas',14,16);d.setFontSize(10);d.text(titP()+'   |   Emitido em '+DH(Date.now()),14,23);
+ let y=28;if(det)T(['Data e hora','Operação','Modelo','Movimento','Caixas','NF','Observação','Quem'],R.map(m=>lin(m).map(x=>x.replace('→','->'))),y,[4]);
+ else{y=T(['Operação no período','Lançamentos','Caixas'],Object.keys(OPS).map(o=>{const r=R.filter(m=>m.op===o);return[OPS[o],N(r.length),N(r.reduce((a,m)=>a+m.qtd,0))]}),y,[1,2]);
+  T(['Saldo atual por local','Montadas','Desmontadas','Total'],LOC.concat('Total').map(l=>{const k=l==='Total'?0:l;return[l,N(sal(k,0,'montada')),N(sal(k,0,'desmontada')),N(sal(k))]}),y,[1,2,3])}
+ baixa(d.output('blob'),`caixas-${det?'detalhado':'resumido'}-${DIA(Date.now())}.pdf`)}catch(e){$('msgR').textContent=e.message}}
+$('pdfD').onclick=()=>pdf(1);$('pdfR').onclick=()=>pdf(0);
+$('csv').onclick=()=>{$('msgR').textContent='';try{const q=x=>'"'+(/^[=+\-@]/.test(x)?"'":'')+String(x).replace(/"/g,'""')+'"';
+ baixa(new Blob(['\ufeff'+[['Data e hora','Operação','Modelo','Movimento','Caixas','Nota fiscal','Observação','Quem'],...per().map(m=>{const l=lin(m);l[4]=String(m.qtd);return l})].map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}),'caixas-'+DIA(Date.now())+'.csv')}catch(e){$('msgR').textContent=e.message}};
+$('local').innerHTML=$('cLocal').innerHTML=LOC.map(l=>`<option>${l}</option>`).join('');$('est').value='desmontada';
+async function abre(){const fora=(t,p)=>{$('foraT').textContent=t;$('foraP').textContent=p;$('fora').hidden=false;$('app').hidden=true};
+ if(!ses||!ses.pin)return fora('Entre primeiro','Faça o login no Acesso interno para abrir o estoque de caixas.');$('quem').textContent=ses.nome;
+ try{await carrega();$('fora').hidden=true;$('app').hidden=false}catch(e){fora(/permiss/.test(e.message)?'Sem acesso':'Não abriu',/permiss/.test(e.message)?'Seu usuário não tem o estoque de caixas liberado, ou a senha mudou.':e.message)}}
+$('denovo').onclick=abre;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ocup&&!$('app').hidden)carrega().catch(()=>{})});abre();
+}
+</script></body></html>
