@@ -471,7 +471,9 @@ main{max-width:900px;margin:0 auto;padding:12px 14px 40px}
   <h2 class="info">Saída por cliente</h2>
   <table><thead><tr><th>Cliente</th><th>Cargas</th><th>Caixas</th><th>Kg</th></tr></thead><tbody id="rSai"></tbody></table>
   <h2 class="info">Entrada por fornecedor</h2>
-  <table><thead><tr><th>Fornecedor</th><th>Cargas</th><th>Caixas</th><th>Kg</th></tr></thead><tbody id="rEnt"></tbody></table>
+  <table><thead><tr><th>Fornecedor</th><th>Pesagens</th><th>Caixas</th><th>Kg</th></tr></thead><tbody id="rEnt"></tbody></table>
+  <h2 class="info">Cargas finalizadas</h2>
+  <table><thead><tr><th>Carga</th><th>O que veio</th><th>Kg</th></tr></thead><tbody id="rCar"></tbody></table>
   <h2 class="info">Todas as pesagens, por horário</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Hora</th><th>Tipo</th><th>Cliente / fornecedor</th><th>Pesou em</th><th>Caixas</th><th>Kg</th><th>Quem pesou</th><th></th></tr></thead><tbody id="rDet"></tbody></table></div>
   <button id="copiar" class="voltar">Copiar relatório para colar no Excel</button>
@@ -588,8 +590,8 @@ body.alarme #pend{animation:pisca2 1s steps(2) infinite}
     <label id="eRefL" hidden>Fornecedor<select id="eRef"></select></label>
     <label>Peso da fruta (kg)<input id="eKg" inputmode="decimal" autocomplete="off"></label>
     <label>Quantidade de caixas<input id="eCx" type="number" inputmode="numeric" min="0"></label>
-    <label>Produto<select id="eProd"><option value="formosa">Mamão Formosa</option><option value="bola">Formosa Bola</option><option value="miudo">Formosa Miúdo</option></select></label>
-    <label>Tipo de caixa<select id="eTp"><option value="baixa">Baixa</option><option value="normal">Normal</option><option value="verdona">Verdona</option></select></label>
+    <label>Produto<select id="eProd"><option value="formosa">Mamão Formosa</option><option value="bola">Formosa Bola</option><option value="miudo">Formosa Miúdo</option><option value="select">Formosa Select</option></select></label>
+    <label>Tipo de caixa<select id="eTp"><option value="baixa">Baixa</option><option value="normal">Normal</option><option value="verdona">Verdona</option><option value="papelao">Papelão</option></select></label>
     <p class="note" id="eErr" role="alert" style="color:var(--red);font-weight:700"></p>
     <button type="submit" class="ok">SALVAR ALTERAÇÃO</button>
     <button type="button" class="voltar" data-fechar="1">Cancelar</button>
@@ -602,6 +604,44 @@ body.alarme #pend{animation:pisca2 1s steps(2) infinite}
     <p class="note">Ela sai dos totais e da lista. Fica guardada só como registro de exclusão.</p>
     <button type="button" id="exOk" class="ok" style="background:var(--red)">SIM, EXCLUIR</button>
     <button type="button" class="voltar" data-fechar="1">Não, voltar</button>
+  </form>
+</div>
+<style>
+.cgCard{display:grid;gap:6px}
+.cgL{display:flex;justify-content:space-between;gap:10px;color:var(--ink)!important;font-size:16px}
+.cgB{display:flex;gap:8px;flex-wrap:wrap}
+.cgB button{background:var(--card);font-weight:800;font-size:17px;padding:0 14px;flex:1 1 180px;min-height:56px}
+.cgB .fin{background:var(--grn);color:#fff}
+.cgT{margin-top:14px;font-weight:700}
+.cgF{background:light-dark(#e3f6ea,#123322);border-radius:16px;padding:14px 16px;display:grid;gap:6px}
+.cgH,.cgP{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cgH{font-size:20px}.cgP small{color:var(--mute);font-size:15px}
+.cgP button{background:var(--card);font-weight:700;padding:0 16px;min-height:44px}
+#selD input{font-size:28px;font-weight:800;min-height:60px}
+.selTot{background:var(--bg);border-radius:14px;padding:12px;text-align:center;font-size:34px;font-weight:800;margin:0}
+#selLst{display:grid;gap:6px}#selLst div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px}
+#selLst button{background:var(--bg);color:var(--red);font-weight:700;padding:0 12px;min-height:44px}
+#finLst{display:grid;gap:8px}
+</style>
+<div id="selD" class="dlg2" role="dialog" aria-modal="true" aria-labelledby="selT">
+  <form id="selF">
+    <h2 id="selT">Select</h2>
+    <label>Quantas caixas de papelão?<input id="selCx" inputmode="numeric" autocomplete="off" placeholder="ex.: 100"></label>
+    <label>Kg de cada caixa<input id="selKg" inputmode="decimal" autocomplete="off"></label>
+    <p class="selTot" id="selTot" role="status"></p>
+    <button type="submit" class="ok">COLOCAR NA CARGA</button>
+    <div id="selLst"></div>
+    <button type="button" class="voltar" data-fechar="1">Voltar</button>
+  </form>
+</div>
+<div id="finD" class="dlg2" role="dialog" aria-modal="true" aria-labelledby="finT">
+  <form onsubmit="return false">
+    <h2 id="finT">Finalizar carga?</h2>
+    <div id="finLst"></div>
+    <p class="selTot" id="finTot"></p>
+    <p class="note" id="finN"></p>
+    <button type="button" class="ok" id="finOk" style="background:var(--grn)">SIM, FINALIZAR</button>
+    <button type="button" class="voltar" data-fechar="1">Ainda não</button>
   </form>
 </div>
 <div id="fd" class="dlg" role="dialog" aria-modal="true" aria-labelledby="fdT">
@@ -777,8 +817,8 @@ function aplicaPes(sn){const dias={};
   const l=[...m.values()].sort((a,b)=>a.ts-b.ts);if(k===HOJE)pes=l;try{localStorage.setItem(k,JSON.stringify(l))}catch(e){}sincDia(k,l)});
  if(tela!==4)render()}
 let fEdit=null;
-const VNOME={ele:'Paleteira elétrica + pallet',man:'Paleteira manual + pallet',car:'Carrinho de mão',liv:'Livre'};
-const CNOME={baixa:'baixa',normal:'normal',verdona:'verdona'};
+const VNOME={ele:'Paleteira elétrica + pallet',man:'Paleteira manual + pallet',car:'Carrinho de mão',liv:'Livre',sel:'Manual (caixas × kg)'};
+const CNOME={baixa:'baixa',normal:'normal',verdona:'verdona',papelao:'papelão'};
 let mat='',modo='sai',tela=1,sel=null,veic='man',cxTipo='normal',cx=10,bruto=0,pes=[],estavel=true,balOn=false;
 const chave=d=>'pes-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -793,12 +833,18 @@ function sobClientes(){const m=new Map();m.set('s:',{id:'s:',nome:'Sem cliente',
  return [...m.values()]}
 const item=()=>(modo==='sai'?pedidos:modo==='sob'?sobClientes():forn).find(x=>x.id===sel);
 const ativos=()=>pes.filter(p=>!p.exc);
-const PNOME={formosa:'Mamão Formosa',bola:'Formosa Bola',miudo:'Formosa Miúdo'};let prodSel='formosa';
+const PNOME={formosa:'Mamão Formosa',bola:'Formosa Bola',miudo:'Formosa Miúdo',select:'Formosa Select'};let prodSel='formosa';
 const ehFormosa=p=>!p.prod||p.prod==='formosa';
 // O pedido do iCeasa é de Formosa: bola e miúdo têm preço próprio e não entram na conta do pedido
 const feito=id=>ativos().filter(p=>p.ref===id&&ehFormosa(p)).reduce((a,p)=>a+p.liq,0);
 const alvoDe=(it,k)=>!it?0:k==='bola'?(+it.alvoB||0):k==='miudo'?(+it.alvoM||0):it.alvo;
 const feitoP=(id,k)=>ativos().filter(p=>p.ref===id&&(p.prod||'formosa')===k).reduce((a,p)=>a+p.liq,0);
+// CARGA da entrada: tudo que o fornecedor tem sem "carga" é a carga aberta. Finalizar carimba carga/cargaN em cada peso.
+const abertas=id=>ativos().filter(p=>p.ref===id&&!p.carga);
+const kgDe=ps=>ps.reduce((a,x)=>a+x.liq,0);
+function linhasCarga(ps){return ['formosa','bola','miudo','select'].map(k=>{const l=ps.filter(x=>(x.prod||'formosa')===k);if(!l.length)return null;const cxs=l.reduce((a,x)=>a+(+x.cx||0),0);
+ return {t:k==='select'?'Select (papelão)':PNOME[k]+' (plástica)',d:(k==='select'?'':l.length+(l.length>1?' pesagens · ':' pesagem · '))+cxs+' cx',kg:kgDe(l)}}).filter(Boolean)}
+function cargasDe(lst){const m=new Map();lst.forEach(p=>{if(!p.carga)return;const k=p.ref+'|'+p.carga;if(!m.has(k))m.set(k,{id:p.carga,ref:p.ref,n:p.cargaN,hora:p.cargaH||'',data:p.data||'',ps:[]});m.get(k).ps.push(p)});return [...m.values()].sort((a,b)=>a.id-b.id)}
 const outrosTxt=id=>['bola','miudo'].map(k=>{const kg=ativos().filter(p=>p.ref===id&&p.prod===k).reduce((a,p)=>a+p.liq,0);return kg?PNOME[k]+': '+fmt(kg)+' kg':''}).filter(Boolean).join(' · ');
 const taraV=()=>veic==='ele'?cfg.ele+cfg.plt:veic==='man'?cfg.man+cfg.plt:veic==='car'?cfg.car:0;
 const tara=()=>bruto>0?taraV()+cx*cfg[cxTipo]:0;
@@ -823,9 +869,9 @@ function render(){
   const arr=(modo==='sai'?[...pedidos].sort((a,b)=>est(a)-est(b)):forn).filter(bate);
   $('lista').innerHTML=arr.map(p=>{
    const f=feito(p.id);
-   if(modo==='ent')return `<div class="fl"><button class="ped" data-id="${p.id}"><strong>${esc(p.nome)}</strong><em><span class="pl">Mamão Formosa</span>${fmt(f)} kg</em>${outrosTxt(p.id)?`<small class="outros">${esc(outrosTxt(p.id))}</small>`:''}${p.cid||p.tel?`<small>${esc([p.cid,p.tel].filter(Boolean).join(' · '))}</small>`:''}</button><button class="edit" data-ed="${p.id}" aria-label="Editar ${esc(p.nome)}">✎</button></div>`;
+   if(modo==='ent'){const ab=abertas(p.id);return `<div class="cgCard"><div class="fl"><button class="ped" data-id="${p.id}"><strong>${esc(p.nome)}</strong><em><span class="pl">${ab.length?'Carga aberta':'Sem carga aberta'}</span>${fmt(kgDe(ab))} kg</em>${linhasCarga(ab).map(l=>`<small class="cgL"><span>${esc(l.t)} · ${l.d}</span><b>${fmt(l.kg)} kg</b></small>`).join('')}${p.cid||p.tel?`<small>${esc([p.cid,p.tel].filter(Boolean).join(' · '))}</small>`:''}</button><button class="edit" data-ed="${p.id}" aria-label="Editar ${esc(p.nome)}">✎</button></div><div class="cgB"><button data-sel="${p.id}">+ SELECT (papelão)</button>${ab.length?`<button class="fin" data-fin="${p.id}">✓ FINALIZAR CARGA</button>`:''}</div></div>`}
    const ok=f>=p.alvo-cfg.tol,parc=!ok&&f>0,pc=Math.min(100,f/p.alvo*100),sb=pendentes().filter(x=>x.ref===p.id).reduce((a,x)=>a+x.sobra,0),lz=ativos().filter(x=>x.ref===p.id&&x.sobra>0&&x.lancado),sl=lz.reduce((a,x)=>a+x.sobra,0),quem=[...new Set(lz.map(x=>x.lancadoPor).filter(Boolean))].join(' e ');
-   return (ativos().some(x=>x.ref===p.id)?'<div class="fl">':'')+`<button class="ped${sb?' sobra':ok?' ok':parc?' falta':''}" data-id="${p.id}"><strong>${esc(p.nome)}</strong><em><span class="pl">Mamão Formosa</span>${sl?fmt(p.alvo+sl):p.alvo} kg</em><small>${sb?'⚠ LANÇAR +'+fmt(sb)+' kg':sl?'Pedido '+p.alvo+' + excesso '+fmt(sl)+' kg · lançado por '+esc(quem||'?')+(ok?' · Completo ✓':''):ok?'Completo ✓':parc?'FALTAM '+fmt(p.alvo-f)+' kg':'Não pesado'}</small>${['bola','miudo'].map(k=>{const a=alvoDe(p,k),f2=feitoP(p.id,k);return a||f2?`<small class="outros">${esc(PNOME[k])}: ${fmt(f2)} de ${fmt(a)} kg${a&&f2>=a-cfg.tol?' ✓':''}</small>`:''}).join('')}<span class="bar"><i style="width:${pc}%"></i></span></button>`+(ativos().some(x=>x.ref===p.id)?`<button class="exP" data-exp="${esc(p.id)}" aria-label="Excluir peso de ${esc(p.nome)}">🗑</button></div>`:'')}).join('')+(q&&!arr.length?'<p class="info" style="padding:8px 2px">Ninguém encontrado com "'+esc($('busca').value.trim())+'".</p>':'')+(modo==='ent'?'<button class="novo" id="novoF">+ CADASTRAR FORNECEDOR</button>':'');
+   return (ativos().some(x=>x.ref===p.id)?'<div class="fl">':'')+`<button class="ped${sb?' sobra':ok?' ok':parc?' falta':''}" data-id="${p.id}"><strong>${esc(p.nome)}</strong><em><span class="pl">Mamão Formosa</span>${sl?fmt(p.alvo+sl):p.alvo} kg</em><small>${sb?'⚠ LANÇAR +'+fmt(sb)+' kg':sl?'Pedido '+p.alvo+' + excesso '+fmt(sl)+' kg · lançado por '+esc(quem||'?')+(ok?' · Completo ✓':''):ok?'Completo ✓':parc?'FALTAM '+fmt(p.alvo-f)+' kg':'Não pesado'}</small>${['bola','miudo'].map(k=>{const a=alvoDe(p,k),f2=feitoP(p.id,k);return a||f2?`<small class="outros">${esc(PNOME[k])}: ${fmt(f2)} de ${fmt(a)} kg${a&&f2>=a-cfg.tol?' ✓':''}</small>`:''}).join('')}<span class="bar"><i style="width:${pc}%"></i></span></button>`+(ativos().some(x=>x.ref===p.id)?`<button class="exP" data-exp="${esc(p.id)}" aria-label="Excluir peso de ${esc(p.nome)}">🗑</button></div>`:'')}).join('')+(q&&!arr.length?'<p class="info" style="padding:8px 2px">Ninguém encontrado com "'+esc($('busca').value.trim())+'".</p>':'')+(modo==='ent'?'<button class="novo" id="novoF">+ CADASTRAR FORNECEDOR</button>'+cargasHtml():'');
  }
  if(tela===2){const it2=item();$('t2c').textContent=it2?it2.nome:'';let vis=0;
   document.querySelectorAll('#prods button').forEach(b=>{const k=b.dataset.pr,ok=modo==='ent'||modo==='sob'||k==='formosa'||alvoDe(it2,k)>0;b.hidden=!ok;if(ok)vis++;if(!ok&&prodSel===k)prodSel='formosa';b.setAttribute('aria-pressed',k===prodSel)});
@@ -852,10 +898,12 @@ function render(){
   $('rTit').textContent=fDe===fAte?(fDe===iso(d0)?'Pesado hoje':'Pesado em '+deIso(fDe).toLocaleDateString('pt-BR')):'Pesado de '+deIso(fDe).toLocaleDateString('pt-BR')+' a '+deIso(fAte).toLocaleDateString('pt-BR');
   const lin=arr=>arr.map(p=>['formosa','bola','miudo'].map(k=>{const ps=lst.filter(x=>x.ref===p.id&&(x.prod||'formosa')===k);return ps.length?`<tr><td>${esc(p.nome)}${k!=='formosa'?' <b style="color:var(--acc)">· '+esc(PNOME[k])+'</b>':''}</td><td>${ps.length}</td><td>${cxTxt(ps)}</td><td>${fmt(ps.reduce((a,x)=>a+x.liq,0))}</td></tr>`:''}).join('')).join('')||'<tr><td colspan="4" class="note">Nada pesado ainda.</td></tr>';
   $('rSai').innerHTML=lin(pedidos);$('rEnt').innerHTML=linEnt(lst);
+  $('rCar').innerHTML=cargasDe(lst).map(c=>`<tr><td>${esc(c.data)} · Carga ${c.n}<br><b>${esc(nomeDe(c.ref)[1])}</b></td><td>${linhasCarga(c.ps).map(x=>esc(x.t)+' · '+x.d+' · <b>'+fmt(x.kg)+' kg</b>').join('<br>')}</td><td>${fmt(kgDe(c.ps))}</td></tr>`).join('')||'<tr><td colspan="3" class="note">Nenhuma carga finalizada neste período.</td></tr>';
   const ord=ordena(lst);
-  $('rDet').innerHTML=detalhe(lst).map((r,j)=>'<tr>'+['Data','Hora','Tipo','Cliente','Pesou em','Caixas','Kg','Quem pesou'].map((l,i)=>`<td data-l="${l}">${esc(r[i])}</td>`).join('')+`<td class="acoes">${ord[j].pesFoto?`<button data-vfoto="${ord[j]._k}|${ord[j]._i}" aria-label="Ver foto de quem pesou">📷</button>`:''}<button data-imp="${ord[j]._k}|${ord[j]._i}" aria-label="Imprimir etiqueta">🖨</button><button data-alt="${ord[j]._k}|${ord[j]._i}">Alterar</button><button class="exc" data-exc="${ord[j]._k}|${ord[j]._i}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="9" class="note">Nada pesado neste período.</td></tr>';
+  $('rDet').innerHTML=detalhe(lst).map((r,j)=>'<tr>'+['Data','Hora','Tipo','Cliente','Pesou em','Caixas','Kg','Quem pesou'].map((l,i)=>`<td data-l="${l}">${esc(r[i])}</td>`).join('')+`<td class="acoes">${ord[j].pesFoto?`<button data-vfoto="${ord[j]._k}|${ord[j]._i}" aria-label="Ver foto de quem pesou">📷</button>`:''}${ord[j].prod==='select'?'':`<button data-imp="${ord[j]._k}|${ord[j]._i}" aria-label="Imprimir etiqueta">🖨</button>`}<button data-alt="${ord[j]._k}|${ord[j]._i}">Alterar</button><button class="exc" data-exc="${ord[j]._k}|${ord[j]._i}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="9" class="note">Nada pesado neste período.</td></tr>';
  }
 }
+function cargasHtml(){const l=cargasDe(ativos()).reverse();return l.length?'<h2 class="info cgT">Cargas finalizadas hoje</h2>'+l.map(c=>`<div class="cgF"><div class="cgH"><strong>Carga ${c.n} · ${esc(nomeDe(c.ref)[1])}</strong><b>${fmt(kgDe(c.ps))} kg</b></div>${linhasCarga(c.ps).map(x=>`<small class="cgL"><span>${esc(x.t)} · ${x.d}</span><b>${fmt(x.kg)} kg</b></small>`).join('')}<div class="cgP"><small>Finalizada às ${esc(c.hora)}</small><button data-reab="${c.id}">Reabrir</button></div></div>`).join(''):''}
 function cxTxt(ps){const t={};ps.forEach(p=>t[p.cxTipo]=(t[p.cxTipo]||0)+p.cx);return Object.keys(t).map(k=>t[k]+' '+CNOME[k]).join(', ')}
 function nomeDe(id){const p=pedidos.find(x=>x.id===id);return p?['Saída',p.nome]:['Entrada',(forn.find(x=>x.id===id)||{nome:'?'}).nome]}
 function periodo(){
@@ -875,8 +923,8 @@ function painel(){
  $('nBruto').textContent=fmt(bruto);$('nTara').textContent=fmt(tara());$('nLiq').textContent=fmt(liq());
  $('pesInfo').textContent=PNOME[prodSel]+' · '+VNOME[veic]+' · '+cx+' caixas '+CNOME[cxTipo]+(balOn?(estavel?' · ● peso parado':' · ○ em movimento'):'')+quemAgora();
  const s=$('sinal'),it=item();s.className='';let msg,sub,pode=false;
- const nC=ativos().filter(p=>p.ref===it.id).length;
- $('sCli').textContent=it.nome+(prodSel!=='formosa'?' · '+PNOME[prodSel].toUpperCase():'')+(nC?' · carga '+(nC+1):'');
+ const nC=(modo==='ent'?abertas(it.id):ativos().filter(p=>p.ref===it.id)).length;
+ $('sCli').textContent=it.nome+(prodSel!=='formosa'?' · '+PNOME[prodSel].toUpperCase():'')+(nC?(modo==='ent'?' · pesagem ':' · carga ')+(nC+1):'');
  if(modo==='sai'&&alvoDe(it,prodSel)>0){
   const falta=alvoDe(it,prodSel)-feitoP(it.id,prodSel);
   if(falta<=cfg.tol){msg='COMPLETO';sub='Este pedido já foi todo pesado';s.className='g'}
@@ -955,9 +1003,9 @@ $('cxSalvar').onclick=salvarImg;
 function grupoDe(p){return p.mat==='maduro'?'maduro':(p.prod||'formosa')}
 function somaKg(ps){return ps.reduce((a,x)=>a+x.liq,0)}
 // Entrada agrupada POR FORNECEDOR: dentro de cada um, uma linha por tipo (Formosa normal, Bola, Miúdo, Maduro) e o total do fornecedor
-const TIPOS_ENT=[['formosa','Formosa normal'],['bola','Formosa Bola'],['miudo','Formosa Miúdo'],['maduro','Maduro']];
+const TIPOS_ENT=[['formosa','Formosa normal'],['bola','Formosa Bola'],['miudo','Formosa Miúdo'],['maduro','Maduro'],['select','Formosa Select']];
 function gruposEnt(lst){return forn.map(f=>{const rows=[];
- TIPOS_ENT.forEach(([g,t])=>['formosa','bola','miudo'].forEach(k=>{const ps=lst.filter(x=>x.ref===f.id&&grupoDe(x)===g&&(x.prod||'formosa')===k);
+ TIPOS_ENT.forEach(([g,t])=>['formosa','bola','miudo','select'].forEach(k=>{const ps=lst.filter(x=>x.ref===f.id&&grupoDe(x)===g&&(x.prod||'formosa')===k);
   if(ps.length)rows.push({nome:t+(g==='maduro'&&k!=='formosa'?' · '+PNOME[k]:''),n:ps.length,cx:cxTxt(ps),kg:somaKg(ps),ps})}));
  return {g:'f',t:f.nome,rows,all:rows.flatMap(r=>r.ps)}}).filter(x=>x.rows.length).sort((a,b)=>somaKg(b.all)-somaKg(a.all))}
 function linhasSai(lst){const r=[];pedidos.forEach(p=>['formosa','bola','miudo'].forEach(k=>{const ps=lst.filter(x=>x.ref===p.id&&(x.prod||'formosa')===k);
@@ -974,18 +1022,19 @@ async function pagsResumo(){
  const cabe=h=>{if(y+h>H-M-40)nova()};
  const X=[[M+14,'left'],[640,'right'],[930,'right'],[W-M-14,'right']];
  const linha=(v,o={})=>{const h=o.h||52;cabe(h);if(o.bg){g.fillStyle=o.bg;g.fillRect(M,y,W-2*M,h)}g.fillStyle=o.cor||'#111';g.font=F(o.bold?700:500,24);
-  v.forEach((s,i)=>{g.textAlign=X[i][1];let t=String(s);if(i===0)while(g.measureText(t).width>500&&t.length>3)t=t.slice(0,-2);else while(i===2&&g.measureText(t).width>260&&t.length>3)t=t.slice(0,-2);g.fillText(t,X[i][0],y+h/2+9)});
+  v.forEach((s,i)=>{g.textAlign=X[i][1];let t=String(s);g.font=F(o.bold?700:500,24);if(i===2){let z=24;while(g.measureText(t).width>275&&z>11){z--;g.font=F(o.bold?700:500,z)}}if(i===0)while(g.measureText(t).width>500&&t.length>3)t=t.slice(0,-2);else while(i===2&&g.measureText(t).width>280&&t.length>3)t=t.slice(0,-2);g.fillText(t,X[i][0],y+h/2+9)});
   g.strokeStyle='#e3e5e8';g.lineWidth=2;g.beginPath();g.moveTo(M,y+h);g.lineTo(W-M,y+h);g.stroke();y+=h};
- const titulo=(t,c0)=>{cabe(180);y+=24;g.textAlign='left';g.fillStyle='#111';g.font=F(800,34);g.fillText(t,M,y+34);y+=54;linha([c0,'Cargas','Caixas','Kg'],{bold:1,bg:'#111',cor:'#fff'})};
+ const titulo=(t,c0,c1)=>{cabe(180);y+=24;g.textAlign='left';g.fillStyle='#111';g.font=F(800,34);g.fillText(t,M,y+34);y+=54;linha([c0,c1||'Cargas','Caixas','Kg'],{bold:1,bg:'#111',cor:'#fff'})};
  nova();
  const sai=linhasSai(lst);titulo('Saída por cliente','Cliente');
  if(!sai.length)linha(['Nada pesado','','',''],{cor:'#888'});
  sai.forEach(r=>linha([r.nome,r.n,r.cx,fmt(r.kg)]));
  if(sai.length){const a=sai.flatMap(r=>r.ps);linha(['Total saída',a.length,cxTxt(a),fmt(somaKg(a))],{bold:1,bg:'#f1f2f4'})}
- const gs=gruposEnt(lst);titulo('Entrada por fornecedor','Fornecedor');
+ const gs=gruposEnt(lst);titulo('Entrada por fornecedor','Fornecedor','Pesagens');
  if(!gs.length)linha(['Nada pesado','','',''],{cor:'#888'});
  gs.forEach(({t,rows,all})=>{cabe(52*3);linha([t.toUpperCase(),'','',''],{bold:1,cor:'#ff4f00',bg:'#fafafa'});rows.forEach(r=>linha([r.nome,r.n,r.cx,fmt(r.kg)]));linha(['Total '+t,all.length,cxTxt(all),fmt(somaKg(all))],{bold:1,bg:'#f1f2f4'})});
  if(gs.length){const a=gs.flatMap(x=>x.all);y+=10;linha(['TOTAL ENTRADA',a.length,cxTxt(a),fmt(somaKg(a))],{bold:1,bg:'#111',cor:'#fff',h:58})}
+ const cgs=cargasDe(lst);if(cgs.length){titulo('Cargas finalizadas','Carga','Pesagens');cgs.forEach(c=>{linha([c.data+' · Carga '+c.n+' · '+nomeDe(c.ref)[1],c.ps.length,cxTxt(c.ps),fmt(kgDe(c.ps))],{bold:1,bg:'#f1f2f4'});linhasCarga(c.ps).forEach(x=>linha(['   '+x.t,'',x.d.split(' · ').pop(),fmt(x.kg)]))})}
  pgs.forEach((p,i)=>{const q=p.getContext('2d');q.textAlign='left';q.fillStyle='#888';q.font=F(500,20);q.fillText('Frutas Folly · gerado em '+new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}),M,H-40);q.textAlign='right';q.fillText('Página '+(i+1)+' de '+pgs.length,W-M,H-40)});
  return pgs}
 function pdfDeCanvas(cs){const enc=new TextEncoder(),parts=[],offs=[];let len=0;
@@ -1031,6 +1080,31 @@ $('lista').addEventListener('click',e=>{
  if(e.target.closest('#sobNovo')){const n=($('busca').value||'').trim().toUpperCase();if(n){sobExtra.push(n);sel='s:'+n.toLowerCase();prodSel='formosa';$('busca').value='';$('buscaBox').hidden=true;iniciarRosto();ir(2)}return}
  const ed=e.target.closest('.edit');if(ed)return abrirF(ed.dataset.ed);
  const b=e.target.closest('.ped');if(!b)return;sel=b.dataset.id;prodSel='formosa';$('busca').value='';$('buscaBox').hidden=true;$('lupa').setAttribute('aria-expanded','false');iniciarRosto();ir(2)});
+// ---- Carga da entrada: select lançado por caixa, finalizar e reabrir ----
+let selRef=null,finRef=null;
+const numSel=v=>{v=String(v||'').trim();return parseFloat(v.includes(',')?v.replace(/\./g,'').replace(',','.'):v)||0};
+function contaSel(){const c=Math.floor(numSel($('selCx').value)),k=numSel($('selKg').value);$('selTot').textContent=(c||0)+' × '+k.toLocaleString('pt-BR')+' = '+fmt(c*k)+' kg';return {c,k}}
+function listaSel(){$('selLst').innerHTML=abertas(selRef).filter(p=>p.prod==='select').map(p=>`<div><span>${esc(p.hora)} · ${p.cx} cx · <b>${fmt(p.liq)} kg</b></span><button type="button" data-selx="${p.ts}">Tirar</button></div>`).join('')}
+function abrirSel(id){selRef=id;$('selT').textContent='Select · '+nomeDe(id)[1];$('selCx').value='';$('selKg').value='14';contaSel();listaSel();iniciarRosto();$('selD').classList.add('on');$('selCx').focus()}
+$('selCx').oninput=$('selKg').oninput=contaSel;
+$('selF').onsubmit=e=>{e.preventDefault();const {c,k}=contaSel();if(!(c>0)||!(k>0)){toast('Digite as caixas e o kg de cada uma',true);return}
+ const ref=selRef;$('selD').classList.remove('on');
+ exigirPesador(()=>{pes.push({ref,prod:'select',liq:Math.round(c*k*10)/10,cx:c,cxTipo:'papelao',kgCx:k,veic:'sel',sobra:0,ts:Date.now(),hora:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),...pesadorDados()});salvar();render();toast('Select na carga: '+c+' caixas · '+fmt(c*k)+' kg')})};
+$('selLst').onclick=e=>{const b=e.target.closest('[data-selx]');if(!b)return;doisToques(b,'Confirmar?',()=>{const p=pes.find(x=>x.ts===+b.dataset.selx);if(p){p.exc=new Date().toLocaleString('pt-BR');p.motivo='select tirado da carga';salvar()}listaSel();render()})};
+function abrirFin(id){const ps=abertas(id);if(!ps.length)return;finRef=id;$('finT').textContent='Finalizar carga · '+nomeDe(id)[1];
+ $('finLst').innerHTML=linhasCarga(ps).map(l=>`<div class="cgL"><span>${esc(l.t)}<br><small>${l.d}</small></span><b>${fmt(l.kg)} kg</b></div>`).join('');
+ $('finTot').textContent='Total '+fmt(kgDe(ps))+' kg';
+ $('finN').textContent=(ps.some(p=>p.prod==='select')?'':'⚠ Sem select nesta carga. Se veio select, volte e lance antes. ')+'Depois de finalizar, o próximo peso deste fornecedor começa outra carga.';
+ $('finD').classList.add('on')}
+$('finOk').onclick=()=>{const ps=abertas(finRef);$('finD').classList.remove('on');if(!ps.length)return;
+ const id=Date.now(),n=Math.max(0,...pes.map(p=>+p.cargaN||0))+1,h=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ ps.forEach(p=>{p.carga=id;p.cargaN=n;p.cargaH=h});if(ultimo&&ultimo.modo==='ent'&&ps.some(p=>p.ts===ultimo.p.ts))ultimo=null;
+ salvar();mostraDesfaz();render();toast('Carga '+n+' finalizada: '+fmt(kgDe(ps))+' kg')};
+$('lista').addEventListener('click',e=>{const a=e.target.closest('[data-sel]'),f=e.target.closest('[data-fin]'),r=e.target.closest('[data-reab]');
+ if(a)abrirSel(a.dataset.sel);else if(f)abrirFin(f.dataset.fin);
+ else if(r)doisToques(r,'Toque de novo',()=>{const ps=pes.filter(p=>p.carga===+r.dataset.reab);if(!ps.length)return;
+  if(abertas(ps[0].ref).length){toast('Finalize primeiro a carga aberta de '+nomeDe(ps[0].ref)[1],true);return}
+  ps.forEach(p=>{delete p.carga;delete p.cargaN;delete p.cargaH});salvar();render();toast('Carga reaberta')})});
 function abrirF(id){fEdit=id;const f=forn.find(x=>x.id===id)||{nome:'',cid:'',tel:''};
  $('fdT').textContent=id?'Editar fornecedor':'Novo fornecedor';$('fNome').value=f.nome;$('fCid').value=f.cid||'';$('fTel').value=f.tel||'';$('fErr').textContent='';
  $('fd').classList.add('on');$('fNome').focus()}
@@ -1172,14 +1246,14 @@ $('expTodas').onclick=()=>{if(expConf!=='todas'){expConf='todas';renderExp();ret
 $('rDet').addEventListener('click',e=>{const a=e.target.closest('[data-alt]'),x=e.target.closest('[data-exc]');if(!a&&!x)return;
  const [k,i]=(a||x).dataset[a?'alt':'exc'].split('|');alvoEd={k,i:+i};const p=lerDia(k)[+i];const [t,n]=nomeDe(p.ref);
  const desc=n+' · '+p.hora+' · '+fmt(p.liq)+' kg · '+p.cx+' caixas '+CNOME[p.cxTipo];
- if(a){$('edDesc').textContent=desc;const ent=t==='Entrada';$('eRefL').hidden=!ent;if(ent){$('eRef').innerHTML=forn.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');$('eRef').value=p.ref}$('eKg').value=Math.round(p.liq*10)/10;$('eCx').value=p.cx;$('eTp').value=p.cxTipo;$('eProd').value=p.prod||'formosa';$('eErr').textContent='';$('ed').classList.add('on');$('eKg').focus()}
+ if(a){$('edDesc').textContent=desc;const ent=t==='Entrada';$('eRefL').hidden=!ent;if(ent){$('eRef').innerHTML=forn.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');$('eRef').value=p.ref}$('eKg').value=Math.round(p.liq*10)/10;$('eCx').value=p.cx;$('eTp').value=p.cxTipo;$('eProd').value=p.prod||'formosa';{const es=p.prod==='select';$('eProd').disabled=$('eTp').disabled=es;$('eProd').querySelector('[value=select]').hidden=!es;$('eTp').querySelector('[value=papelao]').hidden=!es;$('eCx').oninput=es?()=>{$('eKg').value=Math.round((+$('eCx').value||0)*(p.kgCx||14)*10)/10}:null}$('eErr').textContent='';$('ed').classList.add('on');$('eKg').focus()}
  else{$('exDesc').textContent=desc;$('ex').classList.add('on')}});
 document.querySelectorAll('.dlg2').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.dataset.fechar)d.classList.remove('on')});
 $('edF').onsubmit=e=>{e.preventDefault();const kg=parseFloat(String($('eKg').value).replace(',','.')),c=parseInt($('eCx').value,10);
  if(!(kg>=0)||!(c>=0)){$('eErr').textContent='Confira o peso e as caixas.';return}
  const l=lerDia(alvoEd.k),p=l[alvoEd.i];if(!p.orig)p.orig={liq:p.liq,cx:p.cx,cxTipo:p.cxTipo};
  if(!$('eRefL').hidden&&$('eRef').value&&$('eRef').value!==p.ref){if(p.orig.ref===undefined)p.orig.ref=p.ref;p.ref=$('eRef').value}
- p.liq=kg;p.cx=c;p.cxTipo=$('eTp').value;if((p.prod||'formosa')!==$('eProd').value){p.orig.prod=p.prod||'formosa';p.prod=$('eProd').value}p.alt=new Date().toLocaleString('pt-BR');gravarDia(alvoEd.k,l);$('ed').classList.remove('on');render()};
+ p.liq=kg;p.cx=c;p.cxTipo=$('eTp').value;if(p.prod==='select'&&c>0)p.kgCx=Math.round(kg/c*100)/100;if((p.prod||'formosa')!==$('eProd').value){p.orig.prod=p.prod||'formosa';p.prod=$('eProd').value}p.alt=new Date().toLocaleString('pt-BR');gravarDia(alvoEd.k,l);$('ed').classList.remove('on');render()};
 $('exOk').onclick=()=>{const l=lerDia(alvoEd.k);l[alvoEd.i].exc=new Date().toLocaleString('pt-BR');gravarDia(alvoEd.k,l);$('ex').classList.remove('on');render()};
 $('dDe').onchange=e=>{if(e.target.value){fDe=e.target.value;render()}};
 $('dAte').onchange=e=>{if(e.target.value){fAte=e.target.value;render()}};
