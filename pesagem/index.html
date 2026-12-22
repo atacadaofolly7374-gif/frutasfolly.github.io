@@ -616,6 +616,7 @@ body.alarme #pend{animation:pisca2 1s steps(2) infinite}
 .cgF{background:light-dark(#e3f6ea,#123322);border-radius:16px;padding:14px 16px;display:grid;gap:6px}
 .cgH,.cgP{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .cgH{font-size:20px}.cgP small{color:var(--mute);font-size:15px}
+.cgA{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.cgP .cgI,#rCar .cgI{background:#111;color:#fff;font-weight:800;padding:0 16px;min-height:48px}#rCar .cgI{margin-top:8px;font-size:15px}
 .cgP button{background:var(--card);font-weight:700;padding:0 16px;min-height:44px}
 #selD input{font-size:28px;font-weight:800;min-height:60px}
 .selTot{background:var(--bg);border-radius:14px;padding:12px;text-align:center;font-size:34px;font-weight:800;margin:0}
@@ -898,12 +899,12 @@ function render(){
   $('rTit').textContent=fDe===fAte?(fDe===iso(d0)?'Pesado hoje':'Pesado em '+deIso(fDe).toLocaleDateString('pt-BR')):'Pesado de '+deIso(fDe).toLocaleDateString('pt-BR')+' a '+deIso(fAte).toLocaleDateString('pt-BR');
   const lin=arr=>arr.map(p=>['formosa','bola','miudo'].map(k=>{const ps=lst.filter(x=>x.ref===p.id&&(x.prod||'formosa')===k);return ps.length?`<tr><td>${esc(p.nome)}${k!=='formosa'?' <b style="color:var(--acc)">· '+esc(PNOME[k])+'</b>':''}</td><td>${ps.length}</td><td>${cxTxt(ps)}</td><td>${fmt(ps.reduce((a,x)=>a+x.liq,0))}</td></tr>`:''}).join('')).join('')||'<tr><td colspan="4" class="note">Nada pesado ainda.</td></tr>';
   $('rSai').innerHTML=lin(pedidos);$('rEnt').innerHTML=linEnt(lst);
-  $('rCar').innerHTML=cargasDe(lst).map(c=>`<tr><td>${esc(c.data)} · Carga ${c.n}<br><b>${esc(nomeDe(c.ref)[1])}</b></td><td>${linhasCarga(c.ps).map(x=>esc(x.t)+' · '+x.d+' · <b>'+fmt(x.kg)+' kg</b>').join('<br>')}</td><td>${fmt(kgDe(c.ps))}</td></tr>`).join('')||'<tr><td colspan="3" class="note">Nenhuma carga finalizada neste período.</td></tr>';
+  $('rCar').innerHTML=cargasDe(lst).map(c=>`<tr><td>${esc(c.data)} · Carga ${c.n}<br><b>${esc(nomeDe(c.ref)[1])}</b><br><button class="cgI" data-cimg="${c.ref}|${c.id}">🖼 Imagem</button></td><td>${linhasCarga(c.ps).map(x=>esc(x.t)+' · '+x.d+' · <b>'+fmt(x.kg)+' kg</b>').join('<br>')}</td><td>${fmt(kgDe(c.ps))}</td></tr>`).join('')||'<tr><td colspan="3" class="note">Nenhuma carga finalizada neste período.</td></tr>';
   const ord=ordena(lst);
   $('rDet').innerHTML=detalhe(lst).map((r,j)=>'<tr>'+['Data','Hora','Tipo','Cliente','Pesou em','Caixas','Kg','Quem pesou'].map((l,i)=>`<td data-l="${l}">${esc(r[i])}</td>`).join('')+`<td class="acoes">${ord[j].pesFoto?`<button data-vfoto="${ord[j]._k}|${ord[j]._i}" aria-label="Ver foto de quem pesou">📷</button>`:''}${ord[j].prod==='select'?'':`<button data-imp="${ord[j]._k}|${ord[j]._i}" aria-label="Imprimir etiqueta">🖨</button>`}<button data-alt="${ord[j]._k}|${ord[j]._i}">Alterar</button><button class="exc" data-exc="${ord[j]._k}|${ord[j]._i}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="9" class="note">Nada pesado neste período.</td></tr>';
  }
 }
-function cargasHtml(){const l=cargasDe(ativos()).reverse();return l.length?'<h2 class="info cgT">Cargas finalizadas hoje</h2>'+l.map(c=>`<div class="cgF"><div class="cgH"><strong>Carga ${c.n} · ${esc(nomeDe(c.ref)[1])}</strong><b>${fmt(kgDe(c.ps))} kg</b></div>${linhasCarga(c.ps).map(x=>`<small class="cgL"><span>${esc(x.t)} · ${x.d}</span><b>${fmt(x.kg)} kg</b></small>`).join('')}<div class="cgP"><small>Finalizada às ${esc(c.hora)}</small><button data-reab="${c.id}">Reabrir</button></div></div>`).join(''):''}
+function cargasHtml(){const l=cargasDe(ativos()).reverse();return l.length?'<h2 class="info cgT">Cargas finalizadas hoje</h2>'+l.map(c=>`<div class="cgF"><div class="cgH"><strong>Carga ${c.n} · ${esc(nomeDe(c.ref)[1])}</strong><b>${fmt(kgDe(c.ps))} kg</b></div>${linhasCarga(c.ps).map(x=>`<small class="cgL"><span>${esc(x.t)} · ${x.d}</span><b>${fmt(x.kg)} kg</b></small>`).join('')}<div class="cgP"><small>Finalizada às ${esc(c.hora)}</small><span class="cgA"><button class="cgI" data-cimg="${c.ref}|${c.id}">🖼 GERAR IMAGEM</button><button data-reab="${c.id}">Reabrir</button></span></div></div>`).join(''):''}
 function cxTxt(ps){const t={};ps.forEach(p=>t[p.cxTipo]=(t[p.cxTipo]||0)+p.cx);return Object.keys(t).map(k=>t[k]+' '+CNOME[k]).join(', ')}
 function nomeDe(id){const p=pedidos.find(x=>x.id===id);return p?['Saída',p.nome]:['Entrada',(forn.find(x=>x.id===id)||{nome:'?'}).nome]}
 function periodo(){
@@ -1993,15 +1994,38 @@ async function imgInventario(itens,info){const ps=(itens||[]).filter(x=>x&&x.k!=
   g.fillStyle='#5b5f66';ls[i].forEach((tx,j)=>{g.font=F(500,28);g.fillText(tx,70,y+52+j*36)});y+=130+ls[i].length*36});
  g.fillStyle='#111';g.fillRect(40,y-40,W-80,4);g.font=F(800,40);g.fillText('TOTAL: '+ps.length+(ps.length===1?' pallet':' pallets'),40,y+20);g.font=F(500,24);g.fillStyle='#5b5f66';g.fillText('Frutas Folly · Ceasa Londrina',40,y+62);
  return c}
-async function abreImgInv(itens,info){let d=$('invImgBox');if(!d){d=document.createElement('div');d.id='invImgBox';d.setAttribute('role','dialog');d.setAttribute('aria-label','Imagem do resumo do inventário');
+async function abreImgInv(itens,info){return abreImgTela(await imgInventario(itens,info),'Inventario '+String(info.data||'').replace(/\//g,'-')+' '+String(info.hora||'').replace(':','h')+'.png','Resumo do inventário')}
+async function abreImgTela(c,nome,alt){let d=$('invImgBox');if(!d){d=document.createElement('div');d.id='invImgBox';d.setAttribute('role','dialog');d.setAttribute('aria-label','Imagem do resumo');
   d.style.cssText='position:fixed;inset:0;background:#000d;z-index:46;overflow:auto;padding:12px;display:grid;gap:10px;align-content:start;justify-items:center';document.body.appendChild(d)}
- const c=await imgInventario(itens,info),blob=await new Promise(r=>c.toBlob(r,'image/png')),nome='Inventario '+String(info.data||'').replace(/\//g,'-')+' '+String(info.hora||'').replace(':','h')+'.png',f=new File([blob],nome,{type:'image/png'});
+ const blob=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([blob],nome,{type:'image/png'});
  d.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;width:min(820px,100%);position:sticky;top:0"><button type="button" id="ivSalvar" style="flex:1;background:var(--acc);color:#fff;font-weight:800;font-size:18px;min-height:60px">💾 SALVAR IMAGEM</button><button type="button" id="ivShare" style="flex:1;background:var(--grn);color:#fff;font-weight:800;font-size:18px;min-height:60px">📤 COMPARTILHAR</button><button type="button" id="ivX" style="flex:1;background:#fff;color:#111;font-weight:800;font-size:18px;min-height:60px">✕ FECHAR</button></div><p id="ivMsg" style="color:#fff;margin:0;font-weight:700"></p>';
- const im=document.createElement('img');im.src=c.toDataURL('image/png');im.alt='Resumo do inventário';im.style.cssText='width:min(820px,100%);background:#fff;border-radius:6px';d.appendChild(im);d.style.display='grid';
+ const im=document.createElement('img');im.src=c.toDataURL('image/png');im.alt=alt;im.style.cssText='width:min(820px,100%);background:#fff;border-radius:6px';d.appendChild(im);d.style.display='grid';
  $('ivX').onclick=()=>{d.style.display='none'};
  $('ivShare').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}));
  $('ivShare').onclick=async()=>{try{await navigator.share({files:[f],title:nome})}catch(e){if(!(e&&e.name==='AbortError'))$('ivMsg').textContent='Não deu para compartilhar daqui. Use SALVAR IMAGEM.'}};
  $('ivSalvar').onclick=async()=>{const m=$('ivMsg');m.textContent='Salvando…';try{const dl=await usaRapido('downloads');if(!dl){m.textContent='Este aparelho não deixa salvar daqui. Abra o app no navegador do celular.';return}await dl.save({filename:nome,data:blob});m.textContent='Imagem salva. Pode mandar no WhatsApp.'}catch(e){m.textContent=e&&e.code==='declined'?'Você cancelou.':'Não deu para salvar aqui. Abra o app no navegador do celular.'}}}
+// ---- imagem do resumo da carga finalizada (entrada) ----
+async function imgCarga(cg){const W=1000,F=(w,s)=>w+' '+s+'px Geist, Arial, sans-serif',c=document.createElement('canvas'),g=c.getContext('2d');
+ try{await document.fonts.load(F(800,40))}catch(e){}
+ const lin=linhasCarga(cg.ps),ps=ordena(cg.ps),forne=nomeDe(cg.ref)[1],dt=new Date(cg.id).toLocaleDateString('pt-BR');
+ const H=170+110+lin.length*112+150+70+ps.length*48+90;c.width=W;c.height=H;
+ const cabe=(t,w,s,max)=>{g.font=F(w,s);while(g.measureText(t).width>max&&s>16){s-=2;g.font=F(w,s)}};
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.fillRect(0,0,W,170);
+ const lf=await logoFollyPB().catch(()=>null);let x0=40;if(lf){const h=110,w=h*lf.width/lf.height;g.fillStyle='#fff';g.fillRect(30,30,w+20,h);g.drawImage(lf,40,30,w,h);x0=w+80}
+ g.fillStyle='#fff';g.font=F(800,58);g.fillText('CARGA '+cg.n,x0,92);g.font=F(500,30);g.fillText(dt+' · finalizada às '+cg.hora,x0,138);
+ g.fillStyle='#111';cabe(forne.toUpperCase(),800,54,W-80);g.fillText(forne.toUpperCase(),40,244);
+ let y=320;lin.forEach(l=>{g.fillStyle='#ff4f00';g.fillRect(40,y-38,10,84);g.fillStyle='#111';g.font=F(800,34);g.fillText(l.t,70,y);g.fillStyle='#5b5f66';g.font=F(500,28);g.fillText(l.d.replace(/ cx$/,' caixas'),70,y+40);
+  g.fillStyle='#111';g.textAlign='right';g.font=F(800,50);g.fillText(fmt(l.kg)+' kg',W-40,y+18);g.textAlign='left';y+=112});
+ g.fillStyle='#111';g.fillRect(40,y-44,W-80,110);g.fillStyle='#fff';g.font=F(800,38);g.fillText('TOTAL',66,y+24);g.textAlign='right';g.font=F(800,62);g.fillText(fmt(kgDe(cg.ps))+' kg',W-66,y+32);g.textAlign='left';
+ y+=130;g.fillStyle='#111';g.font=F(800,28);g.fillText('Pesagens',40,y);y+=16;
+ ps.forEach((p,i)=>{if(i%2===0){g.fillStyle='#f3f4f6';g.fillRect(40,y,W-80,48)}g.fillStyle='#111';g.font=F(500,26);g.fillText(p.hora||'',56,y+33);
+  cabe(p.prod==='select'?'Select':(PNOME[p.prod||'formosa']),500,26,300);g.fillText(p.prod==='select'?'Select':PNOME[p.prod||'formosa'],160,y+33);
+  const cxs=p.cx+' cx '+(CNOME[p.cxTipo]||'')+(p.prod==='select'&&p.kgCx?' × '+String(p.kgCx).replace('.',',')+' kg':'')+(p.mat?' · '+p.mat:'');cabe(cxs,500,26,330);g.fillText(cxs,440,y+33);
+  g.textAlign='right';g.font=F(800,26);g.fillText(fmt(p.liq)+' kg',W-56,y+33);g.textAlign='left';y+=48});
+ g.fillStyle='#5b5f66';g.font=F(500,24);g.fillText('Frutas Folly · Ceasa Londrina',40,y+48);return c}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cimg]');if(!b)return;const [ref,id]=b.dataset.cimg.split('|');
+ const cg=cargasDe([...ativos(),...(tela===5?periodo():[])].filter((p,i,l)=>p.ref===ref&&String(p.carga)===id&&l.findIndex(x=>x.ts===p.ts)===i))[0];if(!cg)return;
+ imgCarga(cg).then(c=>abreImgTela(c,'Carga '+cg.n+' '+nomeDe(ref)[1].normalize('NFD').replace(/[^A-Za-z0-9 ]/g,'')+' '+new Date(cg.id).toLocaleDateString('pt-BR').replace(/\//g,'-')+'.png','Resumo da carga')).catch(()=>toast('Não consegui gerar a imagem',true))});
 $('cntImgAtual').onclick=()=>{if(!cnt.length){toast('Nenhum pallet lançado ainda',true);return}const n=new Date(),q=(quemAgora()||'').replace(/^ · 👤 /,'').replace(/identificando…|não identificado/,'');abreImgInv(cnt,{data:n.toLocaleDateString('pt-BR'),hora:n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' (não salva)',quem:q})};
 $('cntSalvas').addEventListener('click',e=>{const b=e.target.closest('[data-img]');if(!b)return;const c=salvasMap[b.dataset.img];if(c)abreImgInv(c.itens||[],c).catch(x=>toast('Não consegui gerar a imagem',true))});
 $('cntSalvas').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;doisToques(b,'TOQUE DE NOVO PARA APAGAR',async()=>{const id=b.dataset.del;b.disabled=true;
