@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Acesso interno · Frutas Folly</title><meta name="robots" content="noindex"><meta name="theme-color" content="#123a27">
+<title>Acesso interno · Frutas Folly</title><link rel="manifest" href="/icones/interno.json"><link rel="icon" type="image/png" href="/icones/interno-192.png"><link rel="apple-touch-icon" href="/icones/interno-180.png"><meta name="apple-mobile-web-app-title" content="Folly Interno"><meta name="robots" content="noindex"><meta name="theme-color" content="#123a27">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f4ef;color:#15180f;font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
@@ -16,7 +16,7 @@ input{font:inherit;font-size:20px;min-height:54px;border-radius:12px;border:1px 
 .card{background:#fff;border-radius:16px;padding:16px;display:grid;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .msg{color:#d81e1e;font-weight:700;min-height:22px;margin:0}
 .op{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:18px;text-decoration:none;color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.08);min-height:72px}
-.op i{font-style:normal;font-size:30px}.op b{display:block;font-size:20px}.op span{font-size:14px;color:#5b5f66}.op em{margin-left:auto;font-style:normal;font-size:24px;color:#1f9a3a}
+.op img{flex:none;border-radius:13px;background:#fff;border:1px solid #e3e5de}.op img[src$=svg]{border:0}.op b{display:block;font-size:20px}.op span{font-size:14px;color:#5b5f66}.op em{margin-left:auto;font-style:normal;font-size:24px;color:#1f9a3a}
 [hidden]{display:none!important}
 </style></head><body>
 <header><a href="/" aria-label="Voltar ao site">←</a><b>Acesso interno</b><span id="quem"></span><button id="sair" hidden>Sair</button></header>
@@ -29,12 +29,12 @@ input{font:inherit;font-size:20px;min-height:54px;border-radius:12px;border:1px 
   <p class="msg" id="lMsg"></p>
 </section>
 <section id="vOps" hidden style="display:grid;gap:12px">
-  <a class="op" id="opCont" href="/contagem.html" hidden><i aria-hidden="true">📦</i><div><b>Contagem de estoque</b><span>Inventário do fim do dia: ler o QR ou digitar o nº do pallet</span></div><em aria-hidden="true">›</em></a>
-  <a class="op" id="opPes" href="/pesagem/" hidden><i aria-hidden="true">⚖️</i><div><b>Pesagem e caixas</b><span>Pedidos da balança, caixas para encher e pallets</span></div><em aria-hidden="true">›</em></a>
-  <a class="op" id="opNotas" href="/notas.html" hidden><i aria-hidden="true">🧾</i><div><b>Notas e boletos</b><span>Notas fiscais e boletos dos clientes</span></div><em aria-hidden="true">›</em></a>
-  <a class="op" id="opTab" href="/tabela-interna.html" hidden><i aria-hidden="true">📋</i><div><b>Tabela de preços</b><span>Ver a tabela do dia</span></div><em aria-hidden="true">›</em></a>
-  <a class="op" id="opPapel" href="/papelao/" hidden><i aria-hidden="true">🗃️</i><div><b>Estoque de caixas de papelão</b><span>Barracão, roça e caminhões: entradas, transferências e conversões</span></div><em aria-hidden="true">›</em></a>
-  <a class="op" id="opFrota" href="https://claude.ai/artifact/JfaCzcUQipvq8zF7FDBCk3" target="_blank" rel="noopener" hidden><i aria-hidden="true">🚚</i><div><b>Frota</b><span>Viagens, abastecimentos e mapa dos caminhões (abre no Claude)</span></div><em aria-hidden="true">›</em></a>
+  <a class="op" id="opCont" href="/contagem.html" hidden><img src="/icones/contagem.svg" alt="" width="54" height="54"><div><b>Contagem de estoque</b><span>Inventário do fim do dia: ler o QR ou digitar o nº do pallet</span></div><em aria-hidden="true">›</em></a>
+  <a class="op" id="opPes" href="/pesagem/" hidden><img src="/icones/pesagem.svg" alt="" width="54" height="54"><div><b>Pesagem e caixas</b><span>Pedidos da balança, caixas para encher e pallets</span></div><em aria-hidden="true">›</em></a>
+  <a class="op" id="opNotas" href="/notas.html" hidden><img src="/icones/notas.svg" alt="" width="54" height="54"><div><b>Notas e boletos</b><span>Notas fiscais e boletos dos clientes</span></div><em aria-hidden="true">›</em></a>
+  <a class="op" id="opTab" href="/tabela-interna.html" hidden><img src="/icones/tabela.svg" alt="" width="54" height="54"><div><b>Tabela de preços</b><span>Ver a tabela do dia</span></div><em aria-hidden="true">›</em></a>
+  <a class="op" id="opPapel" href="/papelao/" hidden><img src="/papelao/caixa-192.png" alt="" width="54" height="54"><div><b>Estoque de caixas de papelão</b><span>Barracão, roça e caminhões: entradas, transferências e conversões</span></div><em aria-hidden="true">›</em></a>
+  <a class="op" id="opFrota" href="https://claude.ai/artifact/JfaCzcUQipvq8zF7FDBCk3" target="_blank" rel="noopener" hidden><img src="/icones/frota.svg" alt="" width="54" height="54"><div><b>Frota</b><span>Viagens, abastecimentos e mapa dos caminhões (abre no Claude)</span></div><em aria-hidden="true">›</em></a>
   <p id="nada" hidden>Seu usuário ainda não tem nenhuma opção liberada.</p>
 </section>
 </main>
