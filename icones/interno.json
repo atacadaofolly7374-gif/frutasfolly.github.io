@@ -6,8 +6,8 @@
  "start_url": "/interno.html",
  "scope": "/",
  "display": "standalone",
- "background_color": "#f3f4ef",
- "theme_color": "#123a27",
+ "background_color": "#0e100d",
+ "theme_color": "#000000",
  "icons": [
   {
    "src": "/icones/interno-192.png",

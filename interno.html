@@ -1,25 +1,35 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Acesso interno · Frutas Folly</title><link rel="manifest" href="/icones/interno.json"><link rel="icon" type="image/png" href="/icones/interno-192.png"><link rel="apple-touch-icon" href="/icones/interno-180.png"><meta name="apple-mobile-web-app-title" content="Frutas Folly"><meta name="robots" content="noindex"><meta name="theme-color" content="#123a27">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&display=swap"><title>Acesso interno · Frutas Folly</title><link rel="manifest" href="/icones/interno.json"><link rel="icon" type="image/png" href="/icones/interno-192.png"><link rel="apple-touch-icon" href="/icones/interno-180.png"><meta name="apple-mobile-web-app-title" content="Frutas Folly"><meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
 <style>
+:root{color-scheme:dark;--bg:#0e100d;--card:#1b1f19;--ink:#f4f6f0;--mute:#b3baad;--line:#353b31;--verde:#28cb09;--act:#ffc814;--actink:#14120a}
 *{box-sizing:border-box}
-body{margin:0;background:#f3f4ef;color:#15180f;font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-header{background:#123a27;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
-header a{color:#fff;text-decoration:none;font-size:22px}header b{font-size:20px}
-header span{margin-left:auto;font-size:14px;opacity:.85}
-header button{background:#2b5a42;color:#fff;border:0;border-radius:10px;padding:0 12px;min-height:38px;font:inherit;font-size:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Archivo,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#000;color:#fff;min-height:92px;padding:10px 16px 10px 6px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-content:center;align-items:center;column-gap:10px;border-bottom:4px solid var(--act)}
+header a,header img,header button{grid-row:1/3}header a{grid-column:1;color:#fff;text-decoration:none;font-size:24px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
+header img{grid-column:2;width:96px;height:64px}header b{grid-column:3;grid-row:1;align-self:end;font-size:19px;line-height:1.15}header b:has(+span:empty){grid-row:1/3;align-self:center}
+header span{grid-column:3;grid-row:2;align-self:start;font-size:15px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header button{grid-column:4}
+header button{background:var(--card);color:#fff;border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:44px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 main{max-width:560px;margin:0 auto;padding:16px;display:grid;gap:12px}
-p{color:#5b5f66;margin:0;font-size:15px}
-label{display:grid;gap:4px;font-weight:600}
-input{font:inherit;font-size:20px;min-height:54px;border-radius:12px;border:1px solid #d3d5d9;background:#fff;padding:0 12px;width:100%}
-.big{background:#ff4f00;color:#fff;border:0;border-radius:14px;font:inherit;font-size:22px;font-weight:800;min-height:64px;width:100%;cursor:pointer}
-.card{background:#fff;border-radius:16px;padding:16px;display:grid;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.msg{color:#d81e1e;font-weight:700;min-height:22px;margin:0}
-.op{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:18px;text-decoration:none;color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.08);min-height:72px}
-.op img{flex:none;border-radius:13px;background:#fff;border:1px solid #e3e5de}.op img[src$=svg]{border:0}.op b{display:block;font-size:20px}.op span{font-size:14px;color:#5b5f66}.op em{margin-left:auto;font-style:normal;font-size:24px;color:#1f9a3a}
+p{color:var(--mute);margin:0;font-size:16px}
+label{display:grid;gap:6px;font-weight:700}
+input{font:inherit;font-size:20px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;width:100%}
+input::placeholder{color:#929a8c}
+.big{background:var(--act);color:var(--actink);border:0;border-radius:10px;font:inherit;font-size:22px;font-weight:800;min-height:64px;width:100%;cursor:pointer}
+.big.sec{background:transparent;color:var(--ink);border:2px solid var(--line);font-size:18px;min-height:54px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:14px}
+.msg{color:#ff9a8f;font-weight:700;min-height:22px;margin:0}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.op{display:flex;flex-direction:column;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;text-decoration:none;color:inherit;min-height:158px}
+.op:active{background:#272d24;border-color:var(--verde)}
+.op svg{width:58px;height:58px;color:var(--verde);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.op b{display:block;font-size:20px;line-height:1.15}
+.op span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#nada{grid-column:1/-1}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 [hidden]{display:none!important}
 </style></head><body>
-<header><a href="/" aria-label="Voltar ao site">←</a><b>Acesso interno</b><span id="quem"></span><button id="sair" hidden>Sair</button></header>
+<header><a href="/" aria-label="Voltar ao site">←</a><img src="/icones/logo-branca.svg" alt="Frutas Folly" width="96" height="64"><b>Acesso interno</b><span id="quem"></span><button id="sair" hidden>Sair</button></header>
 <main>
 <section id="vLogin" class="card">
   <p>Área da equipe da Frutas Folly. Entre com seu nome e sua senha.</p>
@@ -28,17 +38,17 @@ input{font:inherit;font-size:20px;min-height:54px;border-radius:12px;border:1px 
   <button class="big" id="lEntrar">ENTRAR</button>
   <p class="msg" id="lMsg"></p>
 </section>
-<section id="vOps" hidden style="display:grid;gap:12px">
-  <a class="op" id="opCont" href="/contagem.html" hidden><img src="/icones/contagem.svg" alt="" width="54" height="54"><div><b>Contagem de estoque</b><span>Inventário do fim do dia: ler o QR ou digitar o nº do pallet</span></div><em aria-hidden="true">›</em></a>
-  <a class="op" id="opPes" href="/pesagem/" hidden><img src="/icones/pesagem.svg" alt="" width="54" height="54"><div><b>Pesagem e caixas</b><span>Pedidos da balança, caixas para encher e pallets</span></div><em aria-hidden="true">›</em></a>
-  <a class="op" id="opNotas" href="/notas.html" hidden><img src="/icones/notas.svg" alt="" width="54" height="54"><div><b>Notas e boletos</b><span>Notas fiscais e boletos dos clientes</span></div><em aria-hidden="true">›</em></a>
-  <a class="op" id="opTab" href="/tabela-interna.html" hidden><img src="/icones/tabela.svg" alt="" width="54" height="54"><div><b>Tabela de preços</b><span>Ver a tabela do dia</span></div><em aria-hidden="true">›</em></a>
-  <a class="op" id="opPapel" href="/papelao/" hidden><img src="/papelao/caixa-192.png" alt="" width="54" height="54"><div><b>Estoque de caixas de papelão</b><span>Barracão, roça e caminhões: entradas, transferências e conversões</span></div><em aria-hidden="true">›</em></a>
-  <a class="op" id="opFrota" href="https://claude.ai/artifact/JfaCzcUQipvq8zF7FDBCk3" target="_blank" rel="noopener" hidden><img src="/icones/frota.svg" alt="" width="54" height="54"><div><b>Frota</b><span>Viagens, abastecimentos e mapa dos caminhões (abre no Claude)</span></div><em aria-hidden="true">›</em></a>
-  <a class="op" id="opAdm" href="/admin.html" hidden><img src="/icones/folly-192.png" alt="" width="54" height="54"><div><b>Admin</b><span>Tabela, clientes, avisos e pedidos (pede a senha do admin)</span></div><em aria-hidden="true">›</em></a>
+<section id="vOps" class="ops" hidden>
+  <a class="op" id="opCont" href="/contagem.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6.5v15h11V5H15M9 3.5h6v3H9zM9 13l2.2 2.2L15.2 11"/></svg><div><b>Contagem de estoque</b><span>Inventário do fim do dia: ler o QR ou digitar o nº do pallet</span></div></a>
+  <a class="op" id="opPes" href="/pesagem/" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 7h13M12 7v2.2M8 9.2h8l2 9.3H6zM12 16.4a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6"/></svg><div><b>Pesagem e caixas</b><span>Pedidos da balança, caixas para encher e pallets</span></div></a>
+  <a class="op" id="opNotas" href="/notas.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16l-2.2-1.5L13.1 20 11 18.5 8.8 20l-2.3-1.5zM9.5 8.5h5M9.5 12h5"/></svg><div><b>Notas e boletos</b><span>Notas fiscais e boletos dos clientes</span></div></a>
+  <a class="op" id="opTab" href="/tabela-interna.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 4H20v7.5L11.5 20 4 12.5zM16.3 7.6v.1"/></svg><div><b>Tabela de preços</b><span>Ver a tabela do dia</span></div></a>
+  <a class="op" id="opPapel" href="/papelao/" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8.5l-8 4-8-4zM4 8l8 4 8-4M12 12v8.5"/></svg><div><b>Estoque de caixas de papelão</b><span>Barracão, roça e caminhões: entradas, transferências e conversões</span></div></a>
+  <a class="op" id="opFrota" href="https://claude.ai/artifact/JfaCzcUQipvq8zF7FDBCk3" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h10.5v9H3zM13.5 10H17l3.5 3.2V16h-7M7 19a1.8 1.8 0 1 0 0-3.6A1.8 1.8 0 0 0 7 19M17 19a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6"/></svg><div><b>Frota</b><span>Viagens, abastecimentos e mapa dos caminhões (abre no Claude)</span></div></a>
+  <a class="op" id="opAdm" href="/admin.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M16 7h4M4 17h4M12 17h8M14 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M10 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></svg><div><b>Admin</b><span>Tabela, clientes, avisos e pedidos (pede a senha do admin)</span></div></a>
   <p id="nada" hidden>Seu usuário ainda não tem nenhuma opção liberada.</p>
 </section>
-<button class="big" id="instala" style="background:#123a27;font-size:18px;min-height:54px" hidden>📲 Instalar no celular</button>
+<button class="big sec" id="instala" hidden>Instalar no celular</button>
 </main>
 <script>
 {
