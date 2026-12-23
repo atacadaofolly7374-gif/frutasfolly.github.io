@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Acesso interno · Frutas Folly</title><link rel="manifest" href="/icones/interno.json"><link rel="icon" type="image/png" href="/icones/interno-192.png"><link rel="apple-touch-icon" href="/icones/interno-180.png"><meta name="apple-mobile-web-app-title" content="Folly Interno"><meta name="robots" content="noindex"><meta name="theme-color" content="#123a27">
+<title>Acesso interno · Frutas Folly</title><link rel="manifest" href="/icones/interno.json"><link rel="icon" type="image/png" href="/icones/interno-192.png"><link rel="apple-touch-icon" href="/icones/interno-180.png"><meta name="apple-mobile-web-app-title" content="Frutas Folly"><meta name="robots" content="noindex"><meta name="theme-color" content="#123a27">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f4ef;color:#15180f;font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
@@ -35,8 +35,10 @@ input{font:inherit;font-size:20px;min-height:54px;border-radius:12px;border:1px 
   <a class="op" id="opTab" href="/tabela-interna.html" hidden><img src="/icones/tabela.svg" alt="" width="54" height="54"><div><b>Tabela de preços</b><span>Ver a tabela do dia</span></div><em aria-hidden="true">›</em></a>
   <a class="op" id="opPapel" href="/papelao/" hidden><img src="/papelao/caixa-192.png" alt="" width="54" height="54"><div><b>Estoque de caixas de papelão</b><span>Barracão, roça e caminhões: entradas, transferências e conversões</span></div><em aria-hidden="true">›</em></a>
   <a class="op" id="opFrota" href="https://claude.ai/artifact/JfaCzcUQipvq8zF7FDBCk3" target="_blank" rel="noopener" hidden><img src="/icones/frota.svg" alt="" width="54" height="54"><div><b>Frota</b><span>Viagens, abastecimentos e mapa dos caminhões (abre no Claude)</span></div><em aria-hidden="true">›</em></a>
+  <a class="op" id="opAdm" href="/admin.html" hidden><img src="/icones/folly-192.png" alt="" width="54" height="54"><div><b>Admin</b><span>Tabela, clientes, avisos e pedidos (pede a senha do admin)</span></div><em aria-hidden="true">›</em></a>
   <p id="nada" hidden>Seu usuário ainda não tem nenhuma opção liberada.</p>
 </section>
+<button class="big" id="instala" style="background:#123a27;font-size:18px;min-height:54px" hidden>📲 Instalar no celular</button>
 </main>
 <script>
 {
@@ -46,13 +48,16 @@ const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.
 async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||('erro '+r.status));return j}
 let ses=LS.get('fcSes',null);
 function mostra(){const ok=!!(ses&&ses.perm);$('vLogin').hidden=ok;$('vOps').hidden=!ok;$('sair').hidden=!ok;$('quem').textContent=ok?ses.nome:'';
- if(ok){const p=ses.perm||[];$('opCont').hidden=!p.includes('contagem');$('opNotas').hidden=!p.includes('notas');$('opPapel').hidden=!(p.includes('admin')||p.includes('papelao'));$('opFrota').hidden=!p.includes('frota');$('opPes').hidden=!(p.includes('pesagem')||p.includes('caixas')||p.includes('so_caixas'));if(!p.includes('pesagem')&&!p.includes('caixas')&&p.includes('so_caixas')){$('opPes').querySelector('b').textContent='Caixas';$('opPes').querySelector('span').textContent='Caixas para encher'}if(!p.includes('pesagem')&&p.includes('caixas')){$('opPes').querySelector('b').textContent='Caixas e inventário';$('opPes').querySelector('span').textContent='Caixas para encher e inventário dos pallets'}$('opTab').hidden=!p.includes('tabela');$('nada').hidden=p.length>0}}
-async function confere(){if(!ses||!ses.pin)return;try{const r=await rpc('interno_login',{p_nome:ses.nome,p_pin:ses.pin});if(r&&r.ok){ses={nome:r.nome,pin:ses.pin,perm:r.permissoes||[]};LS.set('fcSes',ses)}else{ses=null;LS.set('fcSes',null)}mostra()}catch(e){}}
+ if(ok){const p=ses.perm||[];$('opCont').hidden=!p.includes('contagem');$('opNotas').hidden=!p.includes('notas');$('opPapel').hidden=!(p.includes('admin')||p.includes('papelao'));$('opFrota').hidden=!p.includes('frota');$('opAdm').hidden=!p.includes('admin');$('opPes').hidden=!(p.includes('pesagem')||p.includes('caixas')||p.includes('so_caixas'));if(!p.includes('pesagem')&&!p.includes('caixas')&&p.includes('so_caixas')){$('opPes').querySelector('b').textContent='Caixas';$('opPes').querySelector('span').textContent='Caixas para encher'}if(!p.includes('pesagem')&&p.includes('caixas')){$('opPes').querySelector('b').textContent='Caixas e inventário';$('opPes').querySelector('span').textContent='Caixas para encher e inventário dos pallets'}$('opTab').hidden=!p.includes('tabela');$('nada').hidden=p.length>0}}
+async function confere(){if(!ses||!ses.pin)return;try{const r=await rpc('interno_login',{p_nome:ses.nome,p_pin:ses.pin});if(r&&r.ok){ses={nome:r.nome,pin:ses.pin,perm:r.permissoes||[]};LS.set('fcSes',ses)}else{ses=null;LS.set('fcSes',null);limpa()}mostra()}catch(e){}}
 $('lEntrar').onclick=async()=>{const nome=$('lNome').value.trim(),pin=$('lPin').value.trim();if(!nome||!pin){$('lMsg').textContent='Preencha o nome e a senha.';return}
  $('lMsg').textContent='';try{const r=await rpc('interno_login',{p_nome:nome,p_pin:pin});if(!r||!r.ok){$('lMsg').textContent='Nome ou senha errados.';return}
- ses={nome:r.nome,pin,perm:r.permissoes||[]};LS.set('fcSes',ses);$('lPin').value='';mostra()}catch(x){$('lMsg').textContent='Sem conexão. Tente de novo.'}};
+ limpa();ses={nome:r.nome,pin,perm:r.permissoes||[]};LS.set('fcSes',ses);$('lPin').value='';mostra()}catch(x){$('lMsg').textContent='Sem conexão. Tente de novo.'}};
 $('lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('lEntrar').click()});
-$('sair').onclick=()=>{ses=null;LS.set('fcSes',null);mostra()};
+const limpa=()=>{try{localStorage.removeItem('follyPin');localStorage.removeItem('follyPerfil')}catch(e){}};
+$('sair').onclick=()=>{ses=null;LS.set('fcSes',null);limpa();mostra()};
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('instala').hidden=false});addEventListener('appinstalled',()=>{$('instala').hidden=true});
+$('instala').onclick=async()=>{if(!inst)return;inst.prompt();await inst.userChoice;inst=null;$('instala').hidden=true};
 mostra();confere();
 }
 </script>

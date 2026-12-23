@@ -3,7 +3,9 @@
 var SB='https://wdolrryhorrhkjjttqdv.supabase.co',KEY='sb_publishable_VTQI62QROEpWNXeBOtUUWA_vY7n91us';
 var PIN='';try{PIN=localStorage.getItem('follyPin')||''}catch(e){}if(PIN&&PIN.indexOf('\n')<0)PIN='';
 // já entrou pelo Acesso interno (frutasfolly.com.br/interno.html): usa o mesmo login
-{try{var ses=JSON.parse(localStorage.getItem('fcSes')||'null');if(ses&&ses.nome&&ses.pin&&((ses.perm||[]).indexOf('pesagem')>=0||(ses.perm||[]).indexOf('caixas')>=0||(ses.perm||[]).indexOf('so_caixas')>=0)){PIN=ses.nome+'\n'+ses.pin;localStorage.setItem('follyPin',PIN)}}catch(e){}}
+{try{var ses=JSON.parse(localStorage.getItem('fcSes')||'null');if(ses&&ses.nome&&ses.pin&&((ses.perm||[]).indexOf('pesagem')>=0||(ses.perm||[]).indexOf('caixas')>=0||(ses.perm||[]).indexOf('so_caixas')>=0)){PIN=ses.nome+'\n'+ses.pin;localStorage.setItem('follyPin',PIN)}else if(ses&&ses.pin&&ses.perm){PIN='';localStorage.removeItem('follyPin')}}catch(e){}}
+// volta para o app único (Acesso interno)
+{var poeVolta=function(){var h=document.querySelector('header');if(!h||document.getElementById('voltaInt'))return;var a=document.createElement('a');a.id='voltaInt';a.href='/interno.html';a.textContent='←';a.setAttribute('aria-label','Voltar ao Acesso interno');a.style.cssText='color:#fff;text-decoration:none;font-size:26px;padding:6px 8px';h.insertBefore(a,h.firstChild)};if(document.body)poeVolta();document.addEventListener('DOMContentLoaded',poeVolta)}
 window.follyUsuario=function(){return PIN.split('\n')[0]};
 function rpc(fn,args){return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({p_pin:PIN},args||{}))})
  .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){var m=(j&&(j.message||j.hint))||('erro '+r.status);if(/senha errada/.test(m))pedePin(true);var er=new Error(m);er.code=r.status;throw er}return j})})}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Contagem Folly</title><link rel="manifest" href="/icones/contagem.json"><link rel="icon" type="image/png" href="/icones/contagem-192.png"><link rel="apple-touch-icon" href="/icones/contagem-180.png"><meta name="apple-mobile-web-app-title" content="Contagem Folly">
+<title>Contagem Folly</title><link rel="manifest" href="/icones/interno.json"><link rel="icon" type="image/png" href="/icones/contagem-192.png"><link rel="apple-touch-icon" href="/icones/interno-180.png"><meta name="apple-mobile-web-app-title" content="Frutas Folly">
 <meta name="theme-color" content="#111111">
 <style>
 :root{--bg:#ececee;--card:#fff;--ink:#111;--mute:#5b5f66;--line:#d3d5d9;--acc:#ff4f00;--grn:#14853b;--red:#d81e1e;--sob:#6b4fd8}
@@ -201,8 +201,9 @@ function abre(){const ok=!!ses;$('vLogin').hidden=ok;$('vCont').hidden=!ok;$('sa
 $('lEntrar').onclick=async()=>{const nome=$('lNome').value.trim(),pin=$('lPin').value.trim();if(!nome||!pin){$('lMsg').textContent='Preencha o nome e a senha.';return}
  $('lMsg').textContent='';try{const ok=await rpc('contagem_login',{p_nome:nome,p_pin:pin});if(!ok){$('lMsg').textContent='Nome ou senha errados.';return}ses={nome,pin};LS.set('fcSes',ses);abre()}catch(x){$('lMsg').textContent='Sem conexão. Tente de novo.'}};
 $('lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('lEntrar').click()});
-$('sair').onclick=()=>{paraCam();ses=null;LS.set('fcSes',null);abre()};
+$('sair').onclick=()=>{paraCam();ses=null;LS.set('fcSes',null);try{localStorage.removeItem('follyPin');localStorage.removeItem('follyPerfil')}catch(e){}abre()};
 abre();
+if(ses&&ses.pin)rpc('contagem_login',{p_nome:ses.nome,p_pin:ses.pin}).then(ok=>{if(ok===false)location.replace('/interno.html')}).catch(()=>{});
 }
 </script>
 </body>

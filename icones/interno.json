@@ -1,10 +1,10 @@
 {
  "id": "/interno.html",
- "name": "Acesso interno · Frutas Folly",
- "short_name": "Folly Interno",
+ "name": "Frutas Folly",
+ "short_name": "Frutas Folly",
  "lang": "pt-BR",
  "start_url": "/interno.html",
- "scope": "/interno.html",
+ "scope": "/",
  "display": "standalone",
  "background_color": "#f3f4ef",
  "theme_color": "#123a27",
