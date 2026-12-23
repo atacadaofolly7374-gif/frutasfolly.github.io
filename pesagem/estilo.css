@@ -1,0 +1,84 @@
+/* Estilo único Folly na Pesagem do site. Só visual; o app do tablet não usa este arquivo. */
+.tab{background:#2d3429;color:#fff}
+.tab[aria-pressed=true]{color:#14120a}
+.gear{background:#2d3429;color:#fff}
+.passos i.on{color:#14120a}
+.bar i{color:#0b0d0a}
+.qt button{background:#2d3429;color:#fff}
+.dests button[aria-pressed=true]{background:#2d3429;color:#fff}
+.mats button[data-m=verde][aria-pressed=true]{color:#0b0d0a}
+.seguir{color:#14120a}
+#sinal.r{color:#fff}
+#sinal.g{color:#0b0d0a}
+#gravar{color:#0b0d0a}
+#conn{background:#2d3429;color:#fff}
+#aviso{color:#14120a}
+#proxima{color:#14120a}
+#pdfRes{color:#14120a}
+#t7 tr.feito td.ok button{color:#0b0d0a}
+#embImp{color:#14120a}
+#props .lin button[aria-pressed=true]{color:#14120a}
+#edImp{color:#14120a}
+#edApagar{color:#ff8a7e}
+#cntAdd{color:#14120a}
+#cntCam{background:#2d3429;color:#fff}
+.cntMsg.ruim{color:#ff8a7e}
+.cntL .edOk{color:#14120a}
+.altT{color:#ffd45c!important}
+.mV{color:#0b0d0a}
+.cntFoto{background:#2d3429;color:#fff}
+#cmProd button[aria-pressed=true]{color:#14120a}
+.cntImgB{background:#2d3429;color:#fff}
+.cntDel{color:#ff8a7e}
+.cntDup{color:#14120a}
+#cntCamX{color:#14120a}
+.camIn button{background:#2d3429;color:#fff}
+.camMsg.ruim{color:#ff8a7e}
+.camTot div.all{background:#2d3429;color:#fff}
+.pal .lv{color:#ffd45c!important}
+.pal.arm{color:#fff}
+.camSai .palDel{color:#ff8a7e}
+.dlg2 .ok{color:#14120a}
+.acoes .exc{color:#ff8a7e}
+#fdOk{color:#14120a}
+.novo{color:#14120a}
+#alerta{color:#fff}
+#pend strong,#pend2 strong{color:#ff8a7e}
+#pend b,#pend2 b{color:#ff8a7e}
+#pend button,#pend2 button{color:#0b0d0a}
+.ped.sobra small{color:#ff8a7e}
+#gravar.alto{color:#fff}
+#qBtns button{color:#0b0d0a}
+#viaTxt{color:#ff8a7e}
+.imp button{background:#2d3429;color:#fff}
+#lupa{background:#2d3429;color:#fff}
+#lupa[aria-expanded=true]{color:#14120a}
+#cfgOk{color:#14120a}
+.cgB .fin{color:#0b0d0a}
+.cgP .cgI,#rCar .cgI{background:#2d3429;color:#fff}
+#selLst button{color:#ff8a7e}
+.desfaz .dImp{color:#14120a}
+#toast{background:#2d3429;color:#fff}
+#toast.ruim{color:#fff}
+.lg .exc{color:#ff8a7e}
+.fu .exc{color:#ff8a7e}
+.exP{color:#ff8a7e}
+#expLista button{color:#ff8a7e}
+#expTodas{color:#fff}
+:root,:root[data-theme]{color-scheme:dark;--bg:#0e100d;--card:#1b1f19;--ink:#f4f6f0;--mute:#b3baad;--line:#3a4136;--acc:#ffc814;--red:#c81e1e;--yel:#ffc814;--grn:#28cb09}
+body{font-family:Archivo,system-ui,sans-serif}
+header{background:#000;border-bottom:4px solid var(--acc)}
+.badge{background:none;padding:0}.logo{height:56px}.logo path:first-child{fill:#fff}
+.pal.velho{background:#3a2f0e}
+.dests button[aria-pressed=true]{background:var(--acc);color:#14120a;border-color:var(--acc)}
+#sinal.g{color:#0b0d0a}
+input::placeholder{color:#929a8c}
+[style*="background:var(--acc)"]{color:#14120a!important}[style*="background:var(--grn)"]{color:#0b0d0a!important}
+[style*="background:var(--red)"]{color:#fff!important}
+[style^="color:var(--red)"],[style*=";color:var(--red)"],[style*="color: var(--red)"]{color:#ff8a7e!important}
+#pinTela form{background:#1b1f19!important;color:#f4f6f0!important;border:1px solid #3a4136;font-family:Archivo,system-ui,sans-serif!important}
+#pinTela input{background:#0e100d;color:#f4f6f0;border-color:#3a4136!important}
+#pinTela button{background:#ffc814!important;color:#14120a!important}
+#pinTela #pinMsg{color:#ff8a7e!important}
+.tp[aria-pressed=true],.tams button[aria-pressed=true],.modos button[aria-pressed=true],.cliL button[aria-pressed=true],.prods button[aria-pressed=true],.dias button[aria-pressed=true]{background:#3a2f0e}
+@media(max-width:600px){.cntIn,.cntIn:has(#cntCam[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}.cntIn>:first-child{grid-column:1/-1}.cntIn:has(#cntCam[hidden]) #cntAdd{grid-column:1/-1}}

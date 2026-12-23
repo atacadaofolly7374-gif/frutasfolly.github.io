@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Estoque de caixas · Frutas Folly</title><meta name="robots" content="noindex"><meta name="theme-color" content="#123a27">
+<html lang="pt-BR" class="pg-papelao"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estoque de caixas · Frutas Folly</title><meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
 <link rel="manifest" href="/icones/interno.json"><link rel="icon" type="image/png" href="caixa-192.png"><link rel="apple-touch-icon" href="/icones/interno-180.png"><meta name="apple-mobile-web-app-title" content="Frutas Folly">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
@@ -30,8 +30,8 @@ button,.bt{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:4
 [hidden]{display:none!important}:focus-visible{outline:3px solid #ff8a4d;outline-offset:2px}
 @media(min-width:760px){.tot{grid-template-columns:repeat(4,1fr)}.duas{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
 @media(max-width:759px){.duas{display:grid;gap:14px}}
-</style></head><body>
-<header><a href="/interno.html" aria-label="Voltar ao acesso interno">←</a><b>Estoque de caixas</b><span id="quem"></span></header>
+</style><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap"><link rel="stylesheet" href="/estilo.css?v=1"></head><body>
+<header class="fo"><a href="/interno.html" aria-label="Voltar ao acesso interno">←</a><img src="/icones/logo-branca.svg" alt="Frutas Folly" width="84" height="56"><b>Estoque de caixas</b><span id="quem"></span></header>
 <main id="fora" hidden><section class="card"><h2 id="foraT"></h2><p id="foraP"></p><a class="bt" style="display:inline-flex;align-items:center;text-decoration:none" href="/interno.html">Ir para o Acesso interno</a> <button id="denovo">Tentar de novo</button></section></main>
 <main id="app" hidden>
 <section class="tot" aria-label="Totais"><div><span>Caixas em estoque</span><strong id="tT"></strong></div><div><span>Montadas</span><strong id="tM"></strong></div><div><span>Desmontadas</span><strong id="tD"></strong></div><div><span>Total convertido</span><strong id="tC"></strong></div></section>

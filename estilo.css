@@ -1,0 +1,64 @@
+/* Estilo único dos apps Frutas Folly (preto, logo do F, botão amarelo). Só visual. */
+:root,:root[data-theme]{color-scheme:dark;--bg:#0e100d;--card:#1b1f19;--ink:#f4f6f0;--mute:#b3baad;--line:#3a4136;--verde:#28cb09;--acc:#ffc814;--accink:#14120a;--grn:#28cb09;--red:#ff8a7e;--sob:#6b4fd8;--leaf:#28cb09;--alto:#2d3429}
+body{background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header.fo{background:#000;color:#fff;border-bottom:4px solid var(--acc);display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:1fr 1fr;align-content:center;align-items:center;column-gap:10px;min-height:76px;padding:6px 14px 6px 4px}
+header.fo>a{grid-column:1;grid-row:1/3;color:#fff!important;text-decoration:none;font-size:24px!important;min-width:44px;min-height:44px;padding:0!important;display:flex;align-items:center;justify-content:center}
+header.fo>img{grid-column:2;grid-row:1/3;width:84px;height:56px;display:block}
+header.fo>b{grid-column:3;grid-row:1;align-self:end;font-size:19px;line-height:1.15}
+header.fo>b:has(+span:empty){grid-row:1/3;align-self:center}
+header.fo>span{grid-column:3;grid-row:2;align-self:start;margin:0;opacity:1;font-size:15px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.fo>div{grid-column:3;grid-row:1/3}
+header.fo>button{grid-column:4;grid-row:1/3;background:var(--card);color:#fff;border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:44px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
+input,select,textarea{background:var(--bg);color:var(--ink);border-color:var(--line)}
+input::placeholder,textarea::placeholder{color:#929a8c}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card,.p,.g,.tot div,.lin,.pdL,.hist details{box-shadow:none}
+[style*="background:var(--acc)"]{color:var(--accink)!important}
+/* Contagem */
+.pg-contagem .big{background:var(--acc);color:var(--accink)}
+.pg-contagem .dark{background:var(--alto);color:#fff;border:2px solid var(--verde)}
+.pg-contagem .V{color:#0b0d0a}
+.pg-contagem .card,.pg-contagem .lin,.pg-contagem .tot div{border:1px solid var(--line)}
+.pg-contagem .dois button{background:var(--alto)}
+.pg-contagem .dois button.big{background:var(--acc);color:var(--accink)}
+.pg-contagem .dois button[aria-pressed=true]{background:#3a2f0e;border-color:var(--acc)}
+.pg-contagem #mVerde[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#0b0d0a}
+.pg-contagem #mMad[aria-pressed=true]{background:#e8a200;border-color:#e8a200;color:#111}
+/* Notas */
+.pg-notas .note,.pg-notas h3,.pg-notas .p small{color:var(--mute)}
+.pg-notas .p{background:var(--card);border:1px solid var(--line)}
+.pg-notas .ruim{color:var(--red)}
+.pg-notas .nf{background:#12351a;color:#6fe45a}
+.pg-notas .bol{background:var(--acc);color:var(--accink)}
+.pg-notas .tag{background:var(--alto);color:#e6eae0}
+.pg-notas .tag.pg{background:var(--verde);color:#0b0d0a}
+/* Tabela do dia */
+.pg-tabela .dt,.pg-tabela .r small{color:var(--mute)}
+.pg-tabela .dt b{color:var(--ink)}
+.pg-tabela .venc{background:#3d1b17;color:#ffc2ba}
+.pg-tabela h2{color:var(--verde)}
+.pg-tabela .g{background:var(--card);border:1px solid var(--line)}
+.pg-tabela .r{border-top-color:var(--line)}
+.pg-tabela .r.out{opacity:.62}
+.pg-tabela .msg{color:var(--red)}
+.pg-tabela .bt{background:var(--acc);color:var(--accink)}
+/* Caixas de papelão */
+.pg-papelao{scroll-padding-top:92px}
+.pg-papelao .card,.pg-papelao .tot div{background:var(--card);border:1px solid var(--line)}
+.pg-papelao .tot div:first-child{background:#12351a;border-color:#1f5a2c}
+.pg-papelao p,.pg-papelao .tot span,.pg-papelao thead th,.pg-papelao label small,.pg-papelao .mv small{color:var(--mute)}
+.pg-papelao th,.pg-papelao td,.pg-papelao .mv{border-bottom-color:var(--line)}
+.pg-papelao main button,.pg-papelao .bt{background:var(--alto);color:var(--ink)}
+.pg-papelao main button.big{background:var(--acc);color:var(--accink)}
+.pg-papelao .mv button{background:none;color:var(--red)}
+.pg-papelao .erro,.pg-papelao .dif{color:var(--red)}
+.pg-papelao .ok,.pg-papelao .bateu{color:var(--verde)}
+/* Admin */
+.pg-admin header small{color:var(--mute);font-size:14px}
+.pg-admin .btn{background:var(--acc);color:var(--accink)!important}
+.pg-admin .btn.ghost{background:transparent;color:var(--verde)!important;border-color:var(--verde)}
+.pg-admin .btn[style*="#1fa855"]{background:var(--verde)!important;color:#0b0d0a!important}
+.pg-admin .tabs button[aria-selected=true],.pg-admin #k-f button[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#0b0d0a}
+.pg-admin .sw span{background:#596153}
+.pg-admin .sw input:checked+span{background:var(--verde)}
+.pg-admin header.fo b{font-size:18px}
