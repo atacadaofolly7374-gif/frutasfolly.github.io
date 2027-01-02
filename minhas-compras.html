@@ -102,6 +102,8 @@ const pago=p=>{const vs=Array.isArray(p.vencimentos)?p.vencimentos:[];if(!vs.len
 const ehBoleto=p=>{const vs=Array.isArray(p.vencimentos)?p.vencimentos:[];if(!vs.length)return !!p.boleto_url; /* tem boleto gerado mas a forma de pagamento nao veio: mostra BOLETO */return !pago(p)&&vs.every(v=>/BOLETO/i.test(v.f||""))};
 // Sem forma de pagamento e sem itens: os dados do pagamento ainda não vieram do sistema, então não mostra pago nem pendente
 const semPag=p=>!p.boleto_url&&!(Array.isArray(p.vencimentos)&&p.vencimentos.length)&&!(Array.isArray(p.itens)&&p.itens.length);
+// Boleto com "vencimento" igual ao dia da compra veio errado do sistema: manda olhar a data no proprio boleto
+const vErr=(v,p)=>/BOLETO/i.test(v.f||"")&&!!p.boleto_url&&new Date(String(v.d).slice(0,10))-new Date(String(p.data).slice(0,10))<=864e5;
 const stTexto=s=>{s=(s||"").trim();if(!s)return "Em andamento";return s.charAt(0)+s.slice(1).toLowerCase()};
 function semAcesso(t){$("#nome").textContent="Entre com o seu login e senha";$("#rod").textContent="";
   $("#conteudo").innerHTML=`<form class="login" id="fl" autocomplete="on"><h2>Entrar</h2><p>${esc(t)}</p>
@@ -138,8 +140,8 @@ function desenha(){const lst=PED.filter(p=>MES==="todos"||String(p.data).slice(0
     const cancel=stClass(p.status)==="no",ok=!cancel&&pago(p);
     const vb=vs.filter(v=>/BOLETO|PRAZO|CONFIRMAR|CHEQUE|FIADO/i.test(v.f||"")).map(v=>dataBR(v.d));
     const bol=!cancel&&!ok&&ehBoleto(p);
-    const faixa=cancel||semPag(p)?"":ok?`<div class="pg sim">✓ PAGO</div>`:bol?`<div class="pg bol"><b>BOLETO</b><span>Vencimento ${esc([...new Set(vs.map(v=>dataBR(v.d)))].join(", "))}</span></div>`:`<div class="pg nao"><b>PENDENTE</b><span>${vb.length?"Vencimento "+esc([...new Set(vb)].join(", ")):"Aguardando pagamento"}</span></div>`;
-    const det=its.length?`<details class="it" open><summary>Itens (${its.length})</summary><table class="itl">${its.map(i=>`<tr><td>${esc(i.p)}<br><small>${qtd(i.q)} ${esc(i.u||"")} × ${brl(i.v)}</small></td><td><b>${brl(i.t)}</b></td></tr>`).join("")}</table>${vs.length?`<div class="venc">${vs.map(v=>`Vencimento <b>${esc(dataBR(v.d))}</b> · ${esc(stTexto(v.f))} · ${brl(v.v)}`).join("<br>")}</div>`:""}</details>`:"";
+    const faixa=cancel||semPag(p)?"":ok?`<div class="pg sim">✓ PAGO</div>`:bol?`<div class="pg bol"><b>BOLETO</b><span>${!vs.length||vs.some(v=>vErr(v,p))?"Veja o vencimento no boleto":"Vencimento "+esc([...new Set(vs.map(v=>dataBR(v.d)))].join(", "))}</span></div>`:`<div class="pg nao"><b>PENDENTE</b><span>${vb.length?"Vencimento "+esc([...new Set(vb)].join(", ")):"Aguardando pagamento"}</span></div>`;
+    const det=its.length?`<details class="it" open><summary>Itens (${its.length})</summary><table class="itl">${its.map(i=>`<tr><td>${esc(i.p)}<br><small>${qtd(i.q)} ${esc(i.u||"")} × ${brl(i.v)}</small></td><td><b>${brl(i.t)}</b></td></tr>`).join("")}</table>${vs.length?`<div class="venc">${vs.map(v=>`${vErr(v,p)?"":`Vencimento <b>${esc(dataBR(v.d))}</b> · `}${esc(stTexto(v.f))} · ${brl(v.v)}`).join("<br>")}</div>`:""}</details>`:"";
     h+=`<div class="ped${cancel||semPag(p)?"":ok?" pago":bol?" bol":" pend"}">${faixa}<div class="l1"><span class="val">${brl(p.valor)}</span><span class="num">Pedido ${esc(String(p.pedido||"").replace(/^0+/,""))}</span></div>
       <div class="l2"><span class="st ${stClass(p.status)}">${esc(stTexto(p.status))}</span>${p.peso?`<span>${Number(p.peso).toLocaleString("pt-BR")} kg</span>`:""}${PED.some(x=>x.cliente!==p.cliente)?`<span>${esc(p.cliente)}</span>`:""}</div>${det}${nf}</div>`});
   $("#conteudo").innerHTML=h}
